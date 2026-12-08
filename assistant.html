@@ -10,7 +10,9 @@
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+  <!-- Fonts load non-blockingly: a slow CDN must never blank the page. -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&family=Fira+Code&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&family=Fira+Code&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/floating-assistant.css">
   <title>Aso AI | آسو إي آي — تطبيق الفقاعة الذكية على الهاتف</title>
   <style>

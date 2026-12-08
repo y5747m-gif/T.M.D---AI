@@ -388,6 +388,9 @@ class StarfieldEngine {
     this.canvas = document.getElementById(canvasId);
     if (!this.canvas) return;
     this.ctx = this.canvas.getContext("2d");
+    // No 2D context (disabled canvas, blocked renderer, resource limits):
+    // skip the starfield instead of throwing and freezing the whole boot.
+    if (!this.ctx) return;
 
     this.layers = [];
     this.meteors = [];
@@ -429,6 +432,7 @@ class StarfieldEngine {
   }
 
   setDensity(level) {
+    if (!this.ctx || !this.layers) return; // Starfield is disabled on this device.
     const next = Math.max(1, Math.min(3, level));
     if (next === this.densityMultiplier && this.layers.length) return;
     this.densityMultiplier = next;
@@ -437,6 +441,7 @@ class StarfieldEngine {
   }
 
   resize() {
+    if (!this.canvas || !this.ctx) return;
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.dpr = Math.min(this.maxCanvasDpr || 1.5, window.devicePixelRatio || 1);
@@ -449,6 +454,7 @@ class StarfieldEngine {
   /* ---------- Scene construction ---------- */
 
   createScene() {
+    if (!this.ctx || !this.layers) return;
     this.createNebulae();
     this.createStars();
     this.paintNebulaLayer();
@@ -595,7 +601,7 @@ class StarfieldEngine {
   }
 
   start() {
-    if (this.running) return;
+    if (!this.ctx || this.running) return;
     if (this.reducedMotion) {
       this.renderFrame(Date.now());
       return;
@@ -689,6 +695,7 @@ class StarfieldEngine {
 
   renderFrame(now) {
     const ctx = this.ctx;
+    if (!ctx) return;
     ctx.clearRect(0, 0, this.width, this.height);
 
     // Ease pointer parallax.
@@ -1180,36 +1187,91 @@ const DEDICATION_LOGIN_ENDPOINT = "/api/family-letter";
 
 /* =========================================================
    6. APPLICATION INITIALIZATION
+   ---------------------------------------------------------
+   Boot is split into isolated steps and is never allowed to die halfway:
+   a single failing feature (canvas, storage, background art…) used to abort
+   everything after it, which left the page alive but completely frozen —
+   no typing, no clicks, no reaction at all.
    ========================================================= */
-document.addEventListener("DOMContentLoaded", () => {
-  setupLampEntrance();
-  cacheElements();
+let appBooted = false;
 
-  // Initialize Animated Stars Canvas
-  const starfield = new StarfieldEngine("starsCanvas");
-
-  // Initialize User Background Customizer
-  const bgManager = new UserBackgroundManager(starfield);
-  window.TMD_BgManager = bgManager;
-
-  if (state.model === MODELS.minimax && !hasTmdPro()) {
-    state.model = MODELS.smart;
-    safeSetItem(STORAGE_KEYS.model, state.model);
+function releaseWelcomeOverlay() {
+  const intro = document.getElementById("lightExperience");
+  if (intro) {
+    intro.hidden = true;
+    intro.classList.add("hidden");
   }
-  applyTheme();
-  updateModelUI();
-  updateTmdDailyMissionUI();
-  bindEvents();
-  setupDedicationLetter();
-  renderHistory();
-  renderMessages();
-  setupTextarea();
-  setupModeWheel();
-  setupScrollBottom();
-  setupVisualViewportFix();
-  syncFloatingBubbleToggle();
-  updateComposerState();
-});
+  const app = document.getElementById("appContainer");
+  if (app) {
+    app.inert = false;
+    app.removeAttribute("aria-hidden");
+  }
+  if (document.body) document.body.classList.remove("lamp-intro-open");
+}
+
+function bootApp() {
+  if (appBooted) return;
+  appBooted = true;
+  window.__TMD_APP_BOOTED__ = true;
+
+  const step = (label, run) => {
+    try {
+      run();
+    } catch (error) {
+      console.error(`Aso AI boot step "${label}" failed:`, error);
+    }
+  };
+
+  // The welcome screen must never trap the user behind an inert page.
+  step("welcome", () => {
+    try {
+      setupLampEntrance();
+    } catch (error) {
+      releaseWelcomeOverlay();
+      throw error;
+    }
+  });
+  step("elements", cacheElements);
+
+  step("theme-model", () => {
+    if (state.model === MODELS.minimax && !hasTmdPro()) {
+      state.model = MODELS.smart;
+      safeSetItem(STORAGE_KEYS.model, state.model);
+    }
+    applyTheme();
+    updateModelUI();
+    updateTmdDailyMissionUI();
+  });
+
+  // Interaction first: the user must be able to type and click even if a
+  // decorative layer below fails to initialise.
+  step("events", bindEvents);
+  step("dedication", setupDedicationLetter);
+  step("history", renderHistory);
+  step("messages", renderMessages);
+  step("textarea", setupTextarea);
+  step("mode-wheel", setupModeWheel);
+  step("scroll-bottom", setupScrollBottom);
+  step("viewport", setupVisualViewportFix);
+  step("floating-bubble", syncFloatingBubbleToggle);
+  step("composer", updateComposerState);
+
+  // Visual layers last, so canvas/background trouble can never block the UI.
+  step("background", () => {
+    const starfield = new StarfieldEngine("starsCanvas");
+    const bgManager = new UserBackgroundManager(starfield);
+    window.TMD_BgManager = bgManager;
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp, { once: true });
+  // Last-resort guard: DOMContentLoaded waits on every deferred/external tag,
+  // so a hanging CDN must not freeze the interface for ever.
+  window.setTimeout(bootApp, 1500);
+} else {
+  bootApp();
+}
 
 function cacheElements() {
   chat = document.getElementById("chat");
@@ -1919,6 +1981,50 @@ async function handleDocumentSelection(event) {
   }
 }
 
+/* The DOCX reader is optional third-party code. It is loaded on demand so a
+   slow or blocked CDN can never hold up the page boot (it used to be a
+   render/parse-blocking <script> in <head>). */
+let mammothLoadPromise = null;
+
+function loadMammothReader() {
+  if (window.mammoth) return Promise.resolve(window.mammoth);
+  if (mammothLoadPromise) return mammothLoadPromise;
+
+  const SRC = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";
+
+  mammothLoadPromise = new Promise((resolve, reject) => {
+    let settled = false;
+    let guard = null;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      if (guard) clearTimeout(guard);
+      if (ok && window.mammoth) {
+        resolve(window.mammoth);
+      } else {
+        mammothLoadPromise = null;
+        reject(new Error("قارئ DOCX غير متوفر حالياً."));
+      }
+    };
+
+    // Never hang a document read: give up if the CDN stays silent.
+    guard = setTimeout(() => done(Boolean(window.mammoth)), 12000);
+
+    // Reuse the page tag when it is already fetching; otherwise inject one.
+    let script = document.querySelector('script[src="' + SRC + '"]');
+    if (!script) {
+      script = document.createElement("script");
+      script.src = SRC;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", () => done(true), { once: true });
+    script.addEventListener("error", () => done(false), { once: true });
+  });
+
+  return mammothLoadPromise;
+}
+
 async function readDocument(file) {
   if (file.size > 15 * 1024 * 1024) {
     throw new Error("حجم الملف يجب ألا يتجاوز 15MB.");
@@ -1933,6 +2039,14 @@ async function readDocument(file) {
 
   // DOCX files
   if (name.endsWith(".docx")) {
+    if (!window.mammoth) {
+      // The reader is optional and fetched on demand — never at page boot.
+      try {
+        await loadMammothReader();
+      } catch {
+        throw new Error("قارئ DOCX غير متوفر حالياً.");
+      }
+    }
     if (!window.mammoth) {
       throw new Error("قارئ DOCX غير متوفر حالياً.");
     }

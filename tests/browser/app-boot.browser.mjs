@@ -1,0 +1,183 @@
+/* App boot regression test.
+
+   Loads the REAL index.html and the REAL app.js inside jsdom and asserts that
+   the interface always comes up — even when the environment is hostile:
+
+     * no canvas 2D context (StarfieldEngine used to throw during init and
+       abort everything after it: no event handlers, no textarea wiring, a
+       page that looked alive but was completely frozen);
+     * the welcome overlay is released after clicking "skip";
+     * the composer is wired (Enter reaches the send handler).
+
+   Rasterisation, layout and network are stubbed — everything else executes
+   the shipped code paths.
+
+   Run with:  npm i --no-save jsdom && node tests/browser/app-boot.browser.mjs
+   (not part of `npm test`, which stays dependency-free)
+   */
+
+import { readFileSync } from "node:fs";
+import { dirname, resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import jsdomPkg from "jsdom";
+
+const { JSDOM, VirtualConsole, requestInterceptor } = jsdomPkg;
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..", "..");
+const noCanvas = process.env.NO_CANVAS === "1";
+
+let failures = 0;
+let checks = 0;
+function check(label, condition, extra) {
+  checks += 1;
+  if (condition) {
+    console.log(`  ok   ${label}`);
+    return;
+  }
+  failures += 1;
+  console.log(`  FAIL ${label}${extra ? ` — ${extra}` : ""}`);
+}
+
+const errors = [];
+const notes = [];
+const virtualConsole = new VirtualConsole();
+["jsdomError", "error", "warn", "log"].forEach((kind) => {
+  virtualConsole.on(kind, (...args) => {
+    const message = args.map((value) => (value?.stack ? value.stack : String(value))).join(" ");
+    // Informational output (app logs, expected jsdom limitations) is kept
+    // aside so it can be asserted on without counting as a failure.
+    if (kind === "log" || kind === "warn") {
+      console.log(`  [${kind}]`, message.split("\n")[0].slice(0, 160));
+      notes.push(`${kind}: ${message}`);
+      return;
+    }
+    if (kind === "jsdomError" && /Could not load (script|link)/.test(message)) return; // CDN stubbed out
+    errors.push(`${kind}: ${message}`);
+  });
+});
+
+const interceptor = requestInterceptor((request) => {
+  const url = new URL(request.url);
+  if (url.hostname === "localhost") {
+    try {
+      return new Response(readFileSync(join(root, url.pathname)), { status: 200 });
+    } catch {
+      return new Response("not found", { status: 404 });
+    }
+  }
+  return new Response("", { status: 204 }); // external CDN: never reached
+});
+
+const makeCtx = (canvas) =>
+  new Proxy(
+    {
+      canvas,
+      createRadialGradient: () => ({ addColorStop() {} }),
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createPattern: () => ({}),
+      measureText: () => ({ width: 0 }),
+      getImageData: () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 }),
+      putImageData() {},
+    },
+    {
+      get(target, prop) {
+        if (prop in target) return target[prop];
+        return () => undefined;
+      },
+      set() {
+        return true;
+      },
+    }
+  );
+
+const html = readFileSync(resolve(root, "index.html"), "utf8").replace(
+  '<script src="/app.js"></script>',
+  '<script src="http://localhost/app.js"></script>'
+);
+
+const dom = new JSDOM(html, {
+  url: "http://localhost/",
+  runScripts: "dangerously",
+  resources: { interceptors: [interceptor] },
+  pretendToBeVisual: true,
+  virtualConsole,
+  beforeParse(window) {
+    // jsdom ships no canvas: either emulate a working one, or reproduce the
+    // broken-browser case the boot sequence must survive.
+    window.HTMLCanvasElement.prototype.getContext = noCanvas
+      ? function () {
+          return null;
+        }
+      : function () {
+          return makeCtx(this);
+        };
+    window.HTMLCanvasElement.prototype.toDataURL = () => "data:image/png;base64,";
+    // jsdom ships no matchMedia / observers; a real browser has them.
+    window.matchMedia = (query) => ({
+      media: query,
+      matches: false,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    });
+    class FakeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    }
+    window.ResizeObserver = window.ResizeObserver || FakeObserver;
+    window.IntersectionObserver = window.IntersectionObserver || FakeObserver;
+    window.scrollTo = () => {};
+    window.addEventListener("error", (event) => errors.push(`window.error: ${event.error?.stack || event.message}`));
+    window.addEventListener("unhandledrejection", (event) => errors.push(`unhandledrejection: ${event.reason?.stack || event.reason}`));
+  },
+});
+
+const { window } = dom;
+const doc = window.document;
+
+const sleep = (ms) => new Promise((resolve_) => setTimeout(resolve_, ms));
+
+console.log(`app boot (${noCanvas ? "no 2D context" : "normal canvas"})`);
+
+await sleep(2000);
+
+const intro = doc.getElementById("lightExperience");
+const input = doc.getElementById("input");
+
+check("app reports itself as booted", window.__TMD_APP_BOOTED__ === true);
+check("no boot step failed", !errors.some((error) => error.includes("boot step")), errors.filter((e) => e.includes("boot step")).join(" | "));
+check("no unexpected runtime error", errors.length === 0, errors.map((e) => e.split("\n")[0]).join(" | "));
+check("welcome overlay is shown on first visit", intro && intro.hidden === false);
+check("app container starts inert", doc.getElementById("appContainer")?.inert === true);
+
+// The welcome screen must never trap the user.
+doc.getElementById("lampSkip")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+await sleep(1400);
+check("clicking skip releases the welcome overlay", intro?.hidden === true);
+check("app container is interactive again", doc.getElementById("appContainer")?.inert === false);
+
+// The composer must be wired: typing keeps the value, Enter reaches sendMessage.
+check("composer textarea exists", Boolean(input));
+if (input) {
+  input.value = "مرحبا";
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+  check("typing reaches the textarea", input.value === "مرحبا");
+  check("send button is enabled for a non-empty message", doc.getElementById("send")?.disabled === false);
+
+  const before = notes.length;
+  input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  await sleep(300);
+  const reachedSendHandler = notes.slice(before).some((entry) => /Message Error|sendMessage|fetch/i.test(entry));
+  check("Enter reaches the send handler", reachedSendHandler, notes.slice(before).map((e) => e.split("\n")[0]).join(" | "));
+}
+
+console.log(`\n${checks - failures}/${checks} checks passed${failures ? ` — ${failures} FAILED` : ""}`);
+process.exit(failures ? 1 : 0);

@@ -6,7 +6,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp";
+const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp-r2";
 const APP_SHELL = [
   "/",
   "/index.html",
