@@ -1,3 +1,5 @@
+const { isOwner } = require("./_auth");
+
 const DEFAULT_SETTINGS = {
   siteName: "Aso AI (آسو إي آي)",
   siteDescription: "المساعد الذكي",
@@ -44,16 +46,6 @@ const DEFAULT_SETTINGS = {
 
 
 // =====================================================
-// كلمة مرور المالك
-// الأفضل ضبطها عبر Environment Variable في Vercel
-// (OWNER_PASSWORD) — القيمة أدناه احتياطية فقط.
-// =====================================================
-
-const OWNER_PASSWORD =
-  process.env.OWNER_PASSWORD || "TMD2026@Owner";
-
-
-// =====================================================
 // قراءة إعدادات الموقع
 // =====================================================
 
@@ -85,26 +77,6 @@ function getSettings() {
 
 
 // =====================================================
-// التحقق من المالك
-// =====================================================
-
-function isOwner(req) {
-
-  const header =
-    req.headers.authorization || "";
-
-  if (!header.startsWith("Bearer ")) {
-    return false;
-  }
-
-  const token =
-    header.slice(7).trim();
-
-  return token === OWNER_PASSWORD;
-}
-
-
-// =====================================================
 // API
 // =====================================================
 
@@ -114,22 +86,6 @@ module.exports = async function handler(req, res) {
     "Cache-Control",
     "no-store"
   );
-
-  res.setHeader(
-    "Access-Control-Allow-Origin",
-    "*"
-  );
-
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, OPTIONS"
-  );
-
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization"
-  );
-
 
   // ---------------------------------------------------
   // OPTIONS
