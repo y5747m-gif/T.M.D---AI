@@ -50,7 +50,6 @@ const AI_MODES = {
   competition: {
     title: "وضع المنافسة",
     label: "منافسة",
-    icon: "⚔",
     placeholder: "اكتب موضوع البحث لتتنافس أداتان ذكيتان على أفضل نتيجة...",
     description: "يشغّل مسارين مستقلين للموضوع نفسه، ثم يعرض نتيجتين واضحتين لتختار النتيجة المرضية.",
     steps: ["محرك أول", "محرك ثانٍ", "اختيار النتيجة"],
@@ -61,7 +60,6 @@ const AI_MODES = {
   comparison: {
     title: "وضع المقارنة",
     label: "مقارنة",
-    icon: "⚖",
     placeholder: "اكتب الشيئين المحتار بينهما لأقارن وأرشّح الأفضل...",
     description: "يقارن بين خيارين أو أكثر بمعايير استخدام حقيقية، ثم يرشّح الحل الأمثل بوضوح.",
     steps: ["معايير", "جدول مقارنة", "ترشيح نهائي"],
@@ -70,7 +68,6 @@ const AI_MODES = {
   "deep-search": {
     title: "وضع البحث العميق",
     label: "بحث عميق",
-    icon: "⌕",
     placeholder: "اكتب موضوع البحث العميق وسأرتبه بمصادر ومحاور موثوقة...",
     description: "ينظم بحثًا موسعًا: محاور، مصادر موثوقة، ترتيب النتائج، خلاصة، ونقاط تحقق.",
     steps: ["محاور البحث", "مصادر موثوقة", "ملخص مرتب"],
@@ -399,7 +396,13 @@ class StarfieldEngine {
     this.densityMultiplier = 2; // 1: calm, 2: balanced, 3: dense
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const deviceMemory = Number(globalThis.navigator?.deviceMemory || 0);
+    const cores = Number(globalThis.navigator?.hardwareConcurrency || 0);
+    this.lowPowerDevice = window.matchMedia?.("(max-width: 720px)").matches ||
+      (deviceMemory > 0 && deviceMemory <= 4) || (cores > 0 && cores <= 4);
+    this.frameInterval = this.lowPowerDevice ? 45 : 32;
+    this.maxCanvasDpr = this.lowPowerDevice ? 1.2 : 1.65;
+    this.dpr = Math.min(this.maxCanvasDpr, window.devicePixelRatio || 1);
 
     // Pointer parallax (normalized -0.5..0.5, eased every frame).
     this.pointerTarget = { x: 0, y: 0 };
@@ -413,6 +416,7 @@ class StarfieldEngine {
 
     this.nextMeteorTime = Date.now() + 5500;
     this.frameHandle = null;
+    this.frameTimeout = null;
 
     this.init();
   }
@@ -435,7 +439,7 @@ class StarfieldEngine {
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = Math.min(this.maxCanvasDpr || 1.5, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -454,10 +458,10 @@ class StarfieldEngine {
     const base = Math.max(this.width, this.height);
     // Original Aso AI (آسو إي آي) cosmic purple, cyan, indigo & magenta nebula clouds.
     this.nebulae = [
-      { fx: 0.18, fy: 0.22, radius: base * 0.56, color: "rgba(138, 43, 226, 0.16)", driftA: 0.00021, driftR: 0.05 },
-      { fx: 0.84, fy: 0.72, radius: base * 0.48, color: "rgba(0, 242, 254, 0.095)", driftA: 0.00016, driftR: 0.045 },
-      { fx: 0.68, fy: 0.16, radius: base * 0.38, color: "rgba(255, 0, 127, 0.08)", driftA: 0.00027, driftR: 0.035 },
-      { fx: 0.34, fy: 0.8, radius: base * 0.44, color: "rgba(93, 63, 211, 0.14)", driftA: 0.00019, driftR: 0.04 }
+      { fx: 0.18, fy: 0.22, radius: base * 0.56, color: "rgba(167, 139, 250, 0.13)", driftA: 0.00016, driftR: 0.045 },
+      { fx: 0.84, fy: 0.72, radius: base * 0.48, color: "rgba(142, 205, 220, 0.085)", driftA: 0.00013, driftR: 0.04 },
+      { fx: 0.68, fy: 0.16, radius: base * 0.38, color: "rgba(219, 168, 196, 0.055)", driftA: 0.00018, driftR: 0.03 },
+      { fx: 0.34, fy: 0.8, radius: base * 0.44, color: "rgba(131, 149, 220, 0.105)", driftA: 0.00014, driftR: 0.035 }
     ];
   }
 
@@ -485,17 +489,16 @@ class StarfieldEngine {
 
   createStars() {
     const area = this.width * this.height;
-    const base = Math.floor(area / 3600);
-    const total = Math.min(340, Math.max(85, Math.floor(base * (this.densityMultiplier * 0.55))));
+    const base = Math.floor(area / (this.lowPowerDevice ? 5200 : 4200));
+    const total = Math.min(this.lowPowerDevice ? 180 : 250, Math.max(72, Math.floor(base * (this.densityMultiplier * 0.46))));
 
-    // Cosmic starlight palette: pure white, lavender-purple, cosmic cyan, violet, rose-magenta & star-gold.
+    // Low-saturation starlight: pearl, lavender, ice-blue and muted rose.
     const palette = [
-      { color: "255, 255, 255", weight: 0.36 },
-      { color: "216, 180, 254", weight: 0.24 },
-      { color: "0, 242, 254", weight: 0.16 },
-      { color: "168, 85, 247", weight: 0.12 },
-      { color: "255, 126, 179", weight: 0.06 },
-      { color: "255, 209, 102", weight: 0.06 }
+      { color: "238, 240, 255", weight: 0.38 },
+      { color: "195, 186, 236", weight: 0.25 },
+      { color: "151, 207, 222", weight: 0.18 },
+      { color: "164, 178, 224", weight: 0.11 },
+      { color: "220, 176, 199", weight: 0.08 }
     ];
 
     const pickColor = () => {
@@ -603,6 +606,10 @@ class StarfieldEngine {
 
   stop() {
     this.running = false;
+    if (this.frameTimeout) {
+      clearTimeout(this.frameTimeout);
+      this.frameTimeout = null;
+    }
     if (this.frameHandle) {
       cancelAnimationFrame(this.frameHandle);
       this.frameHandle = null;
@@ -733,8 +740,12 @@ class StarfieldEngine {
 
   animate() {
     if (!this.running) return;
-    this.renderFrame(Date.now());
-    this.frameHandle = requestAnimationFrame(() => this.animate());
+    this.frameTimeout = window.setTimeout(() => {
+      this.frameTimeout = null;
+      if (!this.running) return;
+      this.renderFrame(Date.now());
+      this.animate();
+    }, this.frameInterval);
   }
 }
 
@@ -1159,14 +1170,19 @@ let scrollBottomBtn;
 let modeWheel, modeInterface, modeInterfaceOrb, modeInterfaceTitle, modeInterfaceDescription, modeInterfaceSteps, modeInterfaceClear;
 let developerCardBtn, developerModalBackdrop, devModalClose;
 let dedicationTrigger, dedicationModalBackdrop, dedicationModalClose;
+let dedicationGate, dedicationGateClose, dedicationLetter, dedicationPasswordForm;
+let dedicationPassword, dedicationPasswordError, dedicationPasswordToggle;
+let dedicationTitle, dedicationMessageContent;
 let cancelDedicationHold = () => {};
 const DEDICATION_HOLD_DURATION_MS = 900;
+const DEDICATION_LOGIN_ENDPOINT = "/api/family-letter";
 
 
 /* =========================================================
    6. APPLICATION INITIALIZATION
    ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
+  setupLampEntrance();
   cacheElements();
 
   // Initialize Animated Stars Canvas
@@ -1255,6 +1271,15 @@ function cacheElements() {
   dedicationTrigger = document.getElementById("dedicationTrigger");
   dedicationModalBackdrop = document.getElementById("dedicationModalBackdrop");
   dedicationModalClose = document.getElementById("dedicationModalClose");
+  dedicationGate = document.getElementById("dedicationGate");
+  dedicationGateClose = document.getElementById("dedicationGateClose");
+  dedicationLetter = document.getElementById("dedicationLetter");
+  dedicationPasswordForm = document.getElementById("dedicationPasswordForm");
+  dedicationPassword = document.getElementById("dedicationPassword");
+  dedicationPasswordError = document.getElementById("dedicationPasswordError");
+  dedicationPasswordToggle = document.getElementById("dedicationPasswordToggle");
+  dedicationTitle = document.getElementById("dedicationTitle");
+  dedicationMessageContent = document.getElementById("dedicationMessage");
 }
 
 
@@ -1568,6 +1593,14 @@ function setAiMode(mode) {
   showToast(`${AI_MODES[next].title} جاهز — اكتب طلبك الآن.`, "info");
 }
 
+function cloneAiModeIcon(mode) {
+  const source = modeWheel?.querySelector(`.mode-node[data-mode="${mode}"] .mode-node__icon svg`);
+  if (source) return source.cloneNode(true);
+  const fallback = document.createElement("span");
+  fallback.innerHTML = UI_ICONS.sparkles;
+  return fallback.firstElementChild;
+}
+
 function updateModeWheel() {
   const activeMode = normalizeAiMode(state.aiMode);
   const activeConfig = activeMode ? AI_MODES[activeMode] : null;
@@ -1586,7 +1619,7 @@ function updateModeWheel() {
   modeInterface.classList.toggle("hidden", !activeConfig);
 
   if (!activeConfig) return;
-  if (modeInterfaceOrb) modeInterfaceOrb.textContent = activeConfig.icon;
+  if (modeInterfaceOrb) modeInterfaceOrb.replaceChildren(cloneAiModeIcon(activeMode));
   if (modeInterfaceTitle) modeInterfaceTitle.textContent = activeConfig.title;
   if (modeInterfaceDescription) modeInterfaceDescription.textContent = activeConfig.description;
   if (modeInterfaceSteps) {
@@ -1682,7 +1715,7 @@ function applyTheme() {
   document.body.dataset.theme = state.theme;
   if (themeSelect) themeSelect.value = state.theme;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.setAttribute("content", state.theme === "light" ? "#F3F1FC" : "#060713");
+  if (themeMeta) themeMeta.setAttribute("content", state.theme === "light" ? "#F3F1FC" : "#080B16");
   const themeIcon = state.theme === "light" ? UI_ICONS.moon : UI_ICONS.sun;
   document.querySelectorAll(".theme-icon, .theme-icon-indicator").forEach((node) => {
     node.innerHTML = themeIcon;
@@ -2112,7 +2145,7 @@ async function runCompetitionMode(apiMessages, signal) {
   };
 
   const reply = [
-    "## ⚔ وضع المنافسة — نتيجتان مستقلتان",
+    "## وضع المنافسة — نتيجتان مستقلتان",
     "قمت بتشغيل مسارين مختلفين للطلب نفسه. راجع النتيجتين واختر الأنسب لك من أزرار الاعتماد أسفل الرد.",
     renderResult(first, "النتيجة الأولى", "Aso Core"),
     renderResult(second, "النتيجة الثانية", "Aso Fast"),
@@ -2464,7 +2497,11 @@ function renderMessage(message, index) {
   if (message.mode && AI_MODES[message.mode]) {
     const modeBadge = document.createElement("div");
     modeBadge.className = "message-mode-badge";
-    modeBadge.textContent = `${AI_MODES[message.mode].icon} ${AI_MODES[message.mode].title}`;
+    modeBadge.appendChild(cloneAiModeIcon(message.mode));
+    const modeLabel = document.createElement("span");
+    modeLabel.className = "message-mode-badge__label";
+    modeLabel.textContent = AI_MODES[message.mode].title;
+    modeBadge.appendChild(modeLabel);
     content.appendChild(modeBadge);
   }
 
@@ -2893,6 +2930,115 @@ function exportCurrentChat() {
    17. MODALS & UTILITIES
    ========================================================= */
 
+function setupLampEntrance() {
+  const intro = document.getElementById("lightExperience");
+  if (!intro) return;
+
+  let alreadySeen = false;
+  try { alreadySeen = sessionStorage.getItem("aso_lamp_intro_seen") === "1"; } catch (_) { /* Keep the entry interactive when storage is unavailable. */ }
+  if (alreadySeen) {
+    intro.hidden = true;
+    intro.classList.add("hidden");
+    return;
+  }
+
+  const app = document.getElementById("appContainer");
+  const bulb = document.getElementById("lampBulb");
+  const cord = document.getElementById("lampCord");
+  const mobileAction = document.getElementById("lampMobileAction");
+  const skip = document.getElementById("lampSkip");
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let lighting = false;
+  let pointerId = null;
+  let startY = 0;
+
+  document.body.classList.add("lamp-intro-open");
+  if (app) {
+    app.inert = true;
+    app.setAttribute("aria-hidden", "true");
+  }
+
+  const turnOn = () => {
+    if (lighting) return;
+    lighting = true;
+    try { sessionStorage.setItem("aso_lamp_intro_seen", "1"); } catch (_) { /* Not required to complete the reveal. */ }
+    const rect = bulb?.getBoundingClientRect();
+    if (rect) {
+      intro.style.setProperty("--lamp-origin-x", `${rect.left + rect.width / 2}px`);
+      intro.style.setProperty("--lamp-origin-y", `${rect.top + rect.height / 2}px`);
+    }
+    intro.classList.add("is-lighting");
+    intro.inert = true;
+    intro.setAttribute("aria-hidden", "true");
+    const revealDelay = reducedMotion ? 0 : 920;
+    window.setTimeout(() => {
+      intro.hidden = true;
+      intro.classList.add("hidden");
+      document.body.classList.remove("lamp-intro-open");
+      if (app) {
+        app.inert = false;
+        app.removeAttribute("aria-hidden");
+      }
+    }, revealDelay);
+  };
+
+  bulb?.addEventListener("click", turnOn);
+  mobileAction?.addEventListener("click", turnOn);
+  skip?.addEventListener("click", turnOn);
+  cord?.addEventListener("click", turnOn);
+
+  cord?.addEventListener("pointerdown", (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    pointerId = event.pointerId;
+    startY = event.clientY;
+    cord.classList.add("is-pulling");
+    try { cord.setPointerCapture(event.pointerId); } catch (_) { /* Pointer capture is optional. */ }
+  });
+  cord?.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== pointerId) return;
+    const pull = Math.max(0, Math.min(62, event.clientY - startY));
+    cord.style.setProperty("--cord-pull", `${pull}px`);
+    if (pull >= 42) turnOn();
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+    cord?.addEventListener(eventName, (event) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      cord.classList.remove("is-pulling");
+      cord.style.removeProperty("--cord-pull");
+    });
+  });
+
+  intro.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || !bulb) return;
+    const bounds = bulb.getBoundingClientRect();
+    const distance = Math.hypot(event.clientX - (bounds.left + bounds.width / 2), event.clientY - (bounds.top + bounds.height / 2));
+    intro.classList.toggle("is-near", distance < 190);
+  }, { passive: true });
+  intro.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      turnOn();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const stops = Array.from(intro.querySelectorAll("button:not([disabled])"))
+      .filter((element) => element.getClientRects().length > 0);
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  requestAnimationFrame(() => bulb?.focus({ preventScroll: true }));
+}
+
 /*
  * The dedication is intentionally not available through a normal click.
  * A continuous 900 ms press is required on the designer card inside Settings.
@@ -3000,16 +3146,111 @@ function setupDedicationLetter() {
   });
 
   dedicationModalClose?.addEventListener("click", () => closeDedicationLetter());
+  dedicationGateClose?.addEventListener("click", () => closeDedicationLetter());
   dedicationModalBackdrop.addEventListener("click", (event) => {
     if (event.target === dedicationModalBackdrop) closeDedicationLetter();
   });
 
-  // The close button is the only tab stop in this quiet, letter-like dialog.
-  dedicationModalBackdrop.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") return;
-    event.preventDefault();
-    dedicationModalClose?.focus();
+  dedicationPasswordToggle?.addEventListener("click", () => {
+    const reveal = dedicationPassword.type === "password";
+    dedicationPassword.type = reveal ? "text" : "password";
+    dedicationPasswordToggle.textContent = reveal ? "إخفاء" : "إظهار";
+    dedicationPasswordToggle.setAttribute("aria-label", reveal ? "إخفاء كلمة السر" : "إظهار كلمة السر");
+    dedicationPasswordToggle.setAttribute("aria-pressed", String(reveal));
+    dedicationPassword.focus();
   });
+
+  dedicationPasswordForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!dedicationPassword || !dedicationPasswordError) return;
+    dedicationPasswordError.textContent = "";
+    const submit = dedicationPasswordForm.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      const response = await fetch(DEDICATION_LOGIN_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        credentials: "same-origin",
+        body: JSON.stringify({ password: dedicationPassword.value })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        dedicationPasswordError.textContent = response.status === 401
+          ? "كلمة السر مش مظبوطة، جرّب تاني."
+          : (result.error || "مش قادرين نفتح الرسالة دلوقتي. جرّب بعد شوية.");
+        if (response.status === 401) dedicationPassword.select();
+        return;
+      }
+      if (!result.familyLetter || !Array.isArray(result.familyLetter.members)) {
+        dedicationPasswordError.textContent = "الرسالة مش متاحة بالشكل المطلوب. كلم صاحب الموقع.";
+        return;
+      }
+      renderFamilyLetter(result.familyLetter);
+      if (dedicationGate) dedicationGate.hidden = true;
+      if (dedicationLetter) {
+        dedicationLetter.hidden = false;
+        dedicationLetter.classList.remove("hidden");
+      }
+      dedicationPassword.value = "";
+      requestAnimationFrame(() => dedicationModalClose?.focus());
+    } catch (_) {
+      dedicationPasswordError.textContent = "في مشكلة اتصال. اتأكد من الإنترنت وجرّب تاني.";
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+
+  dedicationModalBackdrop.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeDedicationLetter();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const activeDialog = dedicationLetter?.hidden ? dedicationGate : dedicationLetter;
+    const focusable = activeDialog?.querySelectorAll('button:not([disabled]), input:not([disabled])') || [];
+    const stops = Array.from(focusable).filter((element) => !element.hidden);
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
+function renderFamilyLetter(letter) {
+  if (!dedicationTitle || !dedicationMessageContent) return;
+  dedicationTitle.textContent = String(letter.title || "إلى عيلتي").slice(0, 120);
+  dedicationMessageContent.replaceChildren();
+
+  for (const member of letter.members.slice(0, 8)) {
+    if (!member || typeof member.name !== "string" || !Array.isArray(member.paragraphs)) continue;
+    const section = document.createElement("section");
+    section.className = "family-letter-section";
+    const heading = document.createElement("h3");
+    heading.className = "family-letter-section__name";
+    heading.textContent = member.name.slice(0, 80);
+    section.appendChild(heading);
+
+    for (const paragraph of member.paragraphs.slice(0, 6)) {
+      if (typeof paragraph !== "string") continue;
+      const node = document.createElement("p");
+      node.textContent = paragraph.slice(0, 1800);
+      section.appendChild(node);
+    }
+    dedicationMessageContent.appendChild(section);
+  }
+}
+
+function clearFamilyLetter() {
+  if (dedicationMessageContent) dedicationMessageContent.replaceChildren();
+  if (dedicationTitle) dedicationTitle.textContent = "إلى عيلتي";
 }
 
 function openDedicationLetter() {
@@ -3017,14 +3258,35 @@ function openDedicationLetter() {
   cancelDedicationHold();
   modalBackdrop?.classList.add("hidden");
   developerModalBackdrop?.classList.add("hidden");
+  if (dedicationGate) dedicationGate.hidden = false;
+  if (dedicationLetter) {
+    dedicationLetter.hidden = true;
+    dedicationLetter.classList.add("hidden");
+  }
+  clearFamilyLetter();
+  if (dedicationPassword) dedicationPassword.value = "";
+  if (dedicationPasswordError) dedicationPasswordError.textContent = "";
+  if (dedicationPassword?.type === "text") dedicationPassword.type = "password";
+  if (dedicationPasswordToggle) {
+    dedicationPasswordToggle.textContent = "إظهار";
+    dedicationPasswordToggle.setAttribute("aria-label", "إظهار كلمة السر");
+    dedicationPasswordToggle.setAttribute("aria-pressed", "false");
+  }
   dedicationModalBackdrop.classList.remove("hidden");
-  requestAnimationFrame(() => dedicationModalClose?.focus());
+  requestAnimationFrame(() => dedicationPassword?.focus());
 }
 
 function closeDedicationLetter(returnToSettings = true) {
   if (!dedicationModalBackdrop) return;
   cancelDedicationHold();
   dedicationModalBackdrop.classList.add("hidden");
+  if (dedicationGate) dedicationGate.hidden = false;
+  if (dedicationLetter) {
+    dedicationLetter.hidden = true;
+    dedicationLetter.classList.add("hidden");
+  }
+  clearFamilyLetter();
+  if (dedicationPassword) dedicationPassword.value = "";
   if (returnToSettings && modalBackdrop) {
     modalBackdrop.classList.remove("hidden");
     requestAnimationFrame(() => dedicationTrigger?.focus());

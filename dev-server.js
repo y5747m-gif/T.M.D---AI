@@ -2,8 +2,15 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
+const localEnvPath = path.join(ROOT, ".env.local");
+if (fs.existsSync(localEnvPath)) {
+  for (const line of fs.readFileSync(localEnvPath, "utf8").split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Z_][A-Z0-9_]*)=(.*)\s*$/);
+    if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2];
+  }
+}
+const PORT = process.env.PORT || 3000;
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",

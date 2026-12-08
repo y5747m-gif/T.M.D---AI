@@ -1,4 +1,5 @@
 const { put } = require("@vercel/blob");
+const { isOwner } = require("./_auth");
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
@@ -8,22 +9,6 @@ const ALLOWED_TYPES = {
   "image/webp": "webp",
   "image/gif": "gif"
 };
-
-
-/* ========================================
-   OWNER AUTHENTICATION
-======================================== */
-
-function isOwner(req) {
-  const secret = process.env.OWNER_SECRET;
-  const header = req.headers.authorization || "";
-
-  if (!secret || !header.startsWith("Bearer ")) {
-    return false;
-  }
-
-  return header.slice(7).trim() === secret;
-}
 
 
 /* ========================================
@@ -93,22 +78,6 @@ module.exports = async function handler(req, res) {
     "Cache-Control",
     "no-store"
   );
-
-  res.setHeader(
-    "Access-Control-Allow-Origin",
-    "*"
-  );
-
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "POST, OPTIONS"
-  );
-
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization"
-  );
-
 
   /* ----------------------------------------
      OPTIONS

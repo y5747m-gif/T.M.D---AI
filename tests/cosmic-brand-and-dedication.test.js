@@ -56,7 +56,7 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   assert.match(logoMonoSvg, />آسو إي آي<\/text>/);
 
   assert.equal(manifestJson.name, "Aso AI — آسو إي آي");
-  assert.equal(manifestJson.theme_color, "#060713");
+  assert.equal(manifestJson.theme_color, "#080b16");
 
   for (const rel of [
     "index.html",
@@ -129,29 +129,53 @@ test("preserves all platform features and public attribution", () => {
   assert.match(indexHtml, /pwa\.js/);
 });
 
-test("dedication love letter has corrected Arabic spelling and phrasing", () => {
+test("2027 interface has a keyboard-accessible lamp intro, planets, lightning and reduced-motion support", () => {
   const indexHtml = readRepoFile("index.html");
+  const appJs = readRepoFile("app.js");
+  const themeCss = readRepoFile("experience-2027.css");
+  for (const id of ["lightExperience", "lampBulb", "lampCord", "lampMobileAction", "lampSkip"]) {
+    assert.match(indexHtml, new RegExp(`id="${id}"`));
+  }
+  assert.match(appJs, /function setupLampEntrance\(\)/);
+  assert.match(appJs, /sessionStorage\.setItem\("aso_lamp_intro_seen"/);
+  assert.match(appJs, /cord\?\.addEventListener\("pointermove"/);
+  assert.match(appJs, /this\.lowPowerDevice/);
+  assert.match(themeCss, /\.planet--lilac/);
+  assert.match(themeCss, /\.cosmic-lightning/);
+  assert.match(themeCss, /prefers-reduced-motion/);
+  assert.doesNotMatch(`${indexHtml}\n${appJs}`, /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u);
+});
+
+test("family dedication keeps its contents off the public page and uses the protected API", () => {
+  const indexHtml = readRepoFile("index.html");
+  const appJs = readRepoFile("app.js");
+  const css = readRepoFile("dedication.css");
+  const api = readRepoFile("api/family-letter.js");
+  const envExample = readRepoFile(".env.example");
   const modalStart = indexHtml.indexOf('id="dedicationModalBackdrop"');
   assert.ok(modalStart !== -1, "dedicationModalBackdrop must exist");
   const modalEnd = indexHtml.indexOf('id="developerModalBackdrop"', modalStart);
   const modalHtml = indexHtml.slice(modalStart, modalEnd);
 
-  // Corrected classical/refined Arabic forms
-  assert.match(modalHtml, /رسالة خاصة · إلى أمي وحدها/);
-  assert.match(modalHtml, /إلى <span>أمي<\/span>/);
-  assert.match(modalHtml, /أحبكِ حبًا شديدًا جدًا/);
-  assert.match(modalHtml, /لا أريدكِ أن تفارقيني طوال حياتي/);
-  assert.match(modalHtml, /تُذكّركِ بي دائمًا/);
-  assert.match(modalHtml, /أو حدث لي أي شيء/);
-  assert.match(modalHtml, /أحبكِ يا أمي… اليوم، وغدًا، وطوال عمري\./);
-  assert.match(modalHtml, /<p class="dedication-greeting">يا أمي،<\/p>/);
-  assert.match(modalHtml, /أن ياسين أحبَّ أمي بصدق وإخلاص/);
-  assert.doesNotMatch(modalHtml, /ملك/);
-  assert.match(modalHtml, /<strong>ياسين<\/strong>/);
-
-  // Old spelling/colloquial errors must be absent
-  assert.doesNotMatch(modalHtml, /تفرّقيني|تفارقني/);
-  assert.doesNotMatch(modalHtml, /تفتّكريني بيّا|تذكرك بيا/);
-  assert.doesNotMatch(modalHtml, /حصللي|حصل لي/);
-  assert.doesNotMatch(modalHtml, /بحبك حب شديد|بحبك قوي/);
+  for (const id of ["dedicationGate", "dedicationPasswordForm", "dedicationPassword", "dedicationLetter"]) {
+    assert.match(modalHtml, new RegExp(`id="${id}"`), `family dedication must include #${id}`);
+  }
+  assert.match(modalHtml, /إلى <span>عيلتي<\/span>/);
+  assert.match(appJs, /DEDICATION_LOGIN_ENDPOINT = "\/api\/family-letter"/);
+  assert.match(appJs, /fetch\(DEDICATION_LOGIN_ENDPOINT/);
+  assert.match(appJs, /node\.textContent = paragraph/);
+  assert.match(api, /crypto\.timingSafeEqual/);
+  assert.match(api, /MAX_FAILED_ATTEMPTS/);
+  assert.match(api, /FAMILY_LETTER_PASSWORD/);
+  assert.match(api, /FAMILY_LETTER_CONTENT/);
+  assert.match(envExample, /FAMILY_LETTER_PASSWORD=/);
+  assert.match(envExample, /FAMILY_LETTER_CONTENT=/);
+  const publicAssets = `${indexHtml}\n${appJs}\n${api}`;
+  assert.doesNotMatch(publicAssets, /yaseen woy 80/i);
+  for (const privateDetail of [/(?<![\p{L}])منة(?![\p{L}])/u, /إسلام/, /يونس/, /هبة/, /أروى/, /عبد الله/, /١٤ سنة/]) {
+    assert.doesNotMatch(publicAssets, privateDetail, "private family details must not ship in public assets");
+  }
+  assert.match(css, /\.dedication-gate/);
+  assert.match(css, /\.family-letter-section/);
+  assert.match(css, /prefers-reduced-motion/);
 });

@@ -1,0 +1,406 @@
+/* Aso AI · 2027 soft-aurora interface, planets, and low-cost welcome reveal. */
+:root[data-theme="dark"] {
+  --color-bg: #080b16;
+  --color-bg-secondary: #0d1220;
+  --color-surface: #141a2a;
+  --color-surface-hover: #1d263a;
+  --color-surface-soft: #101625;
+  --color-input: #0b101c;
+  --color-primary: #ab9cf2;
+  --color-primary-hover: #c1b6fa;
+  --color-secondary: #9ed8e2;
+  --color-cyan: #9ed8e2;
+  --color-magenta: #d8a5bd;
+  --color-gold: #e1d0a5;
+  --color-text: #f2f3fa;
+  --color-muted: #b7bdd0;
+  --color-subtle: #818ba4;
+  --color-border: rgba(177, 188, 222, 0.15);
+  --color-border-strong: rgba(177, 188, 222, 0.25);
+  --accent-cyan: #9ed8e2;
+  --accent-purple: #ab9cf2;
+  --accent-magenta: #d8a5bd;
+  --accent-gold: #e1d0a5;
+  --accent-grad: linear-gradient(125deg, #9ed8e2, #ab9cf2 58%, #d8a5bd);
+  --accent-grad-subtle: linear-gradient(125deg, rgba(158, 216, 226, 0.13), rgba(171, 156, 242, 0.16));
+  --legendary-glow: 0 0 24px rgba(171, 156, 242, 0.2), 0 0 52px rgba(158, 216, 226, 0.1);
+  --legendary-aura: radial-gradient(circle, rgba(171, 156, 242, 0.2), rgba(158, 216, 226, 0.09) 46%, transparent 74%);
+  --legendary-line: linear-gradient(135deg, rgba(158, 216, 226, 0.28), rgba(171, 156, 242, 0.42), rgba(216, 165, 189, 0.23));
+}
+
+.cosmos-nebula {
+  background:
+    radial-gradient(ellipse 80% 55% at 18% 15%, rgba(137, 122, 194, 0.19), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 85% 22%, rgba(104, 164, 183, 0.12), transparent 60%),
+    radial-gradient(ellipse 65% 60% at 74% 85%, rgba(172, 118, 150, 0.09), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 24% 82%, rgba(104, 117, 172, 0.15), transparent 60%),
+    linear-gradient(135deg, #070a13 0%, #0a1020 48%, #141322 100%);
+}
+.cosmos-nebula::before {
+  background:
+    conic-gradient(from 120deg at 50% 48%, transparent 0 14%, rgba(171, 156, 242, 0.105) 18%, transparent 24% 44%, rgba(158, 216, 226, 0.075) 50%, transparent 58% 100%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(230, 236, 255, 0.022) 0 1px, transparent 1px 48px);
+}
+:root[data-theme="light"] .cosmos-nebula {
+  background:
+    radial-gradient(ellipse at 18% 16%, rgba(171, 156, 242, 0.16), transparent 55%),
+    radial-gradient(ellipse at 82% 30%, rgba(158, 216, 226, 0.14), transparent 50%),
+    linear-gradient(135deg, #f7f7fc, #eff2fa 54%, #f8f2f7);
+}
+
+/* Three slow, CSS-only planets: no extra images, canvas passes, or libraries. */
+.planetarium {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.72;
+  contain: strict;
+}
+.planet {
+  position: absolute;
+  display: block;
+  width: clamp(76px, 10vw, 148px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(231, 237, 255, 0.23);
+  border-radius: 50%;
+  box-shadow: inset -18px -12px 28px rgba(3, 7, 18, 0.48), inset 7px 5px 18px rgba(255, 255, 255, 0.18), 0 0 44px rgba(171, 156, 242, 0.12);
+  animation: planet-drift 22s ease-in-out infinite;
+  will-change: transform;
+}
+.planet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(155deg, transparent 0 10px, rgba(255, 255, 255, 0.13) 11px 13px, transparent 14px 22px);
+  opacity: 0.42;
+  mask-image: radial-gradient(ellipse at 38% 35%, #000 0 38%, transparent 72%);
+}
+.planet::after {
+  content: "";
+  position: absolute;
+  inset: 26% -22%;
+  border: 1px solid rgba(193, 207, 242, 0.42);
+  border-radius: 50%;
+  transform: rotate(-22deg) scaleY(0.28);
+  box-shadow: 0 0 12px rgba(158, 216, 226, 0.12);
+}
+.planet--lilac {
+  top: 12%;
+  right: 8%;
+  background: radial-gradient(circle at 32% 27%, #c8c1ed 0, #827daa 28%, #33344f 70%, #171b2a 100%);
+  animation-delay: -5s;
+}
+.planet--ice {
+  width: clamp(50px, 6vw, 88px);
+  left: 9%;
+  top: 60%;
+  background: radial-gradient(circle at 34% 30%, #c2e4e6 0, #718d9d 30%, #293648 74%, #131c2b 100%);
+  animation-duration: 28s;
+  animation-delay: -13s;
+}
+.planet--rose {
+  width: clamp(30px, 3.5vw, 54px);
+  right: 19%;
+  bottom: 13%;
+  background: radial-gradient(circle at 34% 26%, #efccd6 0, #a67591 32%, #3c344a 80%, #1b1c2e 100%);
+  animation-duration: 25s;
+  animation-delay: -9s;
+}
+:root[data-theme="light"] .planetarium { opacity: 0.38; }
+:root[data-theme="light"] .planet { box-shadow: inset -18px -12px 28px rgba(36, 40, 65, 0.23), inset 7px 5px 18px rgba(255, 255, 255, 0.62), 0 0 36px rgba(124, 115, 175, 0.12); }
+
+.cosmic-lightning {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  animation: quiet-lightning 28s linear infinite;
+}
+.cosmic-lightning svg { width: 100%; height: 100%; }
+.cosmic-lightning path {
+  fill: none;
+  stroke: rgba(195, 224, 255, 0.8);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(158, 216, 226, 0.85)) drop-shadow(0 0 18px rgba(171, 156, 242, 0.55));
+}
+.cosmic-lightning path + path { opacity: 0.52; stroke-width: 1.3; }
+:root[data-theme="light"] .cosmic-lightning { opacity: 0 !important; }
+
+/* Quietly premium controls: tactile feedback, consistent line icons, no emoji glyphs. */
+.icon-button svg,
+.topbar-action-btn svg,
+.welcome-card svg,
+.mode-node svg,
+.plus-option-icon svg {
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), color 220ms ease;
+}
+.icon-button:hover svg,
+.topbar-action-btn:hover svg,
+.welcome-card:hover .card-icon-wrap svg,
+.mode-node:hover svg { transform: translateY(-1px) scale(1.06); }
+:root[data-theme="dark"] .welcome-card,
+:root[data-theme="dark"] .daily-mission {
+  border-color: rgba(177, 188, 222, 0.17);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.19), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+:root[data-theme="dark"] .welcome-card:hover {
+  border-color: rgba(158, 216, 226, 0.38);
+  background: linear-gradient(135deg, rgba(171, 156, 242, 0.13), rgba(158, 216, 226, 0.065)), rgba(17, 23, 39, 0.9);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24), 0 0 26px rgba(171, 156, 242, 0.12);
+}
+:root[data-theme="dark"] .brand-highlight {
+  background-image: linear-gradient(110deg, #a8dce3, #b2a8ef 52%, #d7a9bf);
+  filter: drop-shadow(0 0 14px rgba(171, 156, 242, 0.22));
+}
+:root[data-theme="dark"] .mythic-kicker span {
+  border-color: rgba(177, 188, 222, 0.19);
+  color: #d7d9e8;
+  background: linear-gradient(120deg, rgba(171, 156, 242, 0.1), rgba(158, 216, 226, 0.055));
+  box-shadow: inset 0 0 14px rgba(171, 156, 242, 0.04);
+}
+.mythic-kicker span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--color-cyan);
+  transform: rotate(45deg);
+  box-shadow: 0 0 9px rgba(158, 216, 226, 0.6);
+}
+.message-mode-badge > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mode-interface__orb svg { width: 17px; height: 17px; }
+.dedication-gate__icon svg { width: 25px; height: 25px; }
+.dedication-star-mark { display: inline-flex; width: 14px; height: 14px; flex: 0 0 14px; }
+.dedication-star-mark svg { width: 100%; height: 100%; }
+.dedication-divider b svg { display: block; width: 13px; height: 13px; filter: drop-shadow(0 0 6px rgba(216, 165, 189, 0.42)); }
+.dedication-monogram i { display: grid; place-items: center; }
+.dedication-monogram i svg { width: 12px; height: 12px; color: var(--letter-orchid); }
+
+/* First-visit cord-pull welcome. App content stays inert until the user turns the light on. */
+html.lamp-intro-seen #lightExperience { display: none !important; }
+.light-experience {
+  --lamp-origin-x: 50vw;
+  --lamp-origin-y: 32vh;
+  position: fixed;
+  z-index: 100100;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: max(26px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom));
+  isolation: isolate;
+  color: #eff0f8;
+  background:
+    radial-gradient(ellipse 42% 30% at 50% 38%, rgba(142, 133, 186, 0.12), transparent 74%),
+    radial-gradient(ellipse 90% 80% at 50% 100%, rgba(76, 100, 136, 0.08), transparent 75%),
+    #05070c;
+  text-align: center;
+  transition: opacity 180ms ease;
+}
+.light-experience[hidden], .light-experience.hidden { display: none !important; }
+.light-experience::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(222, 230, 255, 0.38) 0 0.6px, transparent 1px), radial-gradient(rgba(169, 184, 222, 0.26) 0 0.7px, transparent 1.1px);
+  background-size: 117px 137px, 193px 181px;
+  background-position: 20px 30px, 87px 64px;
+  opacity: 0.36;
+}
+.light-experience::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: circle(0 at var(--lamp-origin-x) var(--lamp-origin-y));
+  background: radial-gradient(circle at var(--lamp-origin-x) var(--lamp-origin-y), rgba(255, 250, 224, 0.98), rgba(207, 229, 240, 0.6) 18%, rgba(130, 151, 202, 0.22) 40%, transparent 72%);
+}
+.light-experience.is-lighting { animation: intro-curtain 900ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.light-experience.is-lighting::after { animation: lamp-wave 880ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.light-experience__copy { position: relative; z-index: 1; align-self: center; margin-top: -12px; }
+.light-experience__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: #a8cbd4;
+  font: 700 0.66rem/1.4 Inter, "Cairo", sans-serif;
+  letter-spacing: 0.2em;
+}
+.light-experience__eyebrow span { width: 5px; height: 5px; border-radius: 50%; background: #a8cbd4; box-shadow: 0 0 11px rgba(158, 216, 226, 0.7); }
+.light-experience h1 { margin: 0; color: #f3f1eb; font-size: clamp(1.65rem, 5vw, 2.7rem); font-weight: 600; line-height: 1.4; }
+.light-experience h1 em { color: #d4c8a8; font-style: normal; }
+.light-experience__hint { margin: 7px 0 0; color: #9ba5b8; font-size: clamp(0.82rem, 2vw, 0.95rem); }
+.light-experience__footer { position: absolute; inset-inline: 18px; inset-block-end: max(12px, env(safe-area-inset-bottom)); color: rgba(177, 188, 212, 0.46); font-size: 0.65rem; letter-spacing: 0.04em; }
+.light-experience__skip {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: max(20px, env(safe-area-inset-right));
+  inset-block-end: max(20px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(183, 195, 221, 0.17);
+  border-radius: 999px;
+  color: #b6bece;
+  background: rgba(18, 24, 36, 0.72);
+  cursor: pointer;
+  font-size: 0.76rem;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+.light-experience__skip:hover { color: #fff; border-color: rgba(158, 216, 226, 0.42); background: rgba(31, 42, 59, 0.84); }
+.light-experience button:focus-visible { outline: 2px solid #b9dfe5; outline-offset: 4px; }
+.lamp-stage {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 300px);
+  height: clamp(235px, 37vh, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  margin-top: 3vh;
+}
+.lamp-stage::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(#99a3b1, rgba(153, 163, 177, 0.14));
+}
+.lamp-bulb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 136px;
+  margin-top: 18px;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  color: #8d9aa9;
+  background: transparent;
+  cursor: pointer;
+  transition: color 320ms ease, filter 320ms ease, transform 320ms ease;
+  animation: lamp-hover 5s ease-in-out infinite;
+}
+.lamp-bulb::before {
+  content: "";
+  position: absolute;
+  inset: 10% -36%;
+  border-radius: 50%;
+  opacity: 0.12;
+  background: radial-gradient(ellipse, rgba(247, 229, 170, 0.78), rgba(170, 183, 219, 0.18) 44%, transparent 72%);
+  filter: blur(11px);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+.lamp-bulb svg { position: relative; width: 84px; height: 112px; overflow: visible; }
+.lamp-bulb__glass { fill: rgba(121, 137, 158, 0.1); stroke: #778494; stroke-width: 2.3; transition: fill 260ms ease, stroke 260ms ease; }
+.lamp-bulb__base { stroke: #7a8798; stroke-width: 2.2; stroke-linecap: round; transition: stroke 260ms ease; }
+.lamp-bulb__filament { stroke: #ad9b70; stroke-width: 2; stroke-linecap: round; opacity: 0.6; transition: stroke 260ms ease, filter 260ms ease; }
+.lamp-bulb__shine { stroke: #8f9bab; stroke-width: 1.8; stroke-linecap: round; opacity: 0.38; transition: opacity 260ms ease; }
+.light-experience.is-near .lamp-bulb,
+.lamp-bulb:hover,
+.lamp-bulb:focus-visible { color: #f3dfa2; filter: drop-shadow(0 0 18px rgba(242, 217, 145, 0.24)); }
+.light-experience.is-near .lamp-bulb::before,
+.lamp-bulb:hover::before,
+.lamp-bulb:focus-visible::before { opacity: 0.78; transform: scale(1.16); }
+.light-experience.is-near .lamp-bulb__glass,
+.lamp-bulb:hover .lamp-bulb__glass,
+.lamp-bulb:focus-visible .lamp-bulb__glass { fill: rgba(244, 221, 157, 0.58); stroke: #f6e4af; }
+.light-experience.is-near .lamp-bulb__filament,
+.lamp-bulb:hover .lamp-bulb__filament { stroke: #fff0b5; filter: drop-shadow(0 0 7px #ffdf8c); }
+.light-experience.is-near .lamp-bulb__shine,
+.lamp-bulb:hover .lamp-bulb__shine { opacity: 0.95; }
+.lamp-cord {
+  position: relative;
+  width: 44px;
+  height: 106px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: -1px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  transform: translateY(var(--cord-pull, 0));
+  transition: transform 180ms ease;
+}
+.lamp-cord.is-pulling { cursor: grabbing; transition: none; }
+.lamp-cord__line { width: 1.5px; height: 76px; background: linear-gradient(#c1b99f, #8c877b); box-shadow: 0 0 7px rgba(226, 218, 190, 0.12); }
+.lamp-cord__grip { width: 10px; height: 25px; margin-top: -1px; border: 1px solid #aaa18b; border-radius: 5px 5px 7px 7px; background: linear-gradient(90deg, #484a50, #c0b89e 48%, #4c4d53); box-shadow: 0 2px 9px rgba(0, 0, 0, 0.44); }
+.lamp-floor-glow { position: absolute; inset-block-end: 6px; width: 180px; height: 24px; border-radius: 50%; background: radial-gradient(ellipse, rgba(221, 210, 174, 0.06), transparent 72%); filter: blur(7px); transition: background 280ms ease; }
+.light-experience.is-near .lamp-floor-glow { background: radial-gradient(ellipse, rgba(225, 205, 149, 0.22), transparent 72%); }
+.lamp-mobile-action {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  margin: 22px auto 0;
+  padding: 10px 18px;
+  border: 1px solid rgba(222, 211, 178, 0.35);
+  border-radius: 999px;
+  color: #f0e8d0;
+  background: linear-gradient(120deg, rgba(202, 187, 144, 0.18), rgba(151, 174, 190, 0.1));
+  box-shadow: 0 0 28px rgba(224, 204, 146, 0.08), inset 0 1px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  font-weight: 700;
+}
+.lamp-mobile-action svg { width: 19px; height: 19px; color: #e6d4a0; }
+.lamp-orbit { position: absolute; width: min(72vw, 620px); aspect-ratio: 1; top: 7%; left: 50%; border: 1px solid rgba(170, 188, 221, 0.045); border-radius: 50%; transform: translateX(-50%); pointer-events: none; }
+.lamp-orbit--two { width: min(52vw, 450px); top: 14%; border-color: rgba(195, 174, 224, 0.055); }
+
+@keyframes planet-drift { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
+@keyframes quiet-lightning {
+  0%, 81%, 100% { opacity: 0; }
+  81.15% { opacity: 0.17; }
+  81.3% { opacity: 0.5; }
+  81.48% { opacity: 0.08; }
+  81.7% { opacity: 0.3; }
+  82.05% { opacity: 0; }
+}
+@keyframes lamp-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes intro-curtain { to { opacity: 0; visibility: hidden; } }
+@keyframes lamp-wave { 0% { opacity: 0.96; clip-path: circle(0 at var(--lamp-origin-x) var(--lamp-origin-y)); } 24% { opacity: 0.82; } 100% { opacity: 0; clip-path: circle(145vmax at var(--lamp-origin-x) var(--lamp-origin-y)); } }
+
+@media (max-width: 720px) {
+  .planet--lilac { top: 9%; right: -7%; }
+  .planet--ice { left: -8%; top: 63%; }
+  .planet--rose { right: 8%; bottom: 9%; }
+  .planetarium { opacity: 0.5; }
+  .lamp-cord { display: none; }
+  .lamp-bulb { margin-top: 8px; }
+  .lamp-mobile-action { display: inline-flex; }
+  .light-experience__copy { margin-top: -11px; }
+  .light-experience__footer { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planet, .cosmic-lightning, .lamp-bulb { animation: none !important; }
+  .light-experience.is-lighting, .light-experience.is-lighting::after { animation-duration: 1ms !important; }
+}

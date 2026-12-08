@@ -6,7 +6,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2026-10-23-purple-cosmos";
+const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -21,6 +21,7 @@ const APP_SHELL = [
   "/seedance-studio.css",
   "/eraser-studio.css",
   "/dedication.css",
+  "/experience-2027.css",
   "/app.js",
   "/video-studio.js",
   "/eraser-studio.js",
