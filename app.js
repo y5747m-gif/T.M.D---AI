@@ -2661,8 +2661,12 @@ function renderMessage(message, index) {
     copyBtn.innerHTML = UI_ICONS.copy + `<span>نسخ</span>`;
     copyBtn.setAttribute("aria-label", "نسخ نص الرسالة");
     copyBtn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(message.content);
-      showToast("تم نسخ النص", "success");
+      try {
+        await copyTextToClipboard(message.content);
+        showToast("تم نسخ النص", "success");
+      } catch (err) {
+        showToast("تعذر النسخ من هذا المتصفح.", "error");
+      }
     });
     actions.appendChild(copyBtn);
 
@@ -2785,12 +2789,55 @@ function renderMarkdown(text) {
 window.copyCodeFromBlock = function(btn) {
   const pre = btn.closest(".code-block-wrapper")?.querySelector("pre code");
   if (pre) {
-    navigator.clipboard.writeText(pre.innerText || pre.textContent);
-    btn.innerHTML = UI_ICONS.check + "<span>تم النسخ</span>";
-    setTimeout(() => { btn.innerHTML = UI_ICONS.copy + "<span>نسخ الكود</span>"; }, 1800);
-    showToast("تم نسخ الكود", "success");
+    copyTextToClipboard(pre.innerText || pre.textContent)
+      .then(() => {
+        btn.innerHTML = UI_ICONS.check + "<span>تم النسخ</span>";
+        setTimeout(() => { btn.innerHTML = UI_ICONS.copy + "<span>نسخ الكود</span>"; }, 1800);
+        showToast("تم نسخ الكود", "success");
+      })
+      .catch(() => showToast("تعذر النسخ من هذا المتصفح.", "error"));
   }
 };
+
+/*
+ * Robust clipboard copy: navigator.clipboard is missing or blocked in many
+ * mobile browsers and in-app webviews (and anything not on HTTPS), which made
+ * the copy buttons silently dead. Fall back to the legacy execCommand path.
+ */
+async function copyTextToClipboard(text) {
+  const value = String(text ?? "");
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch (err) {
+      // fall through to the legacy path below
+    }
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = value;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.top = "-1000px";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  const selection = document.getSelection();
+  const previousRange = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+  textarea.select();
+  textarea.setSelectionRange(0, textarea.value.length);
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch (err) {
+    copied = false;
+  }
+  textarea.remove();
+  if (previousRange && selection) {
+    selection.removeAllRanges();
+    selection.addRange(previousRange);
+  }
+  if (!copied) throw new Error("copy failed");
+}
 
 function escapeHTML(str) {
   return String(str || "")
