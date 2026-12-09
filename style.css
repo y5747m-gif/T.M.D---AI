@@ -1568,7 +1568,7 @@ select:focus-visible,
   padding: 5px 9px;
   border: 1px solid transparent;
   border-radius: 9px;
-  color: var(--color-subtle);
+  color: var(--color-muted);
   background: transparent;
   font-size: 0.72rem;
   cursor: pointer;
@@ -1629,7 +1629,7 @@ select:focus-visible,
 
 .message-meta {
   width: fit-content;
-  color: var(--color-subtle);
+  color: var(--color-muted);
   font-size: 0.66rem;
 }
 
@@ -1637,7 +1637,7 @@ select:focus-visible,
   display: flex;
   align-items: center;
   gap: 2px;
-  opacity: 0.62;
+  opacity: 0.85;
   transition: opacity var(--transition-fast);
 }
 
@@ -3502,7 +3502,9 @@ select:focus-visible,
 }
 
 .message.assistant .message-text {
-  border-color: rgba(168, 130, 255, 0.16);
+  padding: 13px 16px;
+  border: 1px solid rgba(168, 130, 255, 0.16);
+  border-radius: var(--radius-md);
   background:
     linear-gradient(135deg, rgba(168, 130, 255, 0.06), rgba(255, 255, 255, 0.018)),
     rgba(16, 12, 36, 0.76);
@@ -3512,6 +3514,39 @@ select:focus-visible,
   border-color: rgba(192, 132, 252, 0.34);
   background:
     linear-gradient(135deg, rgba(124, 58, 237, 0.94), rgba(109, 40, 217, 0.9) 58%, rgba(79, 70, 229, 0.88));
+}
+
+/*
+ * Light theme overrides for the chat bubbles. The dark glass skin above is
+ * tuned for the cosmic dark theme only — without these, the assistant reply
+ * renders as dark text on a dark card (unreadable) and the purple user bubble
+ * keeps dark text on purple.
+ */
+:root[data-theme="light"] .message.assistant .message-text {
+  border-color: var(--color-border-strong);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(243, 241, 252, 0.82)),
+    rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 34px rgba(35, 20, 75, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: var(--color-text);
+}
+
+:root[data-theme="light"] .message.user .message-text {
+  color: #fff;
+  border-color: rgba(124, 58, 237, 0.32);
+  box-shadow: 0 14px 34px rgba(60, 28, 130, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme="light"] .message.user .message-text strong,
+:root[data-theme="light"] .message.user .message-text h1,
+:root[data-theme="light"] .message.user .message-text h2,
+:root[data-theme="light"] .message.user .message-text h3,
+:root[data-theme="light"] .message.user .message-text h4 {
+  color: #fff;
+}
+
+:root[data-theme="light"] .message.user .message-text a {
+  color: #ddd6fe;
 }
 
 :root[data-theme="light"] .sidebar,
@@ -3555,6 +3590,58 @@ select:focus-visible,
   background:
     radial-gradient(circle at 32% 20%, rgba(255, 255, 255, 0.32), transparent 26%),
     linear-gradient(135deg, var(--color-primary), #6d28d9 54%, var(--color-secondary));
+}
+
+:root[data-theme="light"] .new-chat-btn {
+  border-color: rgba(124, 58, 237, 0.34);
+  background:
+    linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(2, 132, 199, 0.09)),
+    rgba(255, 255, 255, 0.86);
+  box-shadow: 0 12px 34px rgba(124, 58, 237, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+:root[data-theme="light"] .circle-button:not(.send-button) {
+  border-color: var(--color-border);
+  background: var(--color-surface-soft);
+}
+
+:root[data-theme="light"] .footer-btn:hover,
+:root[data-theme="light"] .history-item:hover {
+  background:
+    linear-gradient(135deg, rgba(124, 58, 237, 0.09), rgba(2, 132, 199, 0.05)),
+    var(--color-surface-hover);
+}
+
+:root[data-theme="light"] .modal,
+:root[data-theme="light"] .pwa-install-card {
+  background: var(--color-bg-secondary);
+}
+
+/*
+ * Mobile performance: full-screen backdrop blur(20px) over the animated
+ * starfield is extremely expensive on low-end GPUs and makes the page lag
+ * and drop taps. Halve the blur radius on small screens — visually close,
+ * roughly twice as cheap to composite.
+ */
+@media (max-width: 720px) {
+  .sidebar,
+  .topbar,
+  .model-selector-wrapper,
+  .status-pill,
+  .topbar-action-btn,
+  .developer-card,
+  .new-chat-btn,
+  .welcome-card,
+  .daily-mission,
+  .info-card,
+  .input-shell,
+  .plus-menu,
+  .attachment,
+  .modal,
+  .pwa-install-card {
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    backdrop-filter: blur(10px) saturate(130%);
+  }
 }
 
 /* ---------- 11. Animation ---------- */
