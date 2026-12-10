@@ -140,11 +140,21 @@
     if (state.healthChecked) return state.health;
     state.healthChecked = true;
     try {
-      const response = await fetch("/api/video", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "health" })
-      });
+      const healthAborter = typeof AbortController === "function" ? new AbortController() : null;
+      const healthTimer = healthAborter
+        ? window.setTimeout(() => healthAborter.abort(), 15000)
+        : null;
+      let response;
+      try {
+        response = await fetch("/api/video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "health" }),
+          signal: healthAborter ? healthAborter.signal : undefined
+        });
+      } finally {
+        if (healthTimer) window.clearTimeout(healthTimer);
+      }
       const data = await response.json().catch(() => ({}));
       state.health = data && typeof data === "object" ? data : null;
     } catch (error) {
@@ -456,11 +466,29 @@
   }
 
   async function callVideo(payload) {
-    const response = await fetch("/api/video", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    /* مهلة أمان للعميل لكل طلب API (الإنشاء/الاستعلام/الإلغاء). */
+    const VIDEO_CLIENT_TIMEOUT_MS = 60000;
+    const aborter = typeof AbortController === "function" ? new AbortController() : null;
+    const timeoutTimer = aborter
+      ? window.setTimeout(() => aborter.abort(), VIDEO_CLIENT_TIMEOUT_MS)
+      : null;
+    let response;
+    try {
+      response = await fetch("/api/video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: aborter ? aborter.signal : undefined
+      });
+    } catch (error) {
+      if (timeoutTimer) window.clearTimeout(timeoutTimer);
+      const timedOut = error?.name === "AbortError";
+      const wrapped = new Error(timedOut ? "انتهت مهلة الطلب (60 ثانية). أعد المحاولة." : "تعذر الاتصال بخدمة الفيديو.");
+      wrapped.code = timedOut ? "CLIENT_TIMEOUT" : "NETWORK_ERROR";
+      wrapped.retryable = true;
+      throw wrapped;
+    }
+    if (timeoutTimer) window.clearTimeout(timeoutTimer);
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) {
       const error = new Error(data.error || `تعذر الاتصال بخدمة الفيديو (${response.status}).`);
@@ -783,7 +811,12 @@
     el.jobs = byId("seedanceJobs");
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  /* التهيئة تمر مرة واحدة فقط: إعادة إقلاع DOMContentLoaded (يدويًا في
+     الاختبارات أو مرتين في بعض بيئات التشغيل) لا يجب أن تمسح وظائف جارية. */
+  let studioInitialized = false;
+  function initStudio() {
+    if (studioInitialized) return;
+    studioInitialized = true;
     cacheElements();
     if (!el.backdrop) return;
     state.jobs = safeReadJobs();
@@ -793,7 +826,13 @@
     renderReferences();
     renderJobs();
     schedulePoll(1500);
-  });
+  }
+
+  if (document.readyState === "interactive" || document.readyState === "complete") {
+    initStudio();
+  } else {
+    document.addEventListener("DOMContentLoaded", initStudio, { once: true });
+  }
 
   window.TMDSeedanceStudio = {
     open() { setModalOpen(true); },

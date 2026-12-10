@@ -29,11 +29,31 @@ android {
         getByName("main").assets.srcDir(generatedAssistantAssets)
     }
 
+    signingConfigs {
+        // توقيع Release مستقر عبر CI: يُقرأ من متغيرات البيئة عند توفره،
+        // وإلا يُولَّد مفتاح ثابت داخل GitHub Actions cache (نفس التوقيع في كل بناء).
+        // للنشر على Google Play استخدم مفتاحك الخاص عبر نفس المتغيرات.
+        create("release") {
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (keystorePath != null && file(keystorePath).exists()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // APK جاهز للتثبيت المباشر على الهاتف؛ استبدله بمفتاح خاص عند النشر في Google Play.
-            signingConfig = signingConfigs.getByName("debug")
+            // fallback محلي: توقيع debug فقط عند عدم توفّر مفتاح release
+            // (ملفات debug لا تُحدَّث فوق بعضها — استخدم مفتاح release للتحديثات).
+            signingConfig = if (signingConfigs.getByName("release").storeFile != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

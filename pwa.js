@@ -234,7 +234,11 @@
     toast("تم تثبيت Aso AI (آسو إي آي) كتطبيق بنجاح.");
   });
 
-  document.addEventListener("DOMContentLoaded", () => {
+  /* التهيئة تمر مرة واحدة فقط (قد يُطلق DOMContentLoaded أكثر من مرة). */
+  let pwaInitialized = false;
+  function initPwa() {
+    if (pwaInitialized) return;
+    pwaInitialized = true;
     bindButtons();
     if (isStandalone() || safeGet(INSTALL_FLAG) === "1") {
       setInstallUI("hidden");
@@ -243,7 +247,13 @@
     } else {
       setInstallUI(deferredPrompt ? "prompt" : "hidden");
     }
-  });
+  }
+
+  if (document.readyState === "interactive" || document.readyState === "complete") {
+    initPwa();
+  } else {
+    document.addEventListener("DOMContentLoaded", initPwa, { once: true });
+  }
 
   registerServiceWorker();
 })();

@@ -19,6 +19,7 @@
   const CHAT_KEY = "tmd_float_chat";
   const ENABLE_KEY = "tmd_float_enabled";
   const PLAN_KEY = "tmd_float_plan";
+  const PRO_CODE_KEY = "tmd_pro_code";
 
   const baseHref = (window.location && window.location.href) || "https://t-m-d-ai.vercel.app/";
   const API_URL = new URL("/api/chat", baseHref).href;
@@ -208,6 +209,20 @@
     setPro(value) {
       store.write(PLAN_KEY, value ? "minimax" : "free");
       updatePlanUI();
+    },
+    /* كود الاشتراك يُخزَّن خامًا (نفس تنسيق الواجهة الرئيسية) */
+    proCode() {
+      try { return String(localStorage.getItem(PRO_CODE_KEY) || "").trim(); } catch (e) { return ""; }
+    },
+    setProCode(code) {
+      const value = String(code || "").trim();
+      if (!value) return;
+      try { localStorage.setItem(PRO_CODE_KEY, value); } catch (e) { /* تجاهل */ }
+      plan.setPro(true);
+    },
+    clearProCode() {
+      try { localStorage.removeItem(PRO_CODE_KEY); } catch (e) { /* تجاهل */ }
+      plan.setPro(false);
     }
   };
 
@@ -311,8 +326,9 @@
     "</div>" +
     '<div class="tmd-plan-card tmd-plan-card--pro" data-plan="minimax">' +
     '<div class="tmd-plan-card__title">Aso Max <span class="tmd-plan-card__tag">PRO</span></div>' +
-    '<div class="tmd-plan-card__desc">MiniMax M3 ومهمة Pro يومية داخل الأداة الكاملة. لا تشمل الخطة أرصدة يومية تلقائية.</div>' +
-    '<button type="button" class="tmd-plan-card__btn tmd-plan-card__btn--pro" data-el="planPro">يتطلب اشتراكًا مدفوعًا</button>' +
+    '<div class="tmd-plan-card__desc">MiniMax M3 ومهمة Pro يومية داخل الأداة الكاملة. يتطلب كود اشتراك يُتحقق منه على الخادم.</div>' +
+    '<input type="text" class="tmd-plan-code-input" data-el="planCodeInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="كود الاشتراك" aria-label="كود اشتراك Aso Pro">' +
+    '<button type="button" class="tmd-plan-card__btn tmd-plan-card__btn--pro" data-el="planPro">تفعيل كود الاشتراك</button>' +
     "</div>" +
     "</div>" +
     "</div>" +
@@ -474,8 +490,9 @@
     if (el.planBtn) {
       el.planBtn.classList.toggle("is-pro", pro);
     }
-    if (el.planPro) el.planPro.textContent = pro ? "Aso Max Pro مفعّلة" : "يتطلب اشتراكًا مدفوعًا";
+    if (el.planPro) el.planPro.textContent = pro ? "Aso Max Pro مفعّلة" : "تفعيل كود الاشتراك";
     if (el.planPro) el.planPro.disabled = pro;
+    if (el.planCodeInput) el.planCodeInput.disabled = pro;
     if (el.planFree) el.planFree.textContent = pro ? "التحويل إلى المجانية" : "الخطة الحالية";
     if (el.planFree) el.planFree.disabled = !pro;
     win.classList.toggle("is-pro", pro);
@@ -1287,7 +1304,8 @@
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           model: image ? VISION_MODEL : (useMiniMax ? MINIMAX_MODEL : TEXT_MODEL),
-          messages: buildApiMessages(image)
+          messages: buildApiMessages(image),
+          proCode: plan.proCode() || undefined
         }),
         signal: state.controller.signal
       });
@@ -1301,6 +1319,10 @@
       typing.remove();
 
       if (!response.ok || !data || data.ok === false) {
+        if (data && (data.code === "PRO_CODE_REQUIRED" || data.code === "PRO_CODE_INVALID")) {
+          plan.clearProCode();
+          throw new Error((data.error || "كود اشتراك Aso Pro غير صالح.") + " افتح قائمة الخطة وأدخل كودًا صالحًا.");
+        }
         throw new Error(describeHttpError(response.status, data));
       }
 
@@ -1673,11 +1695,23 @@
   el.planBtn.addEventListener("click", () => togglePlanSheet());
   el.planClose.addEventListener("click", () => togglePlanSheet(false));
   el.planPro.addEventListener("click", () => {
-    setStatus("Aso Max Pro يتطلب اشتراكًا مدفوعًا");
+    const code = el.planCodeInput ? String(el.planCodeInput.value || "").trim() : "";
     state.streamMinimized = false;
+    if (!code) {
+      setStatus("أدخل كود الاشتراك أولًا");
+      state.messages.push({
+        role: "assistant",
+        content: "أدخل كود اشتراك Aso Pro في الحقل أعلاه ثم اضغط «تفعيل كود الاشتراك». يتم التحقق من الكود على الخادم مع أول طلب إلى MiniMax M3."
+      });
+      renderAll();
+      if (el.planCodeInput) el.planCodeInput.focus();
+      return;
+    }
+    plan.setProCode(code);
+    setStatus("Aso Max Pro مفعّلة — MiniMax جاهز");
     state.messages.push({
       role: "assistant",
-      content: "Aso Max Pro يتطلب اشتراكًا مدفوعًا ومؤكدًا. بعد التفعيل ستحصل على MiniMax M3 ومهمة Pro يومية داخل الأداة الكاملة."
+      content: "تم حفظ كود الاشتراك وتفعيل Aso Max Pro محليًا. سيتم التحقق من الكود على الخادم مع أول طلب إلى MiniMax M3 — إذا كان الكود غير صالح سيعيد الخادم رسالة واضحة."
     });
     renderAll();
   });

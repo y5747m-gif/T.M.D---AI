@@ -5,6 +5,14 @@ const assert = require("node:assert/strict");
 
 const handler = require("../api/chat");
 
+const PRO_TEST_CODE = "pro-test-code-123";
+
+// اشتراك Aso Pro يُتحقق منه على الخادم عبر PRO_PLAN_CODES — تفعيله للاختبارات
+process.env.PRO_PLAN_CODES = PRO_TEST_CODE;
+test.after(() => {
+  delete process.env.PRO_PLAN_CODES;
+});
+
 function createResponse() {
   const result = {
     status: 200,
@@ -97,6 +105,7 @@ test("routes MiniMax M3 through the official MiniMax endpoint", async (t) => {
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [
       {
         role: "user",
@@ -158,6 +167,7 @@ test("keeps image requests on MiniMax when MiniMax M3 is selected", async (t) =>
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [
       {
         role: "user",
@@ -199,6 +209,7 @@ test("returns a clear error when the MiniMax key is missing", async (t) => {
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [{ role: "user", content: "مرحبًا" }]
   });
 
@@ -232,6 +243,7 @@ test("surfaces generic MiniMax business errors returned with HTTP 200", async (t
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [{ role: "user", content: "مرحبًا" }]
   });
 
@@ -266,6 +278,7 @@ test("detects the insufficient-balance wording even with an unexpected code", as
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [{ role: "user", content: "مرحبًا" }]
   });
 
@@ -359,6 +372,7 @@ test("falls back to Groq when MiniMax balance is empty (402 / 1008)", async (t) 
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [{ role: "user", content: "مرحبًا" }]
   });
 
@@ -411,6 +425,7 @@ test("explains the billing cause when MiniMax fails and no Groq key exists", asy
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [{ role: "user", content: "مرحبًا" }]
   });
 
@@ -460,6 +475,7 @@ test("honours MINIMAX_GROQ_FALLBACK=false and keeps the billing error", async (t
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [{ role: "user", content: "مرحبًا" }]
   });
 
@@ -501,6 +517,7 @@ test("also falls back when MiniMax reports the empty balance with HTTP 200", asy
 
   const result = await invoke({
     model: "MiniMax-M3",
+    proCode: PRO_TEST_CODE,
     messages: [{ role: "user", content: "مرحبًا" }]
   });
 

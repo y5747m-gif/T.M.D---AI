@@ -29,7 +29,12 @@
 
   applyTheme(readTheme());
 
-  document.addEventListener("DOMContentLoaded", () => {
+  /* التهيئة تمر مرة واحدة فقط (قد يُطلق DOMContentLoaded أكثر من مرة —
+     وإلا لظهر زر مزدوج وطبقتان للغلاف). */
+  let navToggleInitialized = false;
+  function initNavToggle() {
+    if (navToggleInitialized) return;
+    navToggleInitialized = true;
     const nav = document.querySelector(".page-nav");
     if (!nav || !nav.parentElement) return;
 
@@ -49,7 +54,13 @@
       try { localStorage.setItem(STORAGE_KEY, next); } catch (error) { /* Local storage may be unavailable. */ }
       applyTheme(next, button);
     });
-  });
+  }
+
+  if (document.readyState === "interactive" || document.readyState === "complete") {
+    initNavToggle();
+  } else {
+    document.addEventListener("DOMContentLoaded", initNavToggle, { once: true });
+  }
 
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY) applyTheme(readTheme(), document.querySelector(".page-theme-toggle"));

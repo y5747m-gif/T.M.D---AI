@@ -525,6 +525,12 @@
     }
 
     setBusy(true, "جارٍ إرسال القناع إلى محرك الإزالة… قد يستغرق الأمر حتى دقيقة.");
+    /* مهلة أمان للعميل: الخادم يعتمد 60 ثانية افتراضيًا — نعطي هوامش ثم نُلغي. */
+    const ERASER_CLIENT_TIMEOUT_MS = 90000;
+    const aborter = typeof AbortController === "function" ? new AbortController() : null;
+    const timeoutTimer = aborter
+      ? setTimeout(() => aborter.abort(), ERASER_CLIENT_TIMEOUT_MS)
+      : null;
     try {
       const response = await fetch("/api/eraser", {
         method: "POST",
@@ -539,7 +545,8 @@
           engine: state.engine === "auto" ? undefined : state.engine,
           edgeFeather: state.edgeFeather,
           accessCode: state.accessCode || undefined
-        })
+        }),
+        signal: aborter ? aborter.signal : undefined
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) {
@@ -556,8 +563,13 @@
       const fallbackNote = data.fallbackUsed ? " (تم التحويل تلقائيًا إلى محرك بديل)" : "";
       setStatus(`تمت الإزالة عبر ${data.provider || "المحرك"}${fallbackNote}. قارن النتيجة أو نزّلها.`, "success");
     } catch (error) {
-      setStatus(error?.message || "تعذر الوصول إلى خدمة الإزالة.", "error");
+      const timedOut = error?.name === "AbortError";
+      setStatus(
+        timedOut ? "انتهت مهلة الطلب (90 ثانية). تحقق من الاتصال وأعد المحاولة." : (error?.message || "تعذر الوصول إلى خدمة الإزالة."),
+        "error"
+      );
     } finally {
+      if (timeoutTimer) clearTimeout(timeoutTimer);
       setBusy(false);
     }
   }
@@ -908,17 +920,28 @@
     el.closeFooter = byId("eraserCloseFooter");
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  /* التهيئة تمر مرة واحدة فقط: حدث DOMContentLoaded قد يُطلق أكثر من مرة
+     (أو يُطلق يدويًا في الاختبارات) ولا يجب أن يعيد ضبط حالة الاستوديو. */
+  let studioInitialized = false;
+  function initStudio() {
+    if (studioInitialized) return;
+    studioInitialized = true;
     cacheElements();
     if (!el.backdrop) return;
     bindEvents();
     updateBrushUi();
     updateHistoryButtons();
-    if (el.stage) el.stage.dataset.empty = "true";
+    if (el.stage && !state.image) el.stage.dataset.empty = "true";
     window.addEventListener("resize", () => {
       if (el.backdrop && !el.backdrop.classList.contains("hidden")) layoutStage();
     });
-  });
+  }
+
+  if (document.readyState === "interactive" || document.readyState === "complete") {
+    initStudio();
+  } else {
+    document.addEventListener("DOMContentLoaded", initStudio, { once: true });
+  }
 
   window.TMDEraserStudio = {
     /* Exported for the Node test-suite; the browser never calls it directly. */

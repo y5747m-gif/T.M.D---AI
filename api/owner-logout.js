@@ -1,6 +1,9 @@
 "use strict";
 
 
+const { applyCors } = require("./_cors");
+
+
 module.exports =
   async function handler(
     req,
@@ -13,32 +16,22 @@ module.exports =
     );
 
 
-    res.setHeader(
-      "Access-Control-Allow-Origin",
-      "*"
-    );
-
-
-    res.setHeader(
-      "Access-Control-Allow-Methods",
-      "POST, OPTIONS"
-    );
-
-
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Authorization"
-    );
-
+    /*
+     * CORS — same-origin + ALLOWED_ORIGINS فقط (لا نجمة)
+     */
 
     if (
-      req.method ===
-      "OPTIONS"
+      applyCors(
+        req,
+        res,
+        {
+          methods: "POST, OPTIONS",
+          headers: "Authorization"
+        }
+      )
     ) {
 
-      return res
-        .status(204)
-        .end();
+      return;
 
     }
 
