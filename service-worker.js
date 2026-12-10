@@ -30,7 +30,6 @@ const APP_SHELL = [
   "/public-theme.js",
   "/web.webmanifest",
   "/assistant.webmanifest",
-  "/manifest.json",
   "/favicon.svg",
   "/images/aura-bubble-logo.svg",
   "/images/favicon-32.png",

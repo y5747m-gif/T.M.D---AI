@@ -7,6 +7,10 @@
    /api/chat.js
    ========================================================= */
 
+const { safeEqual } = require("./_auth");
+const { applyCors } = require("./_cors");
+const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
+
 const GROQ_URL =
   "https://api.groq.com/openai/v1/chat/completions";
 
@@ -91,6 +95,45 @@ const CONFIGURED_VISION_MODEL =
 
 const VISION_MODEL =
   "qwen/qwen3.8-27b";
+
+/*
+ * حد التوكنات المولَّدة في الرد (كان 1200 وكان يقطع الردود الطويلة).
+ * يمكن تغييره بمتغير البيئة MAX_COMPLETION_TOKENS.
+ */
+const DEFAULT_MAX_COMPLETION_TOKENS = 4096;
+
+function getMaxCompletionTokens() {
+  const n = Number(process.env.MAX_COMPLETION_TOKENS);
+  return Number.isFinite(n) && n >= 256 && n <= 32768
+    ? Math.floor(n)
+    : DEFAULT_MAX_COMPLETION_TOKENS;
+}
+
+
+/*
+ * اشتراك Aso Pro (MiniMax M3) يُتحقق منه على الخادم الآن:
+ * أكواد الاشتراك في PRO_PLAN_CODES (مفصولة بفواصل) ولا يُقبل
+ * أي طلب MiniMax بدون كود صالح — حتى لو واجهة المستخدم ادّعت الاشتراك.
+ */
+function getProPlanCodes() {
+  return String(process.env.PRO_PLAN_CODES || "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+function isValidProCode(supplied) {
+  const codes = getProPlanCodes();
+  if (typeof supplied !== "string" || !supplied || !codes.length) return false;
+  return codes.some((code) => safeEqual(supplied, code));
+}
+
+
+function getChatRateLimitPerHour() {
+  const n = Number(process.env.CHAT_MAX_REQUESTS_PER_HOUR);
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 60;
+}
+
 
 const MAX_TEXT_CHARS = 120000;
 const MAX_TOTAL_TEXT_CHARS = 160000;
@@ -365,7 +408,6 @@ function normalizeMessages(
         return (
           message &&
           [
-            "system",
             "user",
             "assistant"
           ].includes(
@@ -694,7 +736,7 @@ async function callGroq(
       ...messages
     ],
     temperature: 0.35,
-    max_completion_tokens: 1200,
+    max_completion_tokens: getMaxCompletionTokens(),
     stream: false
   };
 
@@ -750,7 +792,7 @@ async function callMiniMax(
           ...messages
         ],
         temperature: 0.35,
-        max_completion_tokens: 1200,
+        max_completion_tokens: getMaxCompletionTokens(),
         thinking: {
           type: "disabled"
         },
@@ -1368,39 +1410,21 @@ module.exports =
 
 
     /*
-     * CORS
-     */
-
-    res.setHeader(
-      "Access-Control-Allow-Origin",
-      "*"
-    );
-
-
-    res.setHeader(
-      "Access-Control-Allow-Methods",
-      "POST, OPTIONS"
-    );
-
-
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type"
-    );
-
-
-    /*
-     * OPTIONS
+     * CORS — same-origin + ALLOWED_ORIGINS فقط (لا نجمة)
      */
 
     if (
-      req.method ===
-      "OPTIONS"
+      applyCors(
+        req,
+        res,
+        {
+          methods: "POST, OPTIONS",
+          headers: "Content-Type"
+        }
+      )
     ) {
 
-      return res
-        .status(204)
-        .end();
+      return;
 
     }
 
@@ -1427,6 +1451,48 @@ module.exports =
 
           error:
             "Method Not Allowed"
+
+        }
+      );
+
+    }
+
+
+    /*
+     * Rate limit — حماية ذاكرية لكل IP (انظر api/_ratelimit.js)
+     */
+
+    const rate = enforceRateLimit(
+      req,
+      {
+        name: "chat",
+        limit: getChatRateLimitPerHour(),
+        windowMs: 60 * 60 * 1000
+      }
+    );
+
+    if (!rate.ok) {
+
+      res.setHeader(
+        "Retry-After",
+        String(rate.retryAfterSeconds)
+      );
+
+      return sendJSON(
+        res,
+        429,
+        {
+
+          ok:
+            false,
+
+          code:
+            "RATE_LIMITED",
+
+          error:
+            "تم تجاوز الحد المسموح من الطلبات خلال الساعة. حاول بعد " +
+            rate.retryAfterSeconds +
+            " ثانية."
 
         }
       );
@@ -1545,6 +1611,70 @@ module.exports =
 
       let provider =
         getProvider(model);
+
+      /*
+       * بوابة اشتراك Aso Pro — تحقق حقيقي على الخادم.
+   * MiniMax M3 مدفوع ولا يُشغَّل إلا بكود اشتراك صالح
+       * من PRO_PLAN_CODES مهما ادّعت الواجهة.
+       */
+
+      if (model === MINIMAX_MODEL) {
+
+        const proCodes = getProPlanCodes();
+
+        if (!proCodes.length) {
+
+          return sendJSON(
+            res,
+            403,
+            {
+              ok: false,
+              code: "PRO_CODE_REQUIRED",
+              error:
+                "خدمة Aso Max (MiniMax M3) غير مفعّلة على الخادم. " +
+                "يجب على المالك ضبط متغير البيئة PRO_PLAN_CODES (أكواد اشتراك Aso Pro) في Vercel ثم إعادة النشر."
+            }
+          );
+
+        }
+
+        const suppliedCode =
+          typeof body.proCode === "string"
+            ? body.proCode.trim()
+            : "";
+
+        if (!suppliedCode) {
+
+          return sendJSON(
+            res,
+            403,
+            {
+              ok: false,
+              code: "PRO_CODE_REQUIRED",
+              error:
+                "Aso Max (MiniMax M3) يتطلب كود اشتراك Aso Pro صالح. " +
+                "أدخل كود الاشتراك في نافذة التفعيل ثم أعد المحاولة."
+            }
+          );
+
+        }
+
+        if (!isValidProCode(suppliedCode)) {
+
+          return sendJSON(
+            res,
+            403,
+            {
+              ok: false,
+              code: "PRO_CODE_INVALID",
+              error:
+                "كود اشتراك Aso Pro غير صالح. تحقق من الكود أو تواصل مع المطور للحصول على كود جديد."
+            }
+          );
+
+        }
+
+      }
 
       const apiKey =
         String(
@@ -2024,3 +2154,15 @@ module.exports =
     }
 
   };
+
+
+/*
+ * اختبارات داخلية
+ */
+module.exports._test = {
+  resetRateLimit() {
+    resetRateLimits();
+  },
+  getProPlanCodes,
+  isValidProCode
+};

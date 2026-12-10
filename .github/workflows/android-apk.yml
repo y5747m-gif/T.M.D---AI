@@ -28,8 +28,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      # مفتاح توقيع ثابت عبر الـ cache حتى تُثبَّت تحديثات APK فوق النسخ السابقة
+      # (توقيع debug جديد في كل تشغيل CI يمنع التحديث فوق النسخة المثبتة).
+      - name: Restore cached release keystore
+        id: keystore-cache
+        uses: actions/cache@v4
+        with:
+          path: android-app/release.keystore
+          key: aso-ai-apk-keystore-v1
+      - name: Generate release keystore if missing
+        working-directory: android-app
+        run: |
+          if [ ! -f release.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore release.keystore \
+              -alias asoai \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass aso-ai-apk \
+              -keypass aso-ai-apk \
+              -dname "CN=Aso AI APK, OU=Android, O=Aso AI, L=Internet, ST=NA, C=NA"
+          fi
       - name: Build installable APK
         run: gradle assembleRelease --stacktrace
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android-app/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: aso-ai-apk
+          ANDROID_KEY_ALIAS: asoai
+          ANDROID_KEY_PASSWORD: aso-ai-apk
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk ../TMD-AI.apk
       - name: Upload installable APK

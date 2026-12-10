@@ -271,7 +271,8 @@ $("eraserCompareRange").value = "35";
 $("eraserCompareRange").dispatchEvent(new window.Event("input", { bubbles: true }));
 check(
   "compare slider clips the after layer",
-  /inset\(0 0 0 35%\)/.test($("eraserCompareAfterWrap").style.clipPath),
+  // CSSOM يوحّد صيغة الأصفار (0 → 0px) عند القراءة، فنقبل الصيغتين.
+  /inset\(0(px)? 0(px)? 0(px)? 35%\)/.test($("eraserCompareAfterWrap").style.clipPath),
   $("eraserCompareAfterWrap").style.clipPath
 );
 check("compare divider follows", /35%/.test($("eraserCompareDivider").style.insetInlineStart));

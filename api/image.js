@@ -20,46 +20,34 @@ const VISION_MODEL =
   "qwen/qwen3.8-27b";
 
 
+const { applyCors } = require("./_cors");
+const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
+
 module.exports = async function handler(req, res) {
 
   /*
    * ==========================================================
-   * CORS
+   * CORS — same-origin + ALLOWED_ORIGINS فقط (لا نجمة)
    * ==========================================================
    */
-
-  res.setHeader(
-    "Access-Control-Allow-Origin",
-    "*"
-  );
-
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "POST, OPTIONS"
-  );
-
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type"
-  );
 
   res.setHeader(
     "Cache-Control",
     "no-store"
   );
 
+  if (
+    applyCors(
+      req,
+      res,
+      {
+        methods: "POST, OPTIONS",
+        headers: "Content-Type"
+      }
+    )
+  ) {
 
-  /*
-   * ==========================================================
-   * OPTIONS
-   * ==========================================================
-   */
-
-  if (req.method === "OPTIONS") {
-
-    return res
-      .status(204)
-      .end();
+    return;
 
   }
 
@@ -80,6 +68,47 @@ module.exports = async function handler(req, res) {
 
         error:
           "Method Not Allowed"
+
+      });
+
+  }
+
+
+  /*
+   * ==========================================================
+   * RATE LIMIT — حماية ذاكرية لكل IP
+   * ==========================================================
+   */
+
+  const rateLimitPerHour =
+    Number(process.env.IMAGE_MAX_REQUESTS_PER_HOUR) || 20;
+
+  const rate = enforceRateLimit(
+    req,
+    {
+      name: "image",
+      limit: rateLimitPerHour,
+      windowMs: 60 * 60 * 1000
+    }
+  );
+
+  if (!rate.ok) {
+
+    res.setHeader(
+      "Retry-After",
+      String(rate.retryAfterSeconds)
+    );
+
+    return res
+      .status(429)
+      .json({
+
+        ok: false,
+
+        error:
+          "تم تجاوز الحد المسموح من طلبات تحليل الصور. حاول بعد " +
+          rate.retryAfterSeconds +
+          " ثانية."
 
       });
 
@@ -342,7 +371,7 @@ module.exports = async function handler(req, res) {
                 0.3,
 
               max_completion_tokens:
-                2048,
+                Number(process.env.IMAGE_MAX_COMPLETION_TOKENS) || 2048,
 
               reasoning_effort:
                 "none"
@@ -498,4 +527,10 @@ module.exports = async function handler(req, res) {
 
   }
 
+};
+
+module.exports._test = {
+  resetRateLimit() {
+    resetRateLimits();
+  }
 };

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#080b16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -603,6 +603,25 @@
     </div>
   </div>
 
+  <div class="modal-backdrop hidden" id="proCodeModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proCodeTitle">
+      <div class="modal-header">
+        <div class="modal-title-group"><span class="modal-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2Z"/></svg></span><div><div class="modal-title" id="proCodeTitle">تفعيل اشتراك Aso Pro</div><p class="modal-subtitle">أدخل كود الاشتراك لتفعيل Aso Max (MiniMax M3). يتم التحقق من الكود على الخادم.</p></div></div>
+        <button class="icon-button" id="proCodeModalClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <form id="proCodeForm" novalidate>
+          <div class="setting">
+            <label class="setting-label" for="proCodeInput">كود الاشتراك</label>
+            <input id="proCodeInput" class="setting-select" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ASO-PRO-XXXX" aria-describedby="proCodeError">
+          </div>
+          <p id="proCodeError" role="alert" aria-live="polite" style="min-height:1.2em;margin:6px 0 12px;font-size:0.85rem;color:var(--color-error, #f43f5e);"></p>
+          <button class="btn btn-primary" type="submit" style="width:100%;">تفعيل الاشتراك</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop dedication-backdrop hidden" id="dedicationModalBackdrop">
     <section class="dedication-gate" id="dedicationGate" role="dialog" aria-modal="true" aria-labelledby="dedicationGateTitle" aria-describedby="dedicationGateHint" tabindex="-1">
       <button class="dedication-close" id="dedicationGateClose" type="button" aria-label="إغلاق الرسالة والعودة إلى الإعدادات">
@@ -870,8 +889,9 @@
         window.pdfjsReady.catch(() => { /* app.js imports PDF.js on demand instead. */ });
       });
   </script>
+  <!-- All scripts deferred in boot order: app.js first, then the studios. -->
+  <script defer src="/app.js"></script>
   <script defer src="/pwa.js"></script>
-  <script src="/app.js"></script>
   <script defer src="/video-studio.js"></script>
   <script defer src="/eraser-studio.js"></script>
   <script defer src="/floating-assistant.js"></script>

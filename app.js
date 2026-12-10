@@ -15,7 +15,8 @@ const STORAGE_KEYS = {
   model: "tmd_model",
   minimaxBilling: "tmd_minimax_billing",
   floatingBubble: "tmd_float_enabled",
-  aiMode: "tmd_ai_mode"
+  aiMode: "tmd_ai_mode",
+  proCode: "tmd_pro_code"
 };
 
 function safeGetItem(key) {
@@ -195,7 +196,8 @@ const VALID_MODELS = new Set([
   MODELS.minimax
 ]);
 
-const REQUEST_TIMEOUT_MS = 45000;
+const REQUEST_TIMEOUT_MS = 60000;
+const MINIMAX_REQUEST_TIMEOUT_MS = 120000;
 
 /* اشتراك Aso Pro هو المصدر الوحيد للوصول إلى MiniMax ومهمة اليوم.
    المفتاح متوافق مع الفقاعة العائمة حتى تتطابق الحالة في الواجهتين. */
@@ -226,6 +228,42 @@ function tmdTodayKey() {
 
 function hasTmdPro() {
   return safeReadJSON(TMD_PLAN_KEY, "free") === "minimax";
+}
+
+/*
+ * كود اشتراك Aso Pro — يُرسل مع كل طلب MiniMax ويتحقق منه الخادم
+ * فعليًا عبر PRO_PLAN_CODES (وليس الواجهة فقط).
+ */
+function getProCode() {
+  return (safeGetItem(STORAGE_KEYS.proCode) || "").trim();
+}
+
+function setProCode(code) {
+  const value = String(code || "").trim();
+  if (!value) return;
+  safeSetItem(STORAGE_KEYS.proCode, value);
+  safeSetItem(TMD_PLAN_KEY, JSON.stringify("minimax"));
+}
+
+function clearProCode() {
+  safeRemoveItem(STORAGE_KEYS.proCode);
+  safeSetItem(TMD_PLAN_KEY, JSON.stringify("free"));
+}
+
+/* نافذة تفعيل كود الاشتراك */
+function openProCodeModal() {
+  const backdrop = document.getElementById("proCodeModalBackdrop");
+  const input = document.getElementById("proCodeInput");
+  const errorEl = document.getElementById("proCodeError");
+  if (!backdrop) return;
+  if (errorEl) errorEl.textContent = "";
+  if (input) input.value = getProCode();
+  backdrop.classList.remove("hidden");
+  window.setTimeout(() => input?.focus(), 60);
+}
+
+function closeProCodeModal() {
+  document.getElementById("proCodeModalBackdrop")?.classList.add("hidden");
 }
 
 function getTmdDailyMission() {
@@ -1538,7 +1576,8 @@ function bindEvents() {
       state.model = MODELS.smart;
       safeSetItem(STORAGE_KEYS.model, state.model);
       updateModelUI();
-      showToast("Aso Max مع MiniMax M3 متاحان ضمن اشتراك Aso Pro المدفوع فقط.");
+      showToast("Aso Max مع MiniMax M3 يتطلب كود اشتراك Aso Pro صالح.");
+      openProCodeModal();
       return false;
     }
     state.model = candidate;
@@ -1555,7 +1594,8 @@ function bindEvents() {
   // مهمة اليوم ليست رصيدًا مجانيًا: هي تحدٍّ مستقل للنسخة المدفوعة فقط.
   document.getElementById("dailyMissionButton")?.addEventListener("click", () => {
     if (!hasTmdPro()) {
-      showToast("مهمة اليوم وAso Max متاحان في اشتراك Aso Pro المدفوع فقط.");
+      showToast("مهمة اليوم وAso Max يتطلبان كود اشتراك Aso Pro صالح.");
+      openProCodeModal();
       updateTmdDailyMissionUI();
       return;
     }
@@ -2196,7 +2236,7 @@ async function requestChatCompletion(model, messages, signal) {
       "Content-Type": "application/json",
       "Accept": "application/json"
     },
-    body: JSON.stringify({ model, messages }),
+    body: JSON.stringify({ model, messages, proCode: getProCode() || undefined }),
     signal
   });
 
@@ -2220,6 +2260,15 @@ async function requestChatCompletion(model, messages, signal) {
     }
     if (data?.code === "MINIMAX_INSUFFICIENT_BALANCE") {
       setMiniMaxBillingBlocked(true);
+    }
+    if (data?.code === "PRO_CODE_REQUIRED" || data?.code === "PRO_CODE_INVALID") {
+      clearProCode();
+      if (state.model === MODELS.minimax) {
+        state.model = MODELS.smart;
+        safeSetItem(STORAGE_KEYS.model, state.model);
+        updateModelUI();
+      }
+      window.setTimeout(() => openProCodeModal(), 150);
     }
     throw httpError;
   }
@@ -2293,7 +2342,7 @@ async function sendMessage() {
   const timeoutId = window.setTimeout(() => {
     state.abortReason = "timeout";
     state.controller?.abort();
-  }, REQUEST_TIMEOUT_MS);
+  }, state.model === MODELS.minimax ? MINIMAX_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
   setSendingState(true);
 
   // Build User Message
@@ -2749,7 +2798,7 @@ function renderMarkdown(text) {
       <div class="code-block-wrapper">
         <div class="code-header">
           <span>${displayLang}</span>
-          <button class="copy-code-btn" type="button" aria-label="نسخ الكود" onclick="copyCodeFromBlock(this)">${UI_ICONS.copy}<span>نسخ الكود</span></button>
+          <button class="copy-code-btn" type="button" aria-label="نسخ الكود">${UI_ICONS.copy}<span>نسخ الكود</span></button>
         </div>
         <pre><code class="language-${displayLang}">${code.trim()}</code></pre>
       </div>
@@ -2798,6 +2847,42 @@ window.copyCodeFromBlock = function(btn) {
       .catch(() => showToast("تعذر النسخ من هذا المتصفح.", "error"));
   }
 };
+
+/*
+ * استبدال onclick المضمّن: تفويض نقرات موحّد لأزرار نسخ الكود
+ * (يسمح لاحقًا بسياسة CSP أكثر صرامة).
+ */
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  const btn = target && typeof target.closest === "function"
+    ? target.closest(".copy-code-btn")
+    : null;
+  if (btn) window.copyCodeFromBlock(btn);
+});
+
+/* نافذة تفعيل كود اشتراك Aso Pro */
+document.getElementById("proCodeModalClose")?.addEventListener("click", closeProCodeModal);
+document.getElementById("proCodeModalBackdrop")?.addEventListener("click", (event) => {
+  if (event.target?.id === "proCodeModalBackdrop") closeProCodeModal();
+});
+document.getElementById("proCodeForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = document.getElementById("proCodeInput");
+  const errorEl = document.getElementById("proCodeError");
+  const code = (input?.value || "").trim();
+  if (!code) {
+    if (errorEl) errorEl.textContent = "أدخل كود الاشتراك أولًا.";
+    return;
+  }
+  setProCode(code);
+  closeProCodeModal();
+  if (state && VALID_MODELS && VALID_MODELS.has(MODELS.minimax)) {
+    state.model = MODELS.minimax;
+    safeSetItem(STORAGE_KEYS.model, state.model);
+  }
+  if (typeof updateModelUI === "function") updateModelUI();
+  showToast("تم حفظ كود الاشتراك — سيتم التحقق منه على الخادم مع أول طلب.", "success");
+});
 
 /*
  * Robust clipboard copy: navigator.clipboard is missing or blocked in many

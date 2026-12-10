@@ -6,11 +6,46 @@ const ROOT = __dirname;
 const localEnvPath = path.join(ROOT, ".env.local");
 if (fs.existsSync(localEnvPath)) {
   for (const line of fs.readFileSync(localEnvPath, "utf8").split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Z_][A-Z0-9_]*)=(.*)\s*$/);
-    if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2];
+    const match = line.match(/^\s*([A-Z_][A-Z0-9_]*)=(.*)$/);
+    if (match && process.env[match[1]] === undefined) {
+      let value = match[2].trim();
+      // إزالة علامات الاقتباس المحيطة إن وُجدت
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1);
+      }
+      process.env[match[1]] = value;
+    }
   }
 }
 const PORT = process.env.PORT || 3000;
+
+/*
+ * ترويسات حماية مطابقة لـ vercel.json.
+ * استثناء مقصود: في بيئة التطوير/المعايش الحي نسمح بإطار المعاينة
+ * (frame-ancestors '*' وبدون X-Frame-Options)، بينما الإنتاج على Vercel
+ * يستخدم frame-ancestors 'self' + X-Frame-Options: SAMEORIGIN.
+ */
+const CSP_FRAME_ANCESTORS = process.env.CSP_FRAME_ANCESTORS || "*";
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "geolocation=(), camera=(), payment=()",
+  "Content-Security-Policy":
+    "default-src 'self'; base-uri 'self'; object-src 'none'; " +
+    `frame-ancestors ${CSP_FRAME_ANCESTORS}; form-action 'self'; ` +
+    "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' data: https://fonts.gstatic.com; " +
+    "img-src 'self' data: blob: https:; " +
+    "media-src 'self' data: blob: https:; " +
+    "connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'"
+};
+
+function applySecurityHeaders(res) {
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    res.setHeader(key, value);
+  }
+}
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -37,6 +72,8 @@ const MIME_TYPES = {
 const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   let pathname = parsedUrl.pathname;
+
+  applySecurityHeaders(res);
 
   // Handle API routes
   if (pathname.startsWith("/api/")) {
@@ -100,6 +137,11 @@ const server = http.createServer(async (req, res) => {
     pathname = "/index.html";
   }
 
+  // مواءمة مع vercel.json: /manifest.json يخدم نفس محتوى web.webmanifest
+  if (pathname === "/manifest.json") {
+    pathname = "/web.webmanifest";
+  }
+
   // منع الوصول للملفات المخفية (مثل .git و .env)
   if (pathname.split("/").some(seg => seg.startsWith("."))) {
     res.writeHead(404, { "Content-Type": "text/plain" });
@@ -120,11 +162,10 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
     const headers = {
-      "Content-Type": contentType,
-      "Access-Control-Allow-Origin": "*"
+      "Content-Type": contentType
     };
     if (ext === ".apk") {
-      headers["Content-Disposition"] = 'attachment; filename="AURA-AI-Bubble.apk"';
+      headers["Content-Disposition"] = 'attachment; filename="TMD-AI.apk"';
     }
     res.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(res);

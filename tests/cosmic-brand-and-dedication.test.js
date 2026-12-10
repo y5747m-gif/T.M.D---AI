@@ -19,7 +19,7 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   const dedicationCss = readRepoFile("dedication.css");
   const faviconSvg = readRepoFile("favicon.svg");
   const logoMonoSvg = readRepoFile("images/logo-mono.svg");
-  const manifestJson = JSON.parse(readRepoFile("manifest.json"));
+  const manifestJson = JSON.parse(readRepoFile("web.webmanifest"));
 
   // Bilingual brand presence: Aso AI + آسو إي آي
   assert.match(indexHtml, /Aso AI/);
@@ -72,7 +72,6 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
     "faq.html",
     "privacy.html",
     "404.html",
-    "manifest.json",
     "web.webmanifest",
     "assistant.html",
     "assistant.webmanifest"
