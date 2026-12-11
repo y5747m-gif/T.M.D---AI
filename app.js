@@ -3409,7 +3409,18 @@ function setupDedicationLetter() {
   dedicationPasswordForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!dedicationPassword || !dedicationPasswordError) return;
+    const suppliedPassword = dedicationPassword.value.trim();
     dedicationPasswordError.textContent = "";
+
+    // An empty submit used to be sent to the server and counted as a failed
+    // attempt, so a few accidental taps could lock the whole family out for
+    // 15 minutes. Stop it here and keep the attempt budget for real guesses.
+    if (!suppliedPassword) {
+      dedicationPasswordError.textContent = "اكتب كلمة السر الأول عشان نفتح الرسالة.";
+      dedicationPassword.focus();
+      return;
+    }
+
     const submit = dedicationPasswordForm.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
     try {
@@ -3418,28 +3429,34 @@ function setupDedicationLetter() {
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
         credentials: "same-origin",
-        body: JSON.stringify({ password: dedicationPassword.value })
+        body: JSON.stringify({ password: suppliedPassword })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        dedicationPasswordError.textContent = response.status === 401
-          ? "كلمة السر مش مظبوطة، جرّب تاني."
-          : (result.error || "مش قادرين نفتح الرسالة دلوقتي. جرّب بعد شوية.");
-        if (response.status === 401) dedicationPassword.select();
+        dedicationPasswordError.textContent = dedicationUnlockErrorMessage(response, result);
+        if (response.status === 401) {
+          dedicationPassword.value = "";
+          dedicationPassword.select();
+        }
         return;
       }
       if (!result.familyLetter || !Array.isArray(result.familyLetter.members)) {
         dedicationPasswordError.textContent = "الرسالة مش متاحة بالشكل المطلوب. كلم صاحب الموقع.";
         return;
       }
-      renderFamilyLetter(result.familyLetter);
-      if (dedicationGate) dedicationGate.hidden = true;
-      if (dedicationLetter) {
-        dedicationLetter.hidden = false;
-        dedicationLetter.classList.remove("hidden");
+
+      const renderedSections = renderFamilyLetter(result.familyLetter);
+      if (renderedSections === 0) {
+        // A 200 response with nothing renderable used to leave the gate
+        // closed on a blank page, which looked exactly like "the code does
+        // not work". Say what happened instead of failing silently.
+        clearFamilyLetter();
+        dedicationPasswordError.textContent = "الرسالة وصلت لكن محتواها مش مكتمل. كلم صاحب الموقع.";
+        return;
       }
+
+      showDedicationLetter();
       dedicationPassword.value = "";
-      requestAnimationFrame(() => dedicationModalClose?.focus());
     } catch (_) {
       dedicationPasswordError.textContent = "في مشكلة اتصال. اتأكد من الإنترنت وجرّب تاني.";
     } finally {
@@ -3471,10 +3488,11 @@ function setupDedicationLetter() {
 }
 
 function renderFamilyLetter(letter) {
-  if (!dedicationTitle || !dedicationMessageContent) return;
+  if (!dedicationTitle || !dedicationMessageContent) return 0;
   dedicationTitle.textContent = String(letter.title || "إلى عيلتي").slice(0, 120);
   dedicationMessageContent.replaceChildren();
 
+  let renderedSections = 0;
   for (const member of letter.members.slice(0, 8)) {
     if (!member || typeof member.name !== "string" || !Array.isArray(member.paragraphs)) continue;
     const section = document.createElement("section");
@@ -3490,8 +3508,14 @@ function renderFamilyLetter(letter) {
       node.textContent = paragraph.slice(0, 1800);
       section.appendChild(node);
     }
-    dedicationMessageContent.appendChild(section);
+    // Only count sections that actually carry copy, so an empty payload can
+    // never be presented as a successfully opened letter.
+    if (section.querySelector("p")) {
+      dedicationMessageContent.appendChild(section);
+      renderedSections += 1;
+    }
   }
+  return renderedSections;
 }
 
 function clearFamilyLetter() {
@@ -3499,16 +3523,53 @@ function clearFamilyLetter() {
   if (dedicationTitle) dedicationTitle.textContent = "إلى عيلتي";
 }
 
+function setDedicationGateVisible(visible) {
+  if (!dedicationGate) return;
+  dedicationGate.hidden = !visible;
+  dedicationGate.classList.toggle("hidden", !visible);
+  if (visible) dedicationGate.removeAttribute("aria-hidden");
+  else dedicationGate.setAttribute("aria-hidden", "true");
+}
+
+function hideDedicationLetter() {
+  if (!dedicationLetter) return;
+  dedicationLetter.hidden = true;
+  dedicationLetter.classList.add("hidden");
+  dedicationLetter.setAttribute("aria-hidden", "true");
+}
+
+function showDedicationLetter() {
+  // The backdrop must be on screen before the letter is revealed, otherwise
+  // a closed gate can swallow the unlocked letter.
+  dedicationModalBackdrop?.classList.remove("hidden");
+  setDedicationGateVisible(false);
+  if (!dedicationLetter) return;
+  dedicationLetter.hidden = false;
+  dedicationLetter.classList.remove("hidden");
+  dedicationLetter.removeAttribute("aria-hidden");
+  dedicationLetter.scrollTop = 0;
+  requestAnimationFrame(() => dedicationModalClose?.focus());
+}
+
+function dedicationUnlockErrorMessage(response, result) {
+  if (response.status === 401) return "كلمة السر مش مظبوطة، جرّب تاني.";
+  if (response.status === 429) {
+    const retryAfterSeconds = Number(response.headers?.get?.("Retry-After")) || 0;
+    const minutes = retryAfterSeconds > 0 ? Math.max(1, Math.ceil(retryAfterSeconds / 60)) : 0;
+    return minutes
+      ? `محاولات كتير في وقت قصير. استنى حوالي ${minutes} دقيقة وجرّب تاني.`
+      : "محاولات كتير في وقت قصير. استنى شوية وجرّب تاني.";
+  }
+  return result?.error || "مش قادرين نفتح الرسالة دلوقتي. جرّب بعد شوية.";
+}
+
 function openDedicationLetter() {
   if (!dedicationModalBackdrop) return;
   cancelDedicationHold();
   modalBackdrop?.classList.add("hidden");
   developerModalBackdrop?.classList.add("hidden");
-  if (dedicationGate) dedicationGate.hidden = false;
-  if (dedicationLetter) {
-    dedicationLetter.hidden = true;
-    dedicationLetter.classList.add("hidden");
-  }
+  setDedicationGateVisible(true);
+  hideDedicationLetter();
   clearFamilyLetter();
   if (dedicationPassword) dedicationPassword.value = "";
   if (dedicationPasswordError) dedicationPasswordError.textContent = "";
@@ -3526,11 +3587,8 @@ function closeDedicationLetter(returnToSettings = true) {
   if (!dedicationModalBackdrop) return;
   cancelDedicationHold();
   dedicationModalBackdrop.classList.add("hidden");
-  if (dedicationGate) dedicationGate.hidden = false;
-  if (dedicationLetter) {
-    dedicationLetter.hidden = true;
-    dedicationLetter.classList.add("hidden");
-  }
+  setDedicationGateVisible(true);
+  hideDedicationLetter();
   clearFamilyLetter();
   if (dedicationPassword) dedicationPassword.value = "";
   if (returnToSettings && modalBackdrop) {
