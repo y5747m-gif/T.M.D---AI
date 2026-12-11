@@ -145,11 +145,12 @@ test("2027 interface has a keyboard-accessible lamp intro, planets, lightning an
   assert.doesNotMatch(`${indexHtml}\n${appJs}`, /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u);
 });
 
-test("family dedication keeps its contents off the public page and uses the protected API", () => {
+test("family dedication ships only as an encrypted payload and unlocks in the browser", () => {
   const indexHtml = readRepoFile("index.html");
   const appJs = readRepoFile("app.js");
+  const lock = readRepoFile("dedication-lock.js");
   const css = readRepoFile("dedication.css");
-  const api = readRepoFile("api/family-letter.js");
+  const payload = readRepoFile("dedication-letter.enc.json");
   const envExample = readRepoFile(".env.example");
   const modalStart = indexHtml.indexOf('id="dedicationModalBackdrop"');
   assert.ok(modalStart !== -1, "dedicationModalBackdrop must exist");
@@ -160,16 +161,25 @@ test("family dedication keeps its contents off the public page and uses the prot
     assert.match(modalHtml, new RegExp(`id="${id}"`), `family dedication must include #${id}`);
   }
   assert.match(modalHtml, /إلى <span>عيلتي<\/span>/);
-  assert.match(appJs, /DEDICATION_LOGIN_ENDPOINT = "\/api\/family-letter"/);
-  assert.match(appJs, /fetch\(DEDICATION_LOGIN_ENDPOINT/);
+  assert.match(indexHtml, /<script defer src="\/dedication-lock\.js"><\/script>\s*<script defer src="\/app\.js">/);
+  assert.match(appJs, /DEDICATION_PAYLOAD_URL = "\/dedication-letter\.enc\.json"/);
+  assert.match(appJs, /TMDDedicationLock/);
+  assert.match(appJs, /fetchAndDecrypt\(DEDICATION_PAYLOAD_URL/);
   assert.match(appJs, /node\.textContent = paragraph/);
-  assert.match(api, /crypto\.timingSafeEqual/);
-  assert.match(api, /MAX_FAILED_ATTEMPTS/);
-  assert.match(api, /FAMILY_LETTER_PASSWORD/);
-  assert.match(api, /FAMILY_LETTER_CONTENT/);
-  assert.match(envExample, /FAMILY_LETTER_PASSWORD=/);
-  assert.match(envExample, /FAMILY_LETTER_CONTENT=/);
-  const publicAssets = `${indexHtml}\n${appJs}\n${api}`;
+  assert.match(lock, /AES-256-GCM/);
+  assert.match(lock, /PBKDF2/);
+  assert.match(lock, /crypto\.subtle|subtleCrypto\(\)/);
+  assert.match(lock, /DEFAULT_ITERATIONS = 600000/);
+  assert.doesNotMatch(envExample, /FAMILY_LETTER_/);
+
+  const payloadJson = JSON.parse(payload);
+  assert.equal(payloadJson.v, 1);
+  assert.equal(payloadJson.alg, "AES-256-GCM");
+  assert.equal(payloadJson.kdf, "PBKDF2-SHA256");
+  assert.ok(payloadJson.iterations >= 100000);
+  assert.doesNotMatch(JSON.stringify(payloadJson), /[\u0600-\u06FF]/u, "the payload must not contain readable Arabic");
+
+  const publicAssets = `${indexHtml}\n${appJs}\n${lock}\n${payload}`;
   assert.doesNotMatch(publicAssets, /yaseen woy 80/i);
   for (const privateDetail of [/(?<![\p{L}])منة(?![\p{L}])/u, /إسلام/, /يونس/, /هبة/, /أروى/, /عبد الله/, /١٤ سنة/]) {
     assert.doesNotMatch(publicAssets, privateDetail, "private family details must not ship in public assets");

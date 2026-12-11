@@ -1220,7 +1220,13 @@ let dedicationPassword, dedicationPasswordError, dedicationPasswordToggle;
 let dedicationTitle, dedicationMessageContent;
 let cancelDedicationHold = () => {};
 const DEDICATION_HOLD_DURATION_MS = 900;
-const DEDICATION_LOGIN_ENDPOINT = "/api/family-letter";
+// The letter ships as an AES-256-GCM payload next to the site. Nothing is
+// asked from a server: the browser derives the key from the family code and
+// decrypts the file locally, so a static host is enough.
+const DEDICATION_PAYLOAD_URL = "/dedication-letter.enc.json";
+const DEDICATION_ATTEMPTS_KEY = "tmd_dedication_attempts";
+const DEDICATION_MAX_FAILURES = 5;
+const DEDICATION_LOCK_MS = 60 * 1000;
 
 
 /* =========================================================
@@ -3412,55 +3418,82 @@ function setupDedicationLetter() {
     const suppliedPassword = dedicationPassword.value.trim();
     dedicationPasswordError.textContent = "";
 
-    // An empty submit used to be sent to the server and counted as a failed
-    // attempt, so a few accidental taps could lock the whole family out for
-    // 15 minutes. Stop it here and keep the attempt budget for real guesses.
+    // Empty submits never burn an attempt: only real guesses count.
     if (!suppliedPassword) {
       dedicationPasswordError.textContent = "اكتب كلمة السر الأول عشان نفتح الرسالة.";
       dedicationPassword.focus();
       return;
     }
 
-    const submit = dedicationPasswordForm.querySelector('button[type="submit"]');
-    if (submit) submit.disabled = true;
-    try {
-      const response = await fetch(DEDICATION_LOGIN_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-        credentials: "same-origin",
-        body: JSON.stringify({ password: suppliedPassword })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        dedicationPasswordError.textContent = dedicationUnlockErrorMessage(response, result);
-        if (response.status === 401) {
-          dedicationPassword.value = "";
-          dedicationPassword.select();
-        }
-        return;
-      }
-      if (!result.familyLetter || !Array.isArray(result.familyLetter.members)) {
-        dedicationPasswordError.textContent = "الرسالة مش متاحة بالشكل المطلوب. كلم صاحب الموقع.";
-        return;
-      }
+    const lock = window.TMDDedicationLock;
+    if (!lock) {
+      dedicationPasswordError.textContent = "أداة فك التشفير مش محمّلة. حدّث الصفحة وجرّب تاني.";
+      return;
+    }
 
-      const renderedSections = renderFamilyLetter(result.familyLetter);
-      if (renderedSections === 0) {
-        // A 200 response with nothing renderable used to leave the gate
-        // closed on a blank page, which looked exactly like "the code does
-        // not work". Say what happened instead of failing silently.
+    const lockedForSeconds = dedicationLockRemainingSeconds();
+    if (lockedForSeconds > 0) {
+      dedicationPasswordError.textContent = `محاولات كتير في وقت قصير. استنى ${lockedForSeconds} ثانية وجرّب تاني.`;
+      return;
+    }
+
+    const submit = dedicationPasswordForm.querySelector('button[type="submit"]');
+    const submitLabel = submit?.textContent || "";
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "بنجهّز الرسالة…";
+    }
+    dedicationPasswordForm.setAttribute("aria-busy", "true");
+
+    try {
+      // Everything happens on this device: fetch the encrypted file, derive
+      // the key from the code and decrypt. No request carries the code.
+      const letter = await lock.fetchAndDecrypt(DEDICATION_PAYLOAD_URL, suppliedPassword, {
+        fetch: window.fetch.bind(window)
+      });
+
+      if (!lock.isValidLetter(letter)) {
         clearFamilyLetter();
         dedicationPasswordError.textContent = "الرسالة وصلت لكن محتواها مش مكتمل. كلم صاحب الموقع.";
         return;
       }
 
+      const renderedSections = renderFamilyLetter(letter);
+      if (renderedSections === 0) {
+        // A successful decrypt with nothing renderable must never leave the
+        // gate closed on a blank page.
+        clearFamilyLetter();
+        dedicationPasswordError.textContent = "الرسالة وصلت لكن محتواها مش مكتمل. كلم صاحب الموقع.";
+        return;
+      }
+
+      resetDedicationAttempts();
       showDedicationLetter();
       dedicationPassword.value = "";
-    } catch (_) {
-      dedicationPasswordError.textContent = "في مشكلة اتصال. اتأكد من الإنترنت وجرّب تاني.";
+    } catch (error) {
+      const code = error?.code || "";
+      if (code === "WRONG_CODE") {
+        const { remaining, lockedFor } = registerDedicationFailure();
+        dedicationPassword.value = "";
+        dedicationPassword.select();
+        dedicationPasswordError.textContent = lockedFor > 0
+          ? `الكود مش مظبوط. محاولات كتير، استنى ${lockedFor} ثانية وجرّب تاني.`
+          : `الكود مش مظبوط، جرّب تاني. ${dedicationAttemptsHint(remaining)}`;
+      } else if (code === "EMPTY_CODE") {
+        dedicationPasswordError.textContent = "اكتب كلمة السر الأول عشان نفتح الرسالة.";
+      } else if (code === "UNSUPPORTED" || code === "INVALID_PAYLOAD") {
+        dedicationPasswordError.textContent = error.message || "مش قادرين نفتح الرسالة على الجهاز ده.";
+      } else if (code === "NETWORK") {
+        dedicationPasswordError.textContent = "في مشكلة اتصال. اتأكد من الإنترنت وجرّب تاني.";
+      } else {
+        dedicationPasswordError.textContent = "مش قادرين نفتح الرسالة دلوقتي. حدّث الصفحة وجرّب تاني.";
+      }
     } finally {
-      if (submit) submit.disabled = false;
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+      }
+      dedicationPasswordForm.removeAttribute("aria-busy");
     }
   });
 
@@ -3551,16 +3584,47 @@ function showDedicationLetter() {
   requestAnimationFrame(() => dedicationModalClose?.focus());
 }
 
-function dedicationUnlockErrorMessage(response, result) {
-  if (response.status === 401) return "كلمة السر مش مظبوطة، جرّب تاني.";
-  if (response.status === 429) {
-    const retryAfterSeconds = Number(response.headers?.get?.("Retry-After")) || 0;
-    const minutes = retryAfterSeconds > 0 ? Math.max(1, Math.ceil(retryAfterSeconds / 60)) : 0;
-    return minutes
-      ? `محاولات كتير في وقت قصير. استنى حوالي ${minutes} دقيقة وجرّب تاني.`
-      : "محاولات كتير في وقت قصير. استنى شوية وجرّب تاني.";
+/*
+ * A static encrypted file has no server to rate-limit guessing, so the page
+ * keeps a small local cooldown: five wrong codes pause the gate for a minute.
+ * It is a speed bump, not the security boundary — the AES-GCM payload and the
+ * PBKDF2 work factor are. The real defence is a code nobody can guess.
+ */
+function readDedicationAttempts() {
+  const stored = safeReadJSON(DEDICATION_ATTEMPTS_KEY, null);
+  const failures = Math.max(0, Math.min(DEDICATION_MAX_FAILURES, Number(stored?.failures) || 0));
+  const lockedUntil = Math.max(0, Number(stored?.lockedUntil) || 0);
+  return { failures, lockedUntil };
+}
+
+function dedicationLockRemainingSeconds() {
+  const { lockedUntil } = readDedicationAttempts();
+  return Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+}
+
+function registerDedicationFailure() {
+  const now = Date.now();
+  const { failures } = readDedicationAttempts();
+  const nextFailures = failures + 1;
+  if (nextFailures >= DEDICATION_MAX_FAILURES) {
+    safeSetItem(DEDICATION_ATTEMPTS_KEY, JSON.stringify({
+      failures: 0,
+      lockedUntil: now + DEDICATION_LOCK_MS
+    }));
+    return { remaining: DEDICATION_MAX_FAILURES, lockedFor: Math.round(DEDICATION_LOCK_MS / 1000) };
   }
-  return result?.error || "مش قادرين نفتح الرسالة دلوقتي. جرّب بعد شوية.";
+  safeSetItem(DEDICATION_ATTEMPTS_KEY, JSON.stringify({ failures: nextFailures, lockedUntil: 0 }));
+  return { remaining: DEDICATION_MAX_FAILURES - nextFailures, lockedFor: 0 };
+}
+
+function resetDedicationAttempts() {
+  safeRemoveItem(DEDICATION_ATTEMPTS_KEY);
+}
+
+function dedicationAttemptsHint(remaining) {
+  if (remaining <= 1) return "دي آخر محاولة قبل القفل المؤقت.";
+  if (remaining === 2) return "فاضلك محاولتين.";
+  return `فاضلك ${remaining} محاولات.`;
 }
 
 function openDedicationLetter() {

@@ -2,11 +2,16 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 
-const familyLetterHandler = require("../api/family-letter");
 const ownerLoginHandler = require("../api/owner-login");
 const settingsHandler = require("../api/settings");
 const ownerAuth = require("../api/_auth");
+const letterLock = require("../dedication-lock");
+
+const ROOT = path.resolve(__dirname, "..");
+const read = (relPath) => fs.readFileSync(path.join(ROOT, relPath), "utf8");
 
 function responseMock() {
   const result = { status: 200, body: undefined, headers: {} };
@@ -32,9 +37,7 @@ function preserveEnv(t, names) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
-    familyLetterHandler._test.resetRateLimit();
   });
-  familyLetterHandler._test.resetRateLimit();
 }
 
 const familyData = {
@@ -42,42 +45,95 @@ const familyData = {
   members: [{ name: "بابا", paragraphs: ["كلام عائلي خاص."] }]
 };
 
-test("family letter API fails closed until its password and content are configured", async (t) => {
-  preserveEnv(t, ["FAMILY_LETTER_PASSWORD", "FAMILY_LETTER_CONTENT"]);
-  delete process.env.FAMILY_LETTER_PASSWORD;
-  delete process.env.FAMILY_LETTER_CONTENT;
-  const result = await invoke(familyLetterHandler, { body: { password: "anything" } });
-  assert.equal(result.status, 503);
-  assert.equal(result.headers["cache-control"], "private, no-store, max-age=0");
-  assert.equal(JSON.stringify(result.body).includes(familyData.members[0].paragraphs[0]), false);
+test("the family letter round-trips with the right code and only with it", async () => {
+  const payload = await letterLock.encryptLetter(familyData, "correct horse battery staple", { iterations: 150000 });
+
+  assert.equal(JSON.stringify(payload).includes("كلام عائلي خاص"), false, "ciphertext must not leak the letter");
+  assert.equal(payload.alg, "AES-256-GCM");
+  assert.equal(payload.kdf, "PBKDF2-SHA256");
+  assert.equal(payload.iterations, 150000);
+
+  // The code is forgiving about case and spacing, just like the gate field.
+  const decrypted = await letterLock.decryptPayload(payload, "  Correct   Horse  Battery Staple ");
+  assert.deepEqual(decrypted, familyData);
+
+  await assert.rejects(
+    () => letterLock.decryptPayload(payload, "correct horse battery stapler"),
+    (error) => error.code === "WRONG_CODE"
+  );
 });
 
-test("family letter is returned only after a case-insensitive password check", async (t) => {
-  preserveEnv(t, ["FAMILY_LETTER_PASSWORD", "FAMILY_LETTER_CONTENT"]);
-  process.env.FAMILY_LETTER_PASSWORD = "fixture-passphrase";
-  process.env.FAMILY_LETTER_CONTENT = JSON.stringify(familyData);
+test("a tampered or malformed payload fails closed", async () => {
+  const payload = await letterLock.encryptLetter(familyData, "family-code", { iterations: 150000 });
 
-  const denied = await invoke(familyLetterHandler, { body: { password: "wrong" }, headers: { "x-real-ip": "192.0.2.10" } });
-  assert.equal(denied.status, 401);
-  assert.equal(JSON.stringify(denied.body).includes("كلام عائلي خاص"), false);
+  const tampered = { ...payload, data: `${payload.data.slice(0, -2)}AA` };
+  await assert.rejects(
+    () => letterLock.decryptPayload(tampered, "family-code"),
+    (error) => error.code === "WRONG_CODE",
+    "AES-GCM must authenticate the payload"
+  );
 
-  const accepted = await invoke(familyLetterHandler, { body: { password: "FIXTURE-PASSPHRASE" }, headers: { "x-real-ip": "192.0.2.11" } });
-  assert.equal(accepted.status, 200);
-  assert.deepEqual(accepted.body.familyLetter, familyData);
-  assert.equal(accepted.headers["cache-control"], "private, no-store, max-age=0");
-});
-
-test("family letter rate limits repeated incorrect guesses per client", async (t) => {
-  preserveEnv(t, ["FAMILY_LETTER_PASSWORD", "FAMILY_LETTER_CONTENT"]);
-  process.env.FAMILY_LETTER_PASSWORD = "fixture-passphrase";
-  process.env.FAMILY_LETTER_CONTENT = JSON.stringify(familyData);
-  const headers = { "x-real-ip": "192.0.2.22" };
-  for (let i = 0; i < 8; i += 1) {
-    assert.equal((await invoke(familyLetterHandler, { body: { password: "bad" }, headers })).status, 401);
+  for (const broken of [
+    { ...payload, v: 2 },
+    { ...payload, alg: "AES-128-CBC" },
+    { ...payload, kdf: "scrypt" },
+    { ...payload, iterations: 10 },
+    { ...payload, salt: "short" },
+    { ...payload, iv: "" },
+    { ...payload, data: "AAAA" }
+  ]) {
+    await assert.rejects(
+      () => letterLock.decryptPayload(broken, "family-code"),
+      (error) => error.code === "INVALID_PAYLOAD"
+    );
   }
-  const blocked = await invoke(familyLetterHandler, { body: { password: "fixture-passphrase" }, headers });
-  assert.equal(blocked.status, 429);
-  assert.ok(blocked.headers["retry-after"]);
+
+  await assert.rejects(
+    () => letterLock.decryptPayload(payload, "   "),
+    (error) => error.code === "EMPTY_CODE"
+  );
+});
+
+test("the committed letter is ciphertext only and the plaintext stays out of git", () => {
+  const payloadText = read("dedication-letter.enc.json");
+  const payload = JSON.parse(payloadText);
+
+  assert.deepEqual(Object.keys(payload).sort(), ["alg", "data", "iterations", "iv", "kdf", "salt", "v"]);
+  assert.equal(payload.v, 1);
+  assert.equal(payload.alg, "AES-256-GCM");
+  assert.equal(payload.kdf, "PBKDF2-SHA256");
+  assert.ok(payload.iterations >= 100000, "PBKDF2 work factor must stay meaningful");
+  assert.ok(payload.salt.length >= 20 && payload.iv.length >= 16 && payload.data.length > 100);
+
+  assert.doesNotMatch(payloadText, /[\u0600-\u06FF]/u, "no readable Arabic may live in the payload");
+  assert.doesNotMatch(payloadText, /yaseen woy 80/i, "the code must never be committed");
+  for (const privateDetail of [/(?<![\p{L}])منة(?![\p{L}])/u, /إسلام/, /يونس/, /هبة/, /أروى/, /عبد الله/, /١٤ سنة/]) {
+    assert.doesNotMatch(payloadText, privateDetail);
+  }
+
+  assert.match(read(".gitignore"), /^private\/$/m, "the plaintext folder must stay ignored");
+  assert.equal(fs.existsSync(path.join(ROOT, "api", "family-letter.js")), false, "the old server route must be gone");
+});
+
+test("the letter shape validator rejects empty or oversized content", () => {
+  assert.equal(letterLock.isValidLetter(familyData), true);
+  assert.equal(letterLock.isValidLetter({ ...familyData, title: "" }), false);
+  assert.equal(letterLock.isValidLetter({ ...familyData, members: [] }), false);
+  assert.equal(letterLock.isValidLetter({ ...familyData, members: [{ name: "بابا", paragraphs: [] }] }), false);
+  assert.equal(letterLock.isValidLetter({ ...familyData, members: [{ name: "بابا", paragraphs: [" "] }] }), false);
+  assert.equal(letterLock.isValidLetter({ ...familyData, members: [{ name: "بابا", paragraphs: ["x".repeat(1801)] }] }), false);
+  assert.equal(letterLock.isValidLetter({ ...familyData, members: Array.from({ length: 9 }, () => familyData.members[0]) }), false);
+});
+
+test("encrypting refuses an empty code or a missing letter", async () => {
+  await assert.rejects(
+    () => letterLock.encryptLetter(familyData, "   ", { iterations: 150000 }),
+    (error) => error.code === "EMPTY_CODE"
+  );
+  await assert.rejects(
+    () => letterLock.encryptLetter(null, "family-code", { iterations: 150000 }),
+    (error) => error.code === "INVALID_PAYLOAD"
+  );
 });
 
 test("owner bearer tokens are signed, tamper-resistant, and expire", (t) => {
@@ -121,11 +177,9 @@ test("owner login and settings share the configured secret and no fallback passw
 });
 
 test("provider key values never appear in browser-delivered UI code", () => {
-  const fs = require("node:fs");
-  const path = require("node:path");
-  const publicCode = ["index.html", "app.js", "video-studio.js", "eraser-studio.js", "floating-assistant.js"]
+  const publicCode = ["index.html", "app.js", "dedication-lock.js", "video-studio.js", "eraser-studio.js", "floating-assistant.js"]
     .map((file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8"))
-    .join("\\n");
+    .join("\n");
   assert.doesNotMatch(publicCode, /(?:sk-[A-Za-z0-9_-]{24,}|gsk_[A-Za-z0-9]{20,}|r8_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})/);
   assert.match(fs.readFileSync(path.join(__dirname, "..", "api", "chat.js"), "utf8"), /process\.env\.GROQ_API_KEY/);
 });
@@ -139,38 +193,4 @@ test("family letter UI builds returned copy with textContent rather than HTML in
   assert.match(renderer, /heading\.textContent\s*=/);
   assert.match(renderer, /node\.textContent\s*=/);
   assert.doesNotMatch(renderer, /innerHTML/);
-});
-
-test("prefixed secret content preserves eight complete letters and remains password protected", async (t) => {
-  preserveEnv(t, ["FAMILY_LETTER_PASSWORD", "FAMILY_LETTER_CONTENT"]);
-  const letters = {
-    title: "رسائل اختبار خاصة",
-    members: Array.from({ length: 8 }, (_, index) => ({
-      name: `قسم ${index + 1}`,
-      paragraphs: Array.from({ length: index === 7 ? 5 : 4 }, (_, paragraph) =>
-        `فقرة ${paragraph + 1}: ${"نص عربي طويل للاختبار. ".repeat(20)}`)
-    }))
-  };
-  process.env.FAMILY_LETTER_PASSWORD = "fixture-passphrase";
-  process.env.FAMILY_LETTER_CONTENT = `json:${JSON.stringify(letters)}`;
-  assert.ok(Buffer.byteLength(process.env.FAMILY_LETTER_CONTENT) < 32 * 1024);
-
-  const denied = await invoke(familyLetterHandler, { body: { password: "wrong" } });
-  assert.equal(denied.status, 401);
-  assert.equal(denied.body.familyLetter, undefined);
-  const accepted = await invoke(familyLetterHandler, { body: { password: "fixture-passphrase" } });
-  assert.equal(accepted.status, 200);
-  assert.deepEqual(accepted.body.familyLetter, letters);
-  assert.match(accepted.headers["cache-control"], /no-store/);
-});
-
-test("invalid or oversized prefixed secret content fails closed", async (t) => {
-  preserveEnv(t, ["FAMILY_LETTER_PASSWORD", "FAMILY_LETTER_CONTENT"]);
-  process.env.FAMILY_LETTER_PASSWORD = "fixture-passphrase";
-  for (const content of ["json:{broken", "json:{}", `json:${"x".repeat(32 * 1024)}`]) {
-    process.env.FAMILY_LETTER_CONTENT = content;
-    const result = await invoke(familyLetterHandler, { body: { password: "fixture-passphrase" } });
-    assert.equal(result.status, 503);
-    assert.equal(result.body.familyLetter, undefined);
-  }
 });

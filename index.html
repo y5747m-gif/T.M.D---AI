@@ -890,7 +890,8 @@
         window.pdfjsReady.catch(() => { /* app.js imports PDF.js on demand instead. */ });
       });
   </script>
-  <!-- All scripts deferred in boot order: app.js first, then the studios. -->
+  <!-- All scripts deferred in boot order: the letter lock, app.js, then the studios. -->
+  <script defer src="/dedication-lock.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/pwa.js"></script>
   <script defer src="/video-studio.js"></script>

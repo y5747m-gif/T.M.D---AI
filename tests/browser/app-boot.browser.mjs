@@ -19,7 +19,11 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import jsdomPkg from "jsdom";
+
+const require = createRequire(import.meta.url);
+const letterLock = require("../../dedication-lock.js");
 
 const { JSDOM, VirtualConsole, requestInterceptor } = jsdomPkg;
 
@@ -91,6 +95,13 @@ const makeCtx = (canvas) =>
     }
   );
 
+// A throwaway code and payload keep the real family letter out of the test.
+const testLetter = {
+  title: "إلى عيلتي",
+  members: [{ name: "بابا", paragraphs: ["كلام عائلي خاص."] }]
+};
+const testPayload = await letterLock.encryptLetter(testLetter, "family-passphrase", { iterations: 100000 });
+
 const html = readFileSync(resolve(root, "index.html"), "utf8").replace(
   '<script src="/app.js"></script>',
   '<script src="http://localhost/app.js"></script>'
@@ -105,6 +116,15 @@ const dom = new JSDOM(html, {
   beforeParse(window) {
     // jsdom ships no canvas: either emulate a working one, or reproduce the
     // broken-browser case the boot sequence must survive.
+    // jsdom has no Web Crypto; the real browser implementation is used so the
+    // shipped unlock path (PBKDF2 + AES-GCM) really runs.
+    if (!window.crypto || !window.crypto.subtle) {
+      try {
+        Object.defineProperty(window, "crypto", { value: globalThis.crypto, configurable: true });
+      } catch (_) {
+        // If the property is locked, the unlock check below reports it.
+      }
+    }
     window.HTMLCanvasElement.prototype.getContext = noCanvas
       ? function () {
           return null;
@@ -135,21 +155,15 @@ const dom = new JSDOM(html, {
     window.ResizeObserver = window.ResizeObserver || FakeObserver;
     window.IntersectionObserver = window.IntersectionObserver || FakeObserver;
     window.scrollTo = () => {};
-    // The private letter lives behind a server check; stub only that endpoint
-    // so the real client-side unlock path can be exercised.
+    // The letter is a static encrypted file; serve a fixture payload so the
+    // real client-side decrypt path runs end to end.
     window.fetch = async (url) => {
-      if (String(url).includes("/api/family-letter")) {
+      if (String(url).includes("/dedication-letter.enc.json")) {
         return {
           ok: true,
           status: 200,
           headers: { get: () => null },
-          json: async () => ({
-            ok: true,
-            familyLetter: {
-              title: "إلى عيلتي",
-              members: [{ name: "بابا", paragraphs: ["كلام عائلي خاص."] }]
-            }
-          })
+          json: async () => testPayload
         };
       }
       // Every other endpoint (chat, settings…) answers with a harmless error
@@ -237,9 +251,15 @@ check("holding the designer card opens the letter gate", dedicationBackdrop?.cla
 check("the gate is visible before unlocking", dedicationGate?.hidden === false && dedicationLetter?.hidden === true);
 
 if (dedicationPassword && dedicationForm) {
+  dedicationPassword.value = "not-the-code";
+  dedicationForm.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await sleep(1200);
+  check("a wrong code keeps the gate closed", dedicationLetter?.hidden === true);
+  check("a wrong code is reported", doc.getElementById("dedicationPasswordError")?.textContent.includes("مش مظبوط") === true);
+
   dedicationPassword.value = "family-passphrase";
   dedicationForm.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-  await sleep(400);
+  await sleep(1200);
   check("a correct passphrase opens the letter", dedicationLetter?.hidden === false && dedicationGate?.hidden === true);
   check("the letter keeps its backdrop open", dedicationBackdrop?.classList.contains("hidden") === false);
   check("the returned copy is rendered", doc.getElementById("dedicationMessage")?.textContent.includes("كلام عائلي خاص."));
