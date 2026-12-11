@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="/eraser-studio.css">
   <link rel="stylesheet" href="/dedication.css">
   <link rel="stylesheet" href="/experience-2027.css">
+  <link rel="stylesheet" href="/countdown-2027.css">
 
   <script>
     (function () {
@@ -83,12 +84,14 @@
         intro.hidden = true;
         intro.classList.add("hidden");
       }
+      var countdown = document.getElementById("countdownExperience");
+      if (countdown) countdown.hidden = true;
       var app = document.getElementById("appContainer");
       if (app) {
         app.inert = false;
         app.removeAttribute("aria-hidden");
       }
-      if (document.body) document.body.classList.remove("lamp-intro-open");
+      if (document.body) document.body.classList.remove("lamp-intro-open", "countdown-open");
       console.warn("Aso AI: the app bundle did not boot — welcome overlay released.");
     }, 4000);
   </script>
@@ -229,6 +232,10 @@
       </div>
 
       <div class="sidebar-footer">
+        <button class="footer-btn countdown-replay-btn" id="replayCountdownBtn" type="button" title="اعرض عرض 2009 — 2027 من جديد">
+          <span class="footer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.93 4.93l2.12 2.12m11.32 11.32 2.12 2.12M3 12h3m18 0h3M4.93 19.07l2.12-2.12M19.07 4.93l2.12-2.12"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+          <span class="footer-btn-label">عرض 2027</span>
+        </button>
         <button class="footer-btn customizer-btn-sidebar" id="sidebarCustomizerBtn" type="button">
           <span class="footer-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.2a1.8 1.8 0 0 0-1.4 2.9l.3.4A1.7 1.7 0 0 1 12 22Z"/><circle cx="7.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="15" cy="7.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="12" r=".5" fill="currentColor"/></svg></span>
           <span class="footer-btn-label">تخصيص الخلفية</span>
@@ -349,9 +356,15 @@
             <div class="mythic-kicker"><span>آسو إي آي</span><span>Aso AI · الفضاء الذكي</span></div>
             <h1 class="welcome-title">مرحبًا بك في <span class="brand-highlight">Aso AI</span> · <span class="brand-highlight brand-highlight--ar">آسو إي آي</span></h1>
             <p class="welcome-sub">منصة الذكاء الاصطناعي الفائقة للمحادثة الذكية، تحليل المستندات المعقدة، رؤية الصور، وإنشاء الفيديو بسرعة فائقة وتصميم كوني متجاوب.</p>
-            <div class="creator-badge" id="welcomeCreatorBadge">
-              <span class="creator-sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.6 4.4L6 9l4.4 1.6L12 15l1.6-4.4L18 9l-4.4-1.6L12 3Z"/><path d="m19 15-.8 2.2L16 18l2.2.8L19 21l.8-2.2L22 18l-2.2-.8L19 15Z"/></svg></span>
-              <span><strong>ياسين عمرو</strong></span>
+            <div class="welcome-meta">
+              <div class="creator-badge" id="welcomeCreatorBadge">
+                <span class="creator-sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.6 4.4L6 9l4.4 1.6L12 15l1.6-4.4L18 9l-4.4-1.6L12 3Z"/><path d="m19 15-.8 2.2L16 18l2.2.8L19 21l.8-2.2L22 18l-2.2-.8L19 15Z"/></svg></span>
+                <span><strong>ياسين عمرو</strong></span>
+              </div>
+              <span class="welcome-edition" title="إصدار 2027">
+                <img src="/images/logo-2027.svg" width="24" height="24" alt="" aria-hidden="true">
+                <span>إصدار 2027</span>
+              </span>
             </div>
           </div>
 
@@ -863,11 +876,123 @@
     <div class="light-experience__copy">
       <p class="light-experience__eyebrow"><span></span> A S O&nbsp; · &nbsp;2027</p>
       <h1 id="lightExperienceTitle">كل فكرة تبدأ <em>بشرارة.</em></h1>
-      <p id="lightExperienceHint" class="light-experience__hint">اسحب حبل المصباح لتكشف عالم آسو إي آي.</p>
+      <p id="lightExperienceHint" class="light-experience__hint">اسحب حبل المصباح لبدء عرض سينمائي من 2009 إلى 2027.</p>
       <button class="lamp-mobile-action" id="lampMobileAction" type="button">المس المصباح للبدء <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v2m0 14v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M3 12h2m14 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg></button>
     </div>
-    <button class="light-experience__skip" id="lampSkip" type="button">تخطي المقدمة <span aria-hidden="true">←</span></button>
+    <button class="light-experience__skip" id="lampSkip" type="button">تخطي إلى الموقع <span aria-hidden="true">←</span></button>
     <div class="light-experience__footer" aria-hidden="true">مساحة للتفكير · صناعة ياسين عمرو</div>
+  </section>
+
+
+  <section class="countdown-experience" id="countdownExperience" role="dialog" aria-modal="true" aria-label="عرض السنوات من 2009 إلى 2027" aria-describedby="countdownCopy" tabindex="-1" hidden>
+    <canvas class="countdown-fireworks" id="countdownFireworks" aria-hidden="true"></canvas>
+    <div class="countdown-orbit" aria-hidden="true"></div>
+    <div class="countdown-orbit countdown-orbit--two" aria-hidden="true"></div>
+
+    <div class="countdown-ui" id="countdownStage">
+      <p class="countdown-eyebrow"><span aria-hidden="true"></span> رحلة آسو إي آي · 2009 — 2027</p>
+      <div class="countdown-year-wrap">
+        <h2 class="countdown-year" id="countdownYear" aria-hidden="true">2009</h2>
+        <p class="countdown-caption" id="countdownCaption">البداية</p>
+      </div>
+      <p class="countdown-copy" id="countdownCopy">بدأت فكرة بسيطة، واشتعل أول وهج.</p>
+      <div class="countdown-timeline" aria-hidden="true">
+        <svg class="countdown-arc" viewBox="0 0 1200 700" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cd-arc-gradient" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#8f7bff" stop-opacity="0.25"/>
+              <stop offset="0.5" stop-color="#c9b8ff" stop-opacity="0.7"/>
+              <stop offset="1" stop-color="#f6e3b0"/>
+            </linearGradient>
+          </defs>
+          <path class="countdown-arc-track" d="M 110 580 C 360 500 840 360 1090 120"/>
+          <path class="countdown-arc-progress" id="countdownArcProgress" d="M 110 580 C 360 500 840 360 1090 120"/>
+        </svg>
+        <div class="countdown-nodes" id="countdownNodes"></div>
+        <span class="countdown-timeline-label countdown-timeline-label--start">2009</span>
+        <span class="countdown-timeline-label countdown-timeline-label--end">2027</span>
+      </div>
+    </div>
+
+    <div class="countdown-seal" id="countdownSeal" aria-hidden="true">
+      <svg class="countdown-seal__svg" viewBox="0 0 240 240" role="img" aria-label="Aso AI — 2027">
+        <defs>
+          <radialGradient id="cd-seal-bg" cx="36%" cy="28%" r="78%">
+            <stop offset="0" stop-color="#1c1739"/>
+            <stop offset="52%" stop-color="#0b0d1a"/>
+            <stop offset="100%" stop-color="#05070c"/>
+          </radialGradient>
+          <linearGradient id="cd-seal-gold" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#b58b4e"/>
+            <stop offset="0.42" stop-color="#ecd4a0"/>
+            <stop offset="0.72" stop-color="#fff1c9"/>
+            <stop offset="1" stop-color="#d7b67c"/>
+          </linearGradient>
+          <linearGradient id="cd-seal-arc" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#8f7bff" stop-opacity="0.18"/>
+            <stop offset="0.46" stop-color="#c9b8ff" stop-opacity="0.62"/>
+            <stop offset="1" stop-color="#f6e3b0" stop-opacity="1"/>
+          </linearGradient>
+          <radialGradient id="cd-seal-spark" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff8e2" stop-opacity="0.95"/>
+            <stop offset="0.32" stop-color="#f6dda1" stop-opacity="0.5"/>
+            <stop offset="1" stop-color="#f6dda1" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="cd-seal-glow" x="-90%" y="-90%" width="280%" height="280%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <circle cx="120" cy="120" r="112" fill="url(#cd-seal-bg)"/>
+        <circle cx="120" cy="120" r="112" fill="none" stroke="url(#cd-seal-gold)" stroke-opacity="0.55" stroke-width="1.2"/>
+        <circle cx="120" cy="120" r="100" fill="none" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <circle cx="120" cy="120" r="88" fill="none" stroke="url(#cd-seal-gold)" stroke-opacity="0.17" stroke-width="1" stroke-dasharray="2 8"/>
+
+        <path class="countdown-seal__arc" pathLength="1" d="M58 164 C88 128 152 128 182 76" fill="none" stroke="url(#cd-seal-arc)" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.9"/>
+
+        <g fill="url(#cd-seal-gold)">
+          <circle class="countdown-seal__dot" style="--i:0" cx="58.0" cy="164.0" r="2.5" opacity="0.35"/>
+          <circle class="countdown-seal__dot" style="--i:1" cx="63.3" cy="158.3" r="2.2" opacity="0.42"/>
+          <circle class="countdown-seal__dot" style="--i:2" cx="69.2" cy="153.2" r="2.2" opacity="0.5"/>
+          <circle class="countdown-seal__dot" style="--i:3" cx="75.5" cy="148.6" r="2.5" opacity="0.58"/>
+          <circle class="countdown-seal__dot" style="--i:4" cx="82.3" cy="144.4" r="2.2" opacity="0.64"/>
+          <circle class="countdown-seal__dot" style="--i:5" cx="89.4" cy="140.4" r="2.2" opacity="0.7"/>
+          <circle class="countdown-seal__dot" style="--i:6" cx="96.8" cy="136.7" r="2.5" opacity="0.76"/>
+          <circle class="countdown-seal__dot" style="--i:7" cx="104.4" cy="133.2" r="2.2" opacity="0.82"/>
+          <circle class="countdown-seal__dot" style="--i:8" cx="112.2" cy="129.6" r="2.2" opacity="0.86"/>
+          <circle class="countdown-seal__dot" style="--i:9" cx="120.0" cy="126.0" r="2.5" opacity="0.9"/>
+          <circle class="countdown-seal__dot" style="--i:10" cx="127.8" cy="122.2" r="2.2" opacity="0.93"/>
+          <circle class="countdown-seal__dot" style="--i:11" cx="135.6" cy="118.2" r="2.2" opacity="0.95"/>
+          <circle class="countdown-seal__dot" style="--i:12" cx="143.2" cy="113.9" r="2.5" opacity="0.97"/>
+          <circle class="countdown-seal__dot" style="--i:13" cx="150.6" cy="109.2" r="2.2" opacity="0.98"/>
+          <circle class="countdown-seal__dot" style="--i:14" cx="157.7" cy="103.9" r="2.2" opacity="0.99"/>
+          <circle class="countdown-seal__dot" style="--i:15" cx="164.5" cy="98.1" r="2.5" opacity="1"/>
+          <circle class="countdown-seal__dot" style="--i:16" cx="170.8" cy="91.5" r="2.2" opacity="1"/>
+          <circle class="countdown-seal__dot" style="--i:17" cx="176.7" cy="84.2" r="2.4" opacity="1"/>
+        </g>
+
+        <g class="countdown-seal__star" filter="url(#cd-seal-glow)">
+          <circle cx="182" cy="76" r="17" fill="url(#cd-seal-spark)" opacity="0.8"/>
+          <path d="M182 52 L186 72 L202 76 L186 80 L182 96 L178 80 L162 76 L178 72 Z" fill="url(#cd-seal-gold)"/>
+          <circle cx="182" cy="76" r="2.3" fill="#fff8e6"/>
+        </g>
+
+        <g class="countdown-seal__text">
+          <text x="120" y="49" text-anchor="middle" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="10.5" font-weight="600" letter-spacing="6.4" fill="url(#cd-seal-gold)">A S O   A I</text>
+          <text x="120" y="196" text-anchor="middle" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="30" font-weight="500" letter-spacing="7" fill="url(#cd-seal-gold)">2027</text>
+          <path d="M94 178 H146" stroke="url(#cd-seal-gold)" stroke-opacity="0.3" stroke-width="1"/>
+        </g>
+      </svg>
+      <p class="countdown-seal__caption">أهلاً بك في 2027</p>
+    </div>
+
+    <p class="sr-only" id="countdownAnnouncement" aria-live="polite"></p>
+    <button class="countdown-skip" id="countdownSkip" type="button">تخطي إلى الموقع <span aria-hidden="true">→</span></button>
+    <div class="countdown-progress" aria-hidden="true"><span id="countdownProgressBar"></span></div>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -893,6 +1018,7 @@
   <!-- All scripts deferred in boot order: the letter lock, app.js, then the studios. -->
   <script defer src="/dedication-lock.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/countdown-2027.js"></script>
   <script defer src="/pwa.js"></script>
   <script defer src="/video-studio.js"></script>
   <script defer src="/eraser-studio.js"></script>
