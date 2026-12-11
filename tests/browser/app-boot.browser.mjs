@@ -135,6 +135,32 @@ const dom = new JSDOM(html, {
     window.ResizeObserver = window.ResizeObserver || FakeObserver;
     window.IntersectionObserver = window.IntersectionObserver || FakeObserver;
     window.scrollTo = () => {};
+    // The private letter lives behind a server check; stub only that endpoint
+    // so the real client-side unlock path can be exercised.
+    window.fetch = async (url) => {
+      if (String(url).includes("/api/family-letter")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          json: async () => ({
+            ok: true,
+            familyLetter: {
+              title: "إلى عيلتي",
+              members: [{ name: "بابا", paragraphs: ["كلام عائلي خاص."] }]
+            }
+          })
+        };
+      }
+      // Every other endpoint (chat, settings…) answers with a harmless error
+      // so no promise rejects outside the app's own error handling.
+      return {
+        ok: false,
+        status: 500,
+        headers: { get: () => null },
+        json: async () => ({ ok: false, error: "stubbed in boot test" })
+      };
+    };
     window.addEventListener("error", (event) => errors.push(`window.error: ${event.error?.stack || event.message}`));
     window.addEventListener("unhandledrejection", (event) => errors.push(`unhandledrejection: ${event.reason?.stack || event.reason}`));
   },
@@ -177,6 +203,47 @@ if (input) {
   await sleep(300);
   const reachedSendHandler = notes.slice(before).some((entry) => /Message Error|sendMessage|fetch/i.test(entry));
   check("Enter reaches the send handler", reachedSendHandler, notes.slice(before).map((e) => e.split("\n")[0]).join(" | "));
+}
+
+// The page-level overlays must be real siblings of the app, not children of a
+// closed dialog: a missing </div> once nested the whole welcome screen, the
+// toast and every modal inside the hidden family-letter backdrop.
+check("welcome overlay sits at body level", intro?.parentElement === doc.body);
+check("toast sits at body level", doc.getElementById("toast")?.parentElement === doc.body);
+check("developer modal sits at body level", doc.getElementById("developerModalBackdrop")?.parentElement === doc.body);
+check("Seedance studio sits at body level", doc.getElementById("seedanceStudioBackdrop")?.parentElement === doc.body);
+check("eraser studio sits at body level", doc.getElementById("eraserStudioBackdrop")?.parentElement === doc.body);
+
+// Open the private letter and unlock it end to end.
+const settingsBackdrop = doc.getElementById("modalBackdrop");
+const dedicationTrigger = doc.getElementById("dedicationTrigger");
+const dedicationBackdrop = doc.getElementById("dedicationModalBackdrop");
+const dedicationGate = doc.getElementById("dedicationGate");
+const dedicationLetter = doc.getElementById("dedicationLetter");
+const dedicationPassword = doc.getElementById("dedicationPassword");
+const dedicationForm = doc.getElementById("dedicationPasswordForm");
+
+settingsBackdrop?.classList.remove("hidden");
+const holdEvent = new window.Event("pointerdown", { bubbles: true, cancelable: true });
+Object.defineProperties(holdEvent, {
+  pointerId: { value: 1 },
+  isPrimary: { value: true },
+  pointerType: { value: "touch" },
+  button: { value: 0 }
+});
+dedicationTrigger?.dispatchEvent(holdEvent);
+await sleep(1200);
+check("holding the designer card opens the letter gate", dedicationBackdrop?.classList.contains("hidden") === false);
+check("the gate is visible before unlocking", dedicationGate?.hidden === false && dedicationLetter?.hidden === true);
+
+if (dedicationPassword && dedicationForm) {
+  dedicationPassword.value = "family-passphrase";
+  dedicationForm.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await sleep(400);
+  check("a correct passphrase opens the letter", dedicationLetter?.hidden === false && dedicationGate?.hidden === true);
+  check("the letter keeps its backdrop open", dedicationBackdrop?.classList.contains("hidden") === false);
+  check("the returned copy is rendered", doc.getElementById("dedicationMessage")?.textContent.includes("كلام عائلي خاص."));
+  check("the letter is no longer marked hidden by class", !dedicationLetter?.classList.contains("hidden"));
 }
 
 console.log(`\n${checks - failures}/${checks} checks passed${failures ? ` — ${failures} FAILED` : ""}`);
