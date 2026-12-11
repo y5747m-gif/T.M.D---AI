@@ -74,7 +74,7 @@ test("the unlock flow reveals the letter with class and attribute together", () 
   const appJs = read("app.js");
 
   const showStart = appJs.indexOf("function showDedicationLetter()");
-  const showEnd = appJs.indexOf("function dedicationUnlockErrorMessage(", showStart);
+  const showEnd = appJs.indexOf("function readDedicationAttempts(", showStart);
   assert.ok(showStart !== -1 && showEnd > showStart, "showDedicationLetter() must exist");
   const show = appJs.slice(showStart, showEnd);
 
@@ -94,7 +94,7 @@ test("the unlock flow reveals the letter with class and attribute together", () 
   assert.doesNotMatch(submit, /\.innerHTML/);
 });
 
-test("empty passwords are rejected before they burn a server attempt", () => {
+test("empty passwords are rejected before any decryption attempt", () => {
   const appJs = read("app.js");
   const submitStart = appJs.indexOf('dedicationPasswordForm?.addEventListener("submit"');
   const submitEnd = appJs.indexOf("dedicationModalBackdrop.addEventListener(\"keydown\"", submitStart);
@@ -103,8 +103,8 @@ test("empty passwords are rejected before they burn a server attempt", () => {
   assert.match(submit, /dedicationPassword\.value\.trim\(\)/);
   assert.match(submit, /اكتب كلمة السر الأول/);
   assert.ok(
-    submit.indexOf("اكتب كلمة السر الأول") < submit.indexOf("await fetch("),
-    "the empty-password guard must run before the network request"
+    submit.indexOf("اكتب كلمة السر الأول") < submit.indexOf("fetchAndDecrypt"),
+    "the empty-password guard must run before any decryption work"
   );
 });
 
@@ -120,10 +120,28 @@ test("a 200 response with no renderable letter is reported instead of shown blan
   assert.match(appJs, /محتواها مش مكتمل/);
 });
 
-test("the family letter still fails closed on the server", () => {
-  const api = read("api/family-letter.js");
-  assert.match(api, /FAMILY_LETTER_PASSWORD/);
-  assert.match(api, /FAMILY_LETTER_CONTENT/);
-  assert.match(api, /timingSafeEqual/);
-  assert.match(api, /private, no-store/);
+test("the family letter is decrypted on the device, not fetched from an API", () => {
+  const appJs = read("app.js");
+  const lock = read("dedication-lock.js");
+  const payload = read("dedication-letter.enc.json");
+
+  assert.doesNotMatch(appJs, /\/api\/family-letter/);
+  assert.match(appJs, /TMDDedicationLock/);
+  assert.match(appJs, /DEDICATION_PAYLOAD_URL/);
+  assert.match(lock, /AES-256-GCM/);
+  assert.match(lock, /PBKDF2/);
+  assert.match(lock, /deriveKey/);
+  assert.match(lock, /additionalData/);
+  assert.match(payload, /"v":1/);
+  assert.match(payload, /"alg":"AES-256-GCM"/);
+  assert.doesNotMatch(payload, /[\u0600-\u06FF]/u);
+  assert.deepEqual(Object.keys(JSON.parse(payload)).sort(), ["alg", "data", "iterations", "iv", "kdf", "salt", "v"]);
+});
+
+test("the gate keeps a local cooldown after repeated wrong codes", () => {
+  const appJs = read("app.js");
+  assert.match(appJs, /DEDICATION_MAX_FAILURES = 5/);
+  assert.match(appJs, /DEDICATION_LOCK_MS = 60 \* 1000/);
+  assert.match(appJs, /function registerDedicationFailure\(\)/);
+  assert.match(appJs, /localStorage|safeSetItem/);
 });

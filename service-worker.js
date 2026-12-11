@@ -6,7 +6,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp-r3";
+const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp-r4";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -22,6 +22,7 @@ const APP_SHELL = [
   "/eraser-studio.css",
   "/dedication.css",
   "/experience-2027.css",
+  "/dedication-lock.js",
   "/app.js",
   "/video-studio.js",
   "/eraser-studio.js",
@@ -43,6 +44,12 @@ const APP_SHELL = [
 
 const NEVER_CACHE_PREFIXES = [
   "/api/"
+];
+
+// The encrypted letter is always fetched fresh so a new payload shows up
+// immediately, and it is never written to the HTTP cache.
+const NEVER_CACHE_PATHS = [
+  "/dedication-letter.enc.json"
 ];
 
 self.addEventListener("install", (event) => {
@@ -73,6 +80,7 @@ self.addEventListener("message", (event) => {
 });
 
 function isNeverCached(url) {
+  if (NEVER_CACHE_PATHS.includes(url.pathname)) return true;
   return NEVER_CACHE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
 }
 
