@@ -140,3 +140,37 @@ test("family letter UI builds returned copy with textContent rather than HTML in
   assert.match(renderer, /node\.textContent\s*=/);
   assert.doesNotMatch(renderer, /innerHTML/);
 });
+
+test("prefixed secret content preserves eight complete letters and remains password protected", async (t) => {
+  preserveEnv(t, ["FAMILY_LETTER_PASSWORD", "FAMILY_LETTER_CONTENT"]);
+  const letters = {
+    title: "رسائل اختبار خاصة",
+    members: Array.from({ length: 8 }, (_, index) => ({
+      name: `قسم ${index + 1}`,
+      paragraphs: Array.from({ length: index === 7 ? 5 : 4 }, (_, paragraph) =>
+        `فقرة ${paragraph + 1}: ${"نص عربي طويل للاختبار. ".repeat(20)}`)
+    }))
+  };
+  process.env.FAMILY_LETTER_PASSWORD = "fixture-passphrase";
+  process.env.FAMILY_LETTER_CONTENT = `json:${JSON.stringify(letters)}`;
+  assert.ok(Buffer.byteLength(process.env.FAMILY_LETTER_CONTENT) < 32 * 1024);
+
+  const denied = await invoke(familyLetterHandler, { body: { password: "wrong" } });
+  assert.equal(denied.status, 401);
+  assert.equal(denied.body.familyLetter, undefined);
+  const accepted = await invoke(familyLetterHandler, { body: { password: "fixture-passphrase" } });
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(accepted.body.familyLetter, letters);
+  assert.match(accepted.headers["cache-control"], /no-store/);
+});
+
+test("invalid or oversized prefixed secret content fails closed", async (t) => {
+  preserveEnv(t, ["FAMILY_LETTER_PASSWORD", "FAMILY_LETTER_CONTENT"]);
+  process.env.FAMILY_LETTER_PASSWORD = "fixture-passphrase";
+  for (const content of ["json:{broken", "json:{}", `json:${"x".repeat(32 * 1024)}`]) {
+    process.env.FAMILY_LETTER_CONTENT = content;
+    const result = await invoke(familyLetterHandler, { body: { password: "fixture-passphrase" } });
+    assert.equal(result.status, 503);
+    assert.equal(result.body.familyLetter, undefined);
+  }
+});

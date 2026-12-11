@@ -102,7 +102,10 @@ module.exports = async function familyLetterHandler(req, res) {
   attemptsByIp.delete(key);
   let familyLetter;
   try {
-    familyLetter = JSON.parse(content);
+    // The explicit prefix keeps environment-management integrations from
+    // coercing a JSON string into an object before saving the secret value.
+    // Raw JSON remains supported for existing deployments.
+    familyLetter = JSON.parse(content.startsWith("json:") ? content.slice(5) : content);
   } catch {
     return send(res, 503, { ok: false, error: "إعداد الرسالة مش سليم على الخادم." });
   }
