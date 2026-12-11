@@ -6,7 +6,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp-r4";
+const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp-prologue-r1";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -22,8 +22,10 @@ const APP_SHELL = [
   "/eraser-studio.css",
   "/dedication.css",
   "/experience-2027.css",
+  "/countdown-2027.css",
   "/dedication-lock.js",
   "/app.js",
+  "/countdown-2027.js",
   "/video-studio.js",
   "/eraser-studio.js",
   "/floating-assistant.js",
@@ -39,6 +41,7 @@ const APP_SHELL = [
   "/images/icon-512.png",
   "/images/icon-512-maskable.png",
   "/images/bot-spark.svg",
+  "/images/logo-2027.svg",
   "/images/og-image.jpg"
 ];
 

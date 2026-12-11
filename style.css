@@ -1089,6 +1089,45 @@ select:focus-visible,
   height: 100%;
 }
 
+.welcome-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.welcome-meta .creator-badge {
+  margin-top: 0;
+}
+
+.welcome-edition {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid rgba(233, 214, 168, 0.22);
+  border-radius: 999px;
+  color: #c8bda8;
+  background: rgba(233, 214, 168, 0.045);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.welcome-edition img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+:root[data-theme="light"] .welcome-edition {
+  color: #7c6a45;
+  border-color: rgba(181, 146, 86, 0.28);
+  background: rgba(255, 255, 255, 0.62);
+}
+
 .daily-mission {
   position: relative;
   width: min(100%, 720px);

@@ -1239,18 +1239,45 @@ const DEDICATION_LOCK_MS = 60 * 1000;
    ========================================================= */
 let appBooted = false;
 
-function releaseWelcomeOverlay() {
+function hideLampIntro() {
   const intro = document.getElementById("lightExperience");
   if (intro) {
     intro.hidden = true;
     intro.classList.add("hidden");
   }
+  if (document.body) document.body.classList.remove("lamp-intro-open");
+}
+
+function releaseWelcomeOverlay() {
+  hideLampIntro();
+  const countdown = document.getElementById("countdownExperience");
+  if (countdown) countdown.hidden = true;
+  try { window.AsoCountdown2027?.cancel?.(); } catch (_) { /* The prologue may not have loaded yet. */ }
   const app = document.getElementById("appContainer");
   if (app) {
     app.inert = false;
     app.removeAttribute("aria-hidden");
   }
-  if (document.body) document.body.classList.remove("lamp-intro-open");
+  if (document.body) document.body.classList.remove("lamp-intro-open", "countdown-open");
+}
+
+function beginCountdownPrologue() {
+  hideLampIntro();
+  const countdown = window.AsoCountdown2027;
+  if (!countdown || typeof countdown.start !== "function") {
+    releaseWelcomeOverlay();
+    return;
+  }
+  let started = false;
+  try {
+    started = countdown.start({ onFinish: releaseWelcomeOverlay });
+  } catch (error) {
+    console.error("Aso AI 2027 prologue failed to start:", error);
+    started = false;
+  }
+  if (started === false && !(typeof countdown.isRunning === "function" && countdown.isRunning())) {
+    releaseWelcomeOverlay();
+  }
 }
 
 function bootApp() {
@@ -1276,6 +1303,7 @@ function bootApp() {
     }
   });
   step("elements", cacheElements);
+  step("countdown-replay", setupCountdownReplay);
 
   step("theme-model", () => {
     if (state.model === MODELS.minimax && !hasTmdPro()) {
@@ -3199,7 +3227,7 @@ function setupLampEntrance() {
   const cord = document.getElementById("lampCord");
   const mobileAction = document.getElementById("lampMobileAction");
   const skip = document.getElementById("lampSkip");
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let lighting = false;
   let pointerId = null;
   let startY = 0;
@@ -3210,10 +3238,14 @@ function setupLampEntrance() {
     app.setAttribute("aria-hidden", "true");
   }
 
-  const turnOn = () => {
+  const turnOn = (options) => {
     if (lighting) return;
     lighting = true;
     try { sessionStorage.setItem("aso_lamp_intro_seen", "1"); } catch (_) { /* Not required to complete the reveal. */ }
+    if (options && options.skip) {
+      releaseWelcomeOverlay();
+      return;
+    }
     const rect = bulb?.getBoundingClientRect();
     if (rect) {
       intro.style.setProperty("--lamp-origin-x", `${rect.left + rect.width / 2}px`);
@@ -3224,19 +3256,14 @@ function setupLampEntrance() {
     intro.setAttribute("aria-hidden", "true");
     const revealDelay = reducedMotion ? 0 : 920;
     window.setTimeout(() => {
-      intro.hidden = true;
-      intro.classList.add("hidden");
-      document.body.classList.remove("lamp-intro-open");
-      if (app) {
-        app.inert = false;
-        app.removeAttribute("aria-hidden");
-      }
+      hideLampIntro();
+      beginCountdownPrologue();
     }, revealDelay);
   };
 
   bulb?.addEventListener("click", turnOn);
   mobileAction?.addEventListener("click", turnOn);
-  skip?.addEventListener("click", turnOn);
+  skip?.addEventListener("click", () => turnOn({ skip: true }));
   cord?.addEventListener("click", turnOn);
 
   cord?.addEventListener("pointerdown", (event) => {
@@ -3289,6 +3316,19 @@ function setupLampEntrance() {
   });
 
   requestAnimationFrame(() => bulb?.focus({ preventScroll: true }));
+}
+
+function setupCountdownReplay() {
+  const replay = document.getElementById("replayCountdownBtn");
+  if (!replay) return;
+  replay.addEventListener("click", () => {
+    const countdown = window.AsoCountdown2027;
+    if (!countdown || typeof countdown.start !== "function") {
+      if (typeof showToast === "function") showToast("عرض 2027 غير متاح حاليًا.");
+      return;
+    }
+    countdown.start({ replay: true });
+  });
 }
 
 /*

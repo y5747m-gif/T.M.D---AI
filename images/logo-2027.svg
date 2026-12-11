@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="logo2027Title logo2027Desc">
+  <title id="logo2027Title">Aso AI — 2027</title>
+  <desc id="logo2027Desc">شعار دائري يحتوي قوسًا من 19 نقطة ترمز إلى رحلة المنصة من 2009 إلى 2027، وتتوهج نهايته بنبضة ذهبية.</desc>
+  <defs>
+    <radialGradient id="seal-bg" cx="36%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#1c1739"/>
+      <stop offset="52%" stop-color="#0b0d1a"/>
+      <stop offset="100%" stop-color="#05070c"/>
+    </radialGradient>
+    <linearGradient id="seal-gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#b58b4e"/>
+      <stop offset=".42" stop-color="#ecd4a0"/>
+      <stop offset=".72" stop-color="#fff1c9"/>
+      <stop offset="1" stop-color="#d7b67c"/>
+    </linearGradient>
+    <linearGradient id="seal-arc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f7bff" stop-opacity=".18"/>
+      <stop offset=".46" stop-color="#c9b8ff" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#f6e3b0" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="seal-spark" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff8e2" stop-opacity=".95"/>
+      <stop offset=".32" stop-color="#f6dda1" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f6dda1" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="seal-glow" x="-90%" y="-90%" width="280%" height="280%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="120" cy="120" r="112" fill="url(#seal-bg)"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="url(#seal-gold)" stroke-opacity=".55" stroke-width="1.2"/>
+  <circle cx="120" cy="120" r="100" fill="none" stroke="#ffffff" stroke-opacity=".075" stroke-width="1"/>
+  <circle cx="120" cy="120" r="88" fill="none" stroke="url(#seal-gold)" stroke-opacity=".17" stroke-width="1" stroke-dasharray="2 8"/>
+
+  <path d="M58 164 C88 128 152 128 182 76" fill="none" stroke="url(#seal-arc)" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".9"/>
+
+  <g fill="url(#seal-gold)">
+    <circle cx="58.0" cy="164.0" r="2.5" opacity=".35"/>
+    <circle cx="63.3" cy="158.3" r="2.2" opacity=".42"/>
+    <circle cx="69.2" cy="153.2" r="2.2" opacity=".5"/>
+    <circle cx="75.5" cy="148.6" r="2.5" opacity=".58"/>
+    <circle cx="82.3" cy="144.4" r="2.2" opacity=".64"/>
+    <circle cx="89.4" cy="140.4" r="2.2" opacity=".7"/>
+    <circle cx="96.8" cy="136.7" r="2.5" opacity=".76"/>
+    <circle cx="104.4" cy="133.2" r="2.2" opacity=".82"/>
+    <circle cx="112.2" cy="129.6" r="2.2" opacity=".86"/>
+    <circle cx="120.0" cy="126.0" r="2.5" opacity=".9"/>
+    <circle cx="127.8" cy="122.2" r="2.2" opacity=".93"/>
+    <circle cx="135.6" cy="118.2" r="2.2" opacity=".95"/>
+    <circle cx="143.2" cy="113.9" r="2.5" opacity=".97"/>
+    <circle cx="150.6" cy="109.2" r="2.2" opacity=".98"/>
+    <circle cx="157.7" cy="103.9" r="2.2" opacity=".99"/>
+    <circle cx="164.5" cy="98.1" r="2.5" opacity="1"/>
+    <circle cx="170.8" cy="91.5" r="2.2" opacity="1"/>
+    <circle cx="176.7" cy="84.2" r="2.4" opacity="1"/>
+  </g>
+
+  <g filter="url(#seal-glow)">
+    <circle cx="182" cy="76" r="17" fill="url(#seal-spark)" opacity=".8"/>
+    <path d="M182 52 L186 72 L202 76 L186 80 L182 96 L178 80 L162 76 L178 72 Z" fill="url(#seal-gold)"/>
+    <circle cx="182" cy="76" r="2.3" fill="#fff8e6"/>
+  </g>
+
+  <text x="120" y="49" text-anchor="middle" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="10.5" font-weight="600" letter-spacing="6.4" fill="url(#seal-gold)">A S O   A I</text>
+  <text x="120" y="196" text-anchor="middle" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="30" font-weight="500" letter-spacing="7" fill="url(#seal-gold)">2027</text>
+  <path d="M94 178 H146" stroke="url(#seal-gold)" stroke-opacity=".3" stroke-width="1"/>
+</svg>
