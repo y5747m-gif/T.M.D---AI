@@ -1217,13 +1217,16 @@ let developerCardBtn, developerModalBackdrop, devModalClose;
 let dedicationTrigger, dedicationModalBackdrop, dedicationModalClose;
 let dedicationGate, dedicationGateClose, dedicationLetter, dedicationPasswordForm;
 let dedicationPassword, dedicationPasswordError, dedicationPasswordToggle;
-let dedicationTitle, dedicationMessageContent;
+let dedicationTitle, dedicationMessageContent, dedicationLetterEyebrow, dedicationGateTitle, dedicationGateHint, dedicationGateEyebrow;
+let soulVaultTrigger;
+let activeDedicationVault = "family";
 let cancelDedicationHold = () => {};
 const DEDICATION_HOLD_DURATION_MS = 900;
 // The letter ships as an AES-256-GCM payload next to the site. Nothing is
 // asked from a server: the browser derives the key from the family code and
 // decrypts the file locally, so a static host is enough.
 const DEDICATION_PAYLOAD_URL = "/dedication-letter.enc.json";
+const SOUL_DEDICATION_PAYLOAD_URL = "/soul-dedication.enc.json";
 const DEDICATION_ATTEMPTS_KEY = "tmd_dedication_attempts";
 const DEDICATION_MAX_FAILURES = 5;
 const DEDICATION_LOCK_MS = 60 * 1000;
@@ -1414,6 +1417,11 @@ function cacheElements() {
   dedicationPasswordToggle = document.getElementById("dedicationPasswordToggle");
   dedicationTitle = document.getElementById("dedicationTitle");
   dedicationMessageContent = document.getElementById("dedicationMessage");
+  dedicationLetterEyebrow = document.getElementById("dedicationLetterEyebrow");
+  dedicationGateTitle = document.getElementById("dedicationGateTitle");
+  dedicationGateHint = document.getElementById("dedicationGateHint");
+  dedicationGateEyebrow = document.querySelector("#dedicationGate .dedication-eyebrow");
+  soulVaultTrigger = document.getElementById("soulVaultTrigger");
 }
 
 
@@ -3488,7 +3496,8 @@ function setupDedicationLetter() {
     try {
       // Everything happens on this device: fetch the encrypted file, derive
       // the key from the code and decrypt. No request carries the code.
-      const letter = await lock.fetchAndDecrypt(DEDICATION_PAYLOAD_URL, suppliedPassword, {
+      const payloadUrl = activeDedicationVault === "soul" ? SOUL_DEDICATION_PAYLOAD_URL : DEDICATION_PAYLOAD_URL;
+      const letter = await lock.fetchAndDecrypt(payloadUrl, suppliedPassword, {
         fetch: window.fetch.bind(window)
       });
 
@@ -3558,6 +3567,66 @@ function setupDedicationLetter() {
       first.focus();
     }
   });
+
+  setupSoulVaultTrigger();
+}
+
+function setupSoulVaultTrigger() {
+  if (!soulVaultTrigger) return;
+  let timer = null;
+  let pointerId = null;
+  let startPoint = null;
+  let keyboardHolding = false;
+
+  const cancel = () => {
+    if (timer !== null) window.clearTimeout(timer);
+    timer = null;
+    pointerId = null;
+    startPoint = null;
+    keyboardHolding = false;
+    soulVaultTrigger.classList.remove("is-holding");
+  };
+  const begin = () => {
+    if (timer !== null || dedicationLetter?.hidden || dedicationModalBackdrop?.classList.contains("hidden")) return false;
+    soulVaultTrigger.classList.remove("is-holding");
+    void soulVaultTrigger.offsetWidth;
+    soulVaultTrigger.classList.add("is-holding");
+    timer = window.setTimeout(() => {
+      timer = null;
+      cancel();
+      openDedicationLetter("soul");
+    }, DEDICATION_HOLD_DURATION_MS);
+    return true;
+  };
+
+  soulVaultTrigger.addEventListener("pointerdown", (event) => {
+    if (event.isPrimary === false || (event.pointerType === "mouse" && event.button !== 0)) return;
+    pointerId = event.pointerId;
+    startPoint = { x: event.clientX, y: event.clientY };
+    if (!begin()) { pointerId = null; startPoint = null; return; }
+    try { soulVaultTrigger.setPointerCapture(event.pointerId); } catch (_) { /* Optional enhancement. */ }
+  });
+  soulVaultTrigger.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== pointerId || !startPoint) return;
+    if (Math.hypot(event.clientX - startPoint.x, event.clientY - startPoint.y) > 14) cancel();
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+    soulVaultTrigger.addEventListener(eventName, (event) => { if (event.pointerId === pointerId) cancel(); });
+  });
+  soulVaultTrigger.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (event.repeat || keyboardHolding) return;
+    keyboardHolding = begin();
+  });
+  soulVaultTrigger.addEventListener("keyup", (event) => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (keyboardHolding) cancel(); }
+  });
+  soulVaultTrigger.addEventListener("blur", () => { if (keyboardHolding) cancel(); });
+  soulVaultTrigger.addEventListener("contextmenu", (event) => event.preventDefault());
+  soulVaultTrigger.addEventListener("click", (event) => event.preventDefault());
+  window.addEventListener("blur", cancel);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cancel(); });
 }
 
 function renderFamilyLetter(letter) {
@@ -3594,6 +3663,10 @@ function renderFamilyLetter(letter) {
 function clearFamilyLetter() {
   if (dedicationMessageContent) dedicationMessageContent.replaceChildren();
   if (dedicationTitle) dedicationTitle.textContent = "إلى عيلتي";
+  if (dedicationLetterEyebrow?.childNodes[1]) dedicationLetterEyebrow.childNodes[1].nodeValue = " رسالة خاصة · لعيلتي الحبيبة ";
+  if (dedicationGateTitle) dedicationGateTitle.textContent = "رسالة مقفولة";
+  if (dedicationGateHint) dedicationGateHint.textContent = "اكتب كلمة السر عشان تفتح الرسالة.";
+  if (dedicationGateEyebrow) dedicationGateEyebrow.textContent = "رسالة عائلية خاصة";
 }
 
 function setDedicationGateVisible(visible) {
@@ -3667,14 +3740,21 @@ function dedicationAttemptsHint(remaining) {
   return `فاضلك ${remaining} محاولات.`;
 }
 
-function openDedicationLetter() {
+function openDedicationLetter(vault = "family") {
   if (!dedicationModalBackdrop) return;
   cancelDedicationHold();
+  activeDedicationVault = vault === "soul" ? "soul" : "family";
   modalBackdrop?.classList.add("hidden");
   developerModalBackdrop?.classList.add("hidden");
   setDedicationGateVisible(true);
   hideDedicationLetter();
   clearFamilyLetter();
+  if (activeDedicationVault === "soul") {
+    if (dedicationGateTitle) dedicationGateTitle.textContent = "خزنة سرية";
+    if (dedicationGateHint) dedicationGateHint.textContent = "اكتب كلمة السر لفتح الرسالة الخاصة بروح الروح.";
+    if (dedicationGateEyebrow) dedicationGateEyebrow.textContent = "مساحة خاصة جدًا";
+    if (dedicationLetterEyebrow?.childNodes[1]) dedicationLetterEyebrow.childNodes[1].nodeValue = " رسالة خاصة · لروح الروح ";
+  }
   if (dedicationPassword) dedicationPassword.value = "";
   if (dedicationPasswordError) dedicationPasswordError.textContent = "";
   if (dedicationPassword?.type === "text") dedicationPassword.type = "password";
@@ -3687,15 +3767,17 @@ function openDedicationLetter() {
   requestAnimationFrame(() => dedicationPassword?.focus());
 }
 
-function closeDedicationLetter(returnToSettings = true) {
+function closeDedicationLetter(returnToSettings) {
   if (!dedicationModalBackdrop) return;
+  const shouldReturnToSettings = returnToSettings === undefined ? activeDedicationVault === "family" : returnToSettings;
   cancelDedicationHold();
   dedicationModalBackdrop.classList.add("hidden");
   setDedicationGateVisible(true);
   hideDedicationLetter();
   clearFamilyLetter();
+  activeDedicationVault = "family";
   if (dedicationPassword) dedicationPassword.value = "";
-  if (returnToSettings && modalBackdrop) {
+  if (shouldReturnToSettings && modalBackdrop) {
     modalBackdrop.classList.remove("hidden");
     requestAnimationFrame(() => dedicationTrigger?.focus());
   }

@@ -101,6 +101,7 @@ const testLetter = {
   members: [{ name: "بابا", paragraphs: ["كلام عائلي خاص."] }]
 };
 const testPayload = await letterLock.encryptLetter(testLetter, "family-passphrase", { iterations: 100000 });
+const soulTestPayload = await letterLock.encryptLetter({ title: "إلى روح الروح", members: [{ name: "رسالة خاصة", paragraphs: ["رسالة اختبار للخزنة الثانية."] }] }, "soul-passphrase", { iterations: 100000 });
 
 const html = readFileSync(resolve(root, "index.html"), "utf8").replace(
   '<script src="/app.js"></script>',
@@ -158,6 +159,14 @@ const dom = new JSDOM(html, {
     // The letter is a static encrypted file; serve a fixture payload so the
     // real client-side decrypt path runs end to end.
     window.fetch = async (url) => {
+      if (String(url).includes("/soul-dedication.enc.json")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          json: async () => soulTestPayload
+        };
+      }
       if (String(url).includes("/dedication-letter.enc.json")) {
         return {
           ok: true,
@@ -264,6 +273,19 @@ if (dedicationPassword && dedicationForm) {
   check("the letter keeps its backdrop open", dedicationBackdrop?.classList.contains("hidden") === false);
   check("the returned copy is rendered", doc.getElementById("dedicationMessage")?.textContent.includes("كلام عائلي خاص."));
   check("the letter is no longer marked hidden by class", !dedicationLetter?.classList.contains("hidden"));
+
+  const soulTrigger = doc.getElementById("soulVaultTrigger");
+  const soulHoldEvent = new window.Event("pointerdown", { bubbles: true, cancelable: true });
+  Object.defineProperties(soulHoldEvent, {
+    pointerId: { value: 2 }, isPrimary: { value: true }, pointerType: { value: "touch" }, button: { value: 0 }
+  });
+  soulTrigger?.dispatchEvent(soulHoldEvent);
+  await sleep(1200);
+  check("holding the final Yaseen Amr signature opens the second vault gate", dedicationGate?.hidden === false && doc.getElementById("dedicationGateTitle")?.textContent === "خزنة سرية");
+  dedicationPassword.value = "soul-passphrase";
+  dedicationForm.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await sleep(1200);
+  check("the second vault decrypts its own separate letter", dedicationLetter?.hidden === false && doc.getElementById("dedicationTitle")?.textContent === "إلى روح الروح");
 }
 
 console.log(`\n${checks - failures}/${checks} checks passed${failures ? ` — ${failures} FAILED` : ""}`);
