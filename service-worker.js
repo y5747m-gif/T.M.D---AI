@@ -6,7 +6,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp-prologue-r1";
+const CACHE_VERSION = "aso-ai-cache-v2027-soft-aurora-lamp-prologue-r2";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -23,6 +23,8 @@ const APP_SHELL = [
   "/dedication.css",
   "/experience-2027.css",
   "/countdown-2027.css",
+  "/year-countdown.css",
+  "/year-countdown.js",
   "/dedication-lock.js",
   "/app.js",
   "/countdown-2027.js",
@@ -52,7 +54,8 @@ const NEVER_CACHE_PREFIXES = [
 // The encrypted letter is always fetched fresh so a new payload shows up
 // immediately, and it is never written to the HTTP cache.
 const NEVER_CACHE_PATHS = [
-  "/dedication-letter.enc.json"
+  "/dedication-letter.enc.json",
+  "/soul-dedication.enc.json"
 ];
 
 self.addEventListener("install", (event) => {

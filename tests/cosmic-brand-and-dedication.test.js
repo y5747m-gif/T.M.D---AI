@@ -151,6 +151,7 @@ test("family dedication ships only as an encrypted payload and unlocks in the br
   const lock = readRepoFile("dedication-lock.js");
   const css = readRepoFile("dedication.css");
   const payload = readRepoFile("dedication-letter.enc.json");
+  const soulPayload = readRepoFile("soul-dedication.enc.json");
   const envExample = readRepoFile(".env.example");
   const modalStart = indexHtml.indexOf('id="dedicationModalBackdrop"');
   assert.ok(modalStart !== -1, "dedicationModalBackdrop must exist");
@@ -164,7 +165,11 @@ test("family dedication ships only as an encrypted payload and unlocks in the br
   assert.match(indexHtml, /<script defer src="\/dedication-lock\.js"><\/script>\s*<script defer src="\/app\.js">/);
   assert.match(appJs, /DEDICATION_PAYLOAD_URL = "\/dedication-letter\.enc\.json"/);
   assert.match(appJs, /TMDDedicationLock/);
-  assert.match(appJs, /fetchAndDecrypt\(DEDICATION_PAYLOAD_URL/);
+  assert.match(appJs, /SOUL_DEDICATION_PAYLOAD_URL = "\/soul-dedication\.enc\.json"/);
+  assert.match(appJs, /fetchAndDecrypt\(payloadUrl/);
+  assert.match(indexHtml, /id="soulVaultTrigger"/);
+  assert.match(appJs, /setupSoulVaultTrigger\(\)/);
+  assert.doesNotMatch(`${appJs}\n${indexHtml}`, /yaseen woy 70/i);
   assert.match(appJs, /node\.textContent = paragraph/);
   assert.match(lock, /AES-256-GCM/);
   assert.match(lock, /PBKDF2/);
@@ -179,7 +184,7 @@ test("family dedication ships only as an encrypted payload and unlocks in the br
   assert.ok(payloadJson.iterations >= 100000);
   assert.doesNotMatch(JSON.stringify(payloadJson), /[\u0600-\u06FF]/u, "the payload must not contain readable Arabic");
 
-  const publicAssets = `${indexHtml}\n${appJs}\n${lock}\n${payload}`;
+  const publicAssets = `${indexHtml}\n${appJs}\n${lock}\n${payload}\n${soulPayload}`;
   assert.doesNotMatch(publicAssets, /yaseen woy 80/i);
   for (const privateDetail of [/(?<![\p{L}])منة(?![\p{L}])/u, /إسلام/, /يونس/, /هبة/, /أروى/, /عبد الله/, /١٤ سنة/]) {
     assert.doesNotMatch(publicAssets, privateDetail, "private family details must not ship in public assets");

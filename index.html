@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="/dedication.css">
   <link rel="stylesheet" href="/experience-2027.css">
   <link rel="stylesheet" href="/countdown-2027.css">
+  <link rel="stylesheet" href="/year-countdown.css">
 
   <script>
     (function () {
@@ -368,6 +369,21 @@
             </div>
           </div>
 
+          <section class="year-countdown" id="yearCountdown" aria-labelledby="yearCountdownTitle" data-target-year="2027">
+            <div class="year-countdown__intro">
+              <span class="year-countdown__spark" aria-hidden="true">✦</span>
+              <div><p>لحظة جديدة على الأبواب</p><h2 id="yearCountdownTitle">العد التنازلي لـ <span>2027</span></h2></div>
+              <span class="year-countdown__live"><i aria-hidden="true"></i> مباشر</span>
+            </div>
+            <div class="year-countdown__tiles" role="timer" aria-label="الوقت المتبقي حتى بداية عام 2027">
+              <div class="year-countdown__tile year-countdown__tile--days"><strong data-countdown-unit="days">--</strong><span>يوم</span></div>
+              <div class="year-countdown__tile year-countdown__tile--hours"><strong data-countdown-unit="hours">--</strong><span>ساعة</span></div>
+              <div class="year-countdown__tile year-countdown__tile--minutes"><strong data-countdown-unit="minutes">--</strong><span>دقيقة</span></div>
+              <div class="year-countdown__tile year-countdown__tile--seconds"><strong data-countdown-unit="seconds">--</strong><span>ثانية</span></div>
+            </div>
+            <p class="year-countdown__caption" data-countdown-caption>كل ثانية تقرّبنا من بداية جديدة.</p>
+          </section>
+
           <section class="daily-mission" id="dailyMission" aria-labelledby="dailyMissionTitle" data-pro-only="true">
             <div class="daily-mission__light" aria-hidden="true"></div>
             <div class="daily-mission__mark" aria-hidden="true">
@@ -660,7 +676,7 @@
       </button>
       <div class="dedication-starscape" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="dedication-letter__content">
-        <p class="dedication-eyebrow"><span class="dedication-star-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m12 2 1.5 7.5L21 12l-7.5 1.5L12 21l-1.5-7.5L3 12l7.5-2.5L12 2Z"/></svg></span> رسالة خاصة · لعيلتي الحبيبة <span class="dedication-star-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m12 2 1.5 7.5L21 12l-7.5 1.5L12 21l-1.5-7.5L3 12l7.5-2.5L12 2Z"/></svg></span></p>
+        <p class="dedication-eyebrow" id="dedicationLetterEyebrow"><span class="dedication-star-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m12 2 1.5 7.5L21 12l-7.5 1.5L12 21l-1.5-7.5L3 12l7.5-2.5L12 2Z"/></svg></span> رسالة خاصة · لعيلتي الحبيبة <span class="dedication-star-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m12 2 1.5 7.5L21 12l-7.5 1.5L12 21l-1.5-7.5L3 12l7.5-2.5L12 2Z"/></svg></span></p>
         <div class="dedication-constellation" aria-hidden="true">
           <svg viewBox="0 0 240 140" fill="none">
             <path class="dedication-heart-line" d="M120 121C103 104 39 72 26 42C12 10 57-7 85 13L120 43L155 13C183-7 228 10 214 42C201 72 137 104 120 121Z"/>
@@ -678,7 +694,7 @@
         <div class="dedication-message" id="dedicationMessage" aria-live="polite"></div>
         <footer class="dedication-signature">
           <span>من أخوكم اللي بيحبكم</span>
-          <strong>ياسين عمرو</strong>
+          <button class="dedication-soul-trigger" id="soulVaultTrigger" type="button" aria-label="اضغط مطولًا على ياسين عمرو لفتح رسالة روح الروح المخفية" aria-haspopup="dialog" aria-controls="dedicationModalBackdrop">ياسين عمرو<span class="dedication-soul-trigger__hint">رسالة سرية · اضغط مطولًا</span></button>
         </footer>
         <div class="dedication-monogram" dir="ltr" aria-hidden="true"><span>Y</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.5 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></i><span>F</span></div>
       </div>
@@ -1019,6 +1035,7 @@
   <script defer src="/dedication-lock.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/countdown-2027.js"></script>
+  <script defer src="/year-countdown.js"></script>
   <script defer src="/pwa.js"></script>
   <script defer src="/video-studio.js"></script>
   <script defer src="/eraser-studio.js"></script>
