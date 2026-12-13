@@ -911,7 +911,7 @@ class UserBackgroundManager {
       "nebula": "radial-gradient(ellipse at 25% 25%, rgba(138, 43, 226, 0.45), transparent 60%), radial-gradient(ellipse at 80% 75%, rgba(0, 242, 254, 0.28), transparent 55%), #08051a",
       "cyberpunk": "linear-gradient(135deg, #1b063b 0%, #310a5d 48%, #071b34 100%)",
       "aurora": "linear-gradient(160deg, #04142c 0%, #052e4a 48%, #093832 100%)",
-      "obsidian": "#060713",
+      "obsidian": "#0A0A0A",
       "galaxy-gold": "radial-gradient(ellipse at 65% 25%, rgba(255, 209, 102, 0.24), rgba(127, 0, 255, 0.24) 52%, #070614 85%)"
     };
 
@@ -924,7 +924,7 @@ class UserBackgroundManager {
       this.layer.style.backgroundColor = presets[preset];
       this.layer.style.opacity = "1";
     } else {
-      this.layer.style.backgroundColor = "#060713";
+      this.layer.style.backgroundColor = "#0A0A0A";
       this.layer.style.backgroundImage = presets[preset];
       this.layer.style.opacity = "1";
     }
@@ -1859,7 +1859,7 @@ function applyTheme() {
   document.body.dataset.theme = state.theme;
   if (themeSelect) themeSelect.value = state.theme;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.setAttribute("content", state.theme === "light" ? "#F3F1FC" : "#080B16");
+  if (themeMeta) themeMeta.setAttribute("content", state.theme === "light" ? "#F7F6F2" : "#0A0A0A");
   const themeIcon = state.theme === "light" ? UI_ICONS.moon : UI_ICONS.sun;
   document.querySelectorAll(".theme-icon, .theme-icon-indicator").forEach((node) => {
     node.innerHTML = themeIcon;

@@ -1,12 +1,12 @@
 /* Aso AI · 2027 soft-aurora interface, planets, and low-cost welcome reveal. */
 :root[data-theme="dark"] {
-  --color-bg: #080b16;
+  --color-bg: #0A0A0A;
   --color-bg-secondary: #0d1220;
   --color-surface: #141a2a;
   --color-surface-hover: #1d263a;
   --color-surface-soft: #101625;
   --color-input: #0b101c;
-  --color-primary: #ab9cf2;
+  --color-primary: #E8C766;
   --color-primary-hover: #c1b6fa;
   --color-secondary: #9ed8e2;
   --color-cyan: #9ed8e2;
@@ -18,10 +18,10 @@
   --color-border: rgba(177, 188, 222, 0.15);
   --color-border-strong: rgba(177, 188, 222, 0.25);
   --accent-cyan: #9ed8e2;
-  --accent-purple: #ab9cf2;
+  --accent-purple: #E8C766;
   --accent-magenta: #d8a5bd;
   --accent-gold: #e1d0a5;
-  --accent-grad: linear-gradient(125deg, #9ed8e2, #ab9cf2 58%, #d8a5bd);
+  --accent-grad: linear-gradient(125deg, #9ed8e2, #E8C766 58%, #d8a5bd);
   --accent-grad-subtle: linear-gradient(125deg, rgba(158, 216, 226, 0.13), rgba(171, 156, 242, 0.16));
   --legendary-glow: 0 0 24px rgba(171, 156, 242, 0.2), 0 0 52px rgba(158, 216, 226, 0.1);
   --legendary-aura: radial-gradient(circle, rgba(171, 156, 242, 0.2), rgba(158, 216, 226, 0.09) 46%, transparent 74%);

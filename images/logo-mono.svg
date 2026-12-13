@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
     <linearGradient id="tmdMonoGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#00f2fe"/>
-      <stop offset="50%" stop-color="#8a2be2"/>
-      <stop offset="100%" stop-color="#ff007f"/>
+      <stop offset="0%" stop-color="#E8C766"/>
+      <stop offset="50%" stop-color="#C9A227"/>
+      <stop offset="100%" stop-color="#8A6D1F"/>
     </linearGradient>
     <radialGradient id="tmdMonoCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#1d1238"/>
-      <stop offset="100%" stop-color="#070815"/>
+      <stop offset="0%" stop-color="#141414"/>
+      <stop offset="100%" stop-color="#0A0A0A"/>
     </radialGradient>
   </defs>
   <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#tmdMonoCore)" stroke="url(#tmdMonoGrad)" stroke-width="2.5"/>
   <ellipse cx="60" cy="60" rx="44" ry="18" transform="rotate(-28 60 60)" stroke="url(#tmdMonoGrad)" stroke-width="2" stroke-dasharray="8 4" opacity="0.85"/>
   <ellipse cx="60" cy="60" rx="44" ry="18" transform="rotate(32 60 60)" stroke="url(#tmdMonoGrad)" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.65"/>
-  <polygon points="60,26 88,43 88,77 60,94 32,77 32,43" fill="#0d0b21" stroke="url(#tmdMonoGrad)" stroke-width="2.4"/>
+  <polygon points="60,26 88,43 88,77 60,94 32,77 32,43" fill="#141414" stroke="url(#tmdMonoGrad)" stroke-width="2.4"/>
   <text x="60" y="62" font-family="'Space Grotesk', 'Cairo', sans-serif" font-size="19" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1.5">ASO</text>
-  <text x="60" y="77" font-family="'Cairo', sans-serif" font-size="9" font-weight="800" fill="#00f2fe" text-anchor="middle">آسو إي آي</text>
+  <text x="60" y="77" font-family="'Cairo', sans-serif" font-size="9" font-weight="800" fill="#E8C766" text-anchor="middle">آسو إي آي</text>
   <path d="M60 18 Q60 25 67 25 Q60 25 60 32 Q60 25 53 25 Q60 25 60 18 Z" fill="#ffffff"/>
 </svg>

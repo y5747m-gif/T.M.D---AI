@@ -64,29 +64,29 @@
       '<svg class="' + (className || "tmd-aura-logo") + '" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">' +
       "<defs>" +
       '<linearGradient id="' + ringId + '" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#00F2FE"/>' +
-      '<stop offset="32%" stop-color="#4F7BFF"/>' +
-      '<stop offset="64%" stop-color="#A855F7"/>' +
-      '<stop offset="86%" stop-color="#FF4FD8"/>' +
-      '<stop offset="100%" stop-color="#FFB84D"/>' +
+      '<stop offset="0%" stop-color="#F2E3B8"/>' +
+      '<stop offset="32%" stop-color="#E8C766"/>' +
+      '<stop offset="64%" stop-color="#C9A227"/>' +
+      '<stop offset="86%" stop-color="#8A6D1F"/>' +
+      '<stop offset="100%" stop-color="#E8C766"/>' +
       "</linearGradient>" +
       '<linearGradient id="' + starId + '" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0%" stop-color="#FFFFFF"/>' +
-      '<stop offset="38%" stop-color="#8BF6FF"/>' +
-      '<stop offset="72%" stop-color="#C084FC"/>' +
-      '<stop offset="100%" stop-color="#FF6FD8"/>' +
+      '<stop offset="38%" stop-color="#F2E3B8"/>' +
+      '<stop offset="72%" stop-color="#E8C766"/>' +
+      '<stop offset="100%" stop-color="#C9A227"/>' +
       "</linearGradient>" +
       "</defs>" +
       '<g transform="rotate(-26 32 32)">' +
       '<ellipse cx="32" cy="32" rx="23" ry="9.5" stroke="url(#' + ringId + ')" stroke-opacity="0.72" stroke-width="1.8"/>' +
       "</g>" +
       '<g transform="rotate(30 32 32)">' +
-      '<ellipse cx="32" cy="32" rx="22" ry="9" stroke="#74E7FF" stroke-opacity="0.38" stroke-width="1.3" stroke-dasharray="3.5 3"/>' +
+      '<ellipse cx="32" cy="32" rx="22" ry="9" stroke="#E8C766" stroke-opacity="0.38" stroke-width="1.3" stroke-dasharray="3.5 3"/>' +
       "</g>" +
       '<path d="M32 10C33.9 22.3 41.7 30.1 54 32C41.7 33.9 33.9 41.7 32 54C30.1 41.7 22.3 33.9 10 32C22.3 30.1 30.1 22.3 32 10Z" fill="url(#' + starId + ')"/>' +
       '<circle cx="32" cy="32" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>' +
-      '<path d="M47 13C47.6 16.2 49.8 18.4 53 19C49.8 19.6 47.6 21.8 47 25C46.4 21.8 44.2 19.6 41 19C44.2 18.4 46.4 16.2 47 13Z" fill="#00F2FE"/>' +
-      '<circle cx="16.5" cy="45.5" r="2" fill="#FF6FD8"/>' +
+      '<path d="M47 13C47.6 16.2 49.8 18.4 53 19C49.8 19.6 47.6 21.8 47 25C46.4 21.8 44.2 19.6 41 19C44.2 18.4 46.4 16.2 47 13Z" fill="#F2E3B8"/>' +
+      '<circle cx="16.5" cy="45.5" r="2" fill="#C9A227"/>' +
       "</svg>"
     );
   }
