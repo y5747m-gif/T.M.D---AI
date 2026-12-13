@@ -411,7 +411,7 @@
 }
 
 .seedance-job__error { color: var(--color-error); direction: rtl; text-align: start; }
-.seedance-job__video { width: 100%; max-height: 360px; margin-top: 10px; border: 1px solid var(--color-border); border-radius: 10px; background: #06070d; }
+.seedance-job__video { width: 100%; max-height: 360px; margin-top: 10px; border: 1px solid var(--color-border); border-radius: 10px; background: #0A0A0A; }
 .seedance-job__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .seedance-action--quiet { color: var(--color-muted); border-color: var(--color-border); background: transparent; }
 .seedance-last-frame { align-self: center; color: var(--color-secondary); font-size: 0.64rem; text-decoration: none; }
@@ -432,7 +432,7 @@
 
 .seedance-footer .btn-primary {
   flex: 0 0 auto;
-  background: linear-gradient(135deg, var(--color-primary), #b83a54 52%, var(--color-secondary));
+  background: linear-gradient(135deg, var(--color-primary), #C0392B 52%, var(--color-secondary));
 }
 
 @media (max-width: 760px) {

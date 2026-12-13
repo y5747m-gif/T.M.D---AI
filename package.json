@@ -2,7 +2,7 @@
   "name": "aso-ai",
   "version": "3.0.0",
   "private": true,
-  "description": "Aso AI (آسو إي آي) — Cosmic Purple AI Platform on Groq, MiniMax & Vercel",
+  "description": "Aso AI (آسو إي آي) — Charcoal & Muted Gold AI Platform on Groq, MiniMax & Vercel",
   "engines": {
     "node": ">=20"
   },

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#060916">
+  <meta name="theme-color" content="#0A0A0A">
   <meta name="description" content="تطبيق فقاعة Aso AI (آسو إي آي) للهاتف — فقاعة عائمة شفافة على وجه النظام مع إضاءة ملونة لحدود الشاشة وبث مباشر للشاشة مع الذكاء الاصطناعي.">
   <link rel="manifest" href="/assistant.webmanifest">
   <link rel="icon" href="/images/aura-bubble-logo.svg" type="image/svg+xml">
@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Fonts load non-blockingly: a slow CDN must never blank the page. -->
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&family=Fira+Code&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&family=Fira+Code&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&family=Fira+Code&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&family=Fira+Code&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/floating-assistant.css">
   <title>Aso AI | آسو إي آي — تطبيق الفقاعة الذكية على الهاتف</title>
   <style>
@@ -49,10 +49,10 @@
       inset: 0;
       z-index: 0;
       background:
-        radial-gradient(circle at 18% 18%, rgba(0, 242, 254, 0.16), transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(168, 85, 247, 0.18), transparent 44%),
-        radial-gradient(circle at 50% 86%, rgba(255, 79, 216, 0.14), transparent 48%),
-        linear-gradient(165deg, #060916 0%, #0b1126 52%, #070a18 100%);
+        radial-gradient(circle at 18% 18%, rgba(232, 199, 102, 0.16), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(201, 162, 39, 0.18), transparent 44%),
+        radial-gradient(circle at 50% 86%, rgba(201, 162, 39, 0.14), transparent 48%),
+        linear-gradient(165deg, #0A0A0A 0%, #141414 52%, #0A0A0A 100%);
       transition: opacity 280ms ease;
     }
 
@@ -94,7 +94,7 @@
       padding: 10px 14px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 999px;
-      background: rgba(10, 15, 30, 0.56);
+      background: rgba(10, 10, 10, 0.56);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
@@ -121,7 +121,7 @@
 
     .aura-brand__sub {
       display: block;
-      color: rgba(210, 226, 255, 0.68);
+      color: rgba(184, 184, 184, 0.68);
       font-size: 0.68rem;
       font-weight: 500;
     }
@@ -141,7 +141,7 @@
       padding: 6px 14px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
-      color: #eef6ff;
+      color: #FFFFFF;
       background: rgba(255, 255, 255, 0.06);
       text-decoration: none;
       font: 600 0.73rem/1 "Cairo", sans-serif;
@@ -151,14 +151,14 @@
 
     .aura-pill-btn:hover {
       background: rgba(255, 255, 255, 0.13);
-      border-color: rgba(0, 242, 254, 0.45);
+      border-color: rgba(232, 199, 102, 0.45);
       transform: translateY(-1px);
     }
 
     .aura-pill-btn.is-active {
-      color: #05131f;
+      color: #0A0A0A;
       border-color: transparent;
-      background: linear-gradient(135deg, #00f2fe, #7dd3fc);
+      background: linear-gradient(135deg, #E8C766, #C9A227);
       font-weight: 700;
     }
 
@@ -173,10 +173,10 @@
       padding: 22px;
       border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 26px;
-      background: rgba(11, 16, 34, 0.52);
+      background: rgba(20, 20, 20, 0.52);
       backdrop-filter: blur(22px) saturate(175%);
       -webkit-backdrop-filter: blur(22px) saturate(175%);
-      box-shadow: 0 20px 50px rgba(2, 6, 20, 0.35);
+      box-shadow: 0 20px 50px rgba(10, 10, 10, 0.35);
     }
 
     .aura-kicker {
@@ -184,10 +184,10 @@
       align-items: center;
       gap: 7px;
       padding: 4px 12px;
-      border: 1px solid rgba(0, 242, 254, 0.32);
+      border: 1px solid rgba(232, 199, 102, 0.32);
       border-radius: 999px;
-      color: #7ef9ff;
-      background: rgba(0, 242, 254, 0.10);
+      color: #E8C766;
+      background: rgba(232, 199, 102, 0.10);
       font-size: 0.7rem;
       font-weight: 700;
     }
@@ -197,7 +197,7 @@
       font-size: clamp(1.35rem, 3.2vw, 1.95rem);
       font-weight: 800;
       line-height: 1.4;
-      background: linear-gradient(120deg, #ffffff 15%, #7ef9ff 55%, #e879f9 95%);
+      background: linear-gradient(120deg, #ffffff 15%, #E8C766 55%, #C9A227 95%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -205,7 +205,7 @@
 
     .aura-hero-desc {
       margin: 0 0 18px;
-      color: rgba(226, 236, 255, 0.82);
+      color: rgba(255, 255, 255, 0.82);
       font-size: 0.86rem;
       line-height: 1.8;
     }
@@ -227,8 +227,8 @@
       border: 0;
       border-radius: 999px;
       color: #fff;
-      background: linear-gradient(135deg, #00c6ff 0%, #6366f1 52%, #ec4899 100%);
-      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.38);
+      background: linear-gradient(135deg, #E8C766 0%, #C9A227 52%, #8A6D1F 100%);
+      box-shadow: 0 10px 28px rgba(138, 109, 31, 0.38);
       text-decoration: none;
       font: 700 0.82rem/1 "Cairo", sans-serif;
       cursor: pointer;
@@ -237,7 +237,7 @@
 
     .aura-btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(0, 198, 255, 0.45);
+      box-shadow: 0 14px 32px rgba(232, 199, 102, 0.45);
     }
 
     .aura-btn-secondary {
@@ -249,7 +249,7 @@
       padding: 10px 18px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
-      color: #f4f8ff;
+      color: #F5F5F5;
       background: rgba(255, 255, 255, 0.07);
       text-decoration: none;
       font: 700 0.8rem/1 "Cairo", sans-serif;
@@ -259,7 +259,7 @@
 
     .aura-btn-secondary:hover {
       background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(0, 242, 254, 0.45);
+      border-color: rgba(232, 199, 102, 0.45);
     }
 
     .aura-steps {
@@ -275,7 +275,7 @@
       background: rgba(255, 255, 255, 0.035);
       font-size: 0.73rem;
       line-height: 1.6;
-      color: rgba(230, 240, 255, 0.85);
+      color: rgba(255, 255, 255, 0.85);
     }
 
     .aura-step strong {
@@ -327,7 +327,7 @@
 
     .phone-app-icon:hover {
       transform: translateY(-2px);
-      border-color: rgba(0, 242, 254, 0.4);
+      border-color: rgba(232, 199, 102, 0.4);
     }
 
     .phone-app-glyph {
@@ -337,12 +337,12 @@
       place-items: center;
       border-radius: 11px;
       font-size: 1.05rem;
-      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(168, 85, 247, 0.25));
+      background: linear-gradient(135deg, rgba(232, 199, 102, 0.2), rgba(201, 162, 39, 0.25));
     }
 
     .phone-live-card {
       padding: 12px 14px;
-      border: 1px solid rgba(0, 242, 254, 0.24);
+      border: 1px solid rgba(232, 199, 102, 0.24);
       border-radius: 16px;
       background: rgba(6, 12, 28, 0.55);
       font-size: 0.74rem;
@@ -356,7 +356,7 @@
       padding: 6px 8px;
       border-radius: 8px;
       background: rgba(0, 0, 0, 0.38);
-      color: #7ef9ff;
+      color: #E8C766;
       font: 0.68rem/1.45 "Fira Code", monospace;
       direction: ltr;
       text-align: left;

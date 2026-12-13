@@ -30,9 +30,9 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   assert.doesNotMatch(indexHtml, /mythic-space-layer/i);
   assert.doesNotMatch(indexHtml, /T\.M\.D/);
 
-  // Cosmic purple & starlight tokens (zero Spartan crimson)
-  assert.match(styleCss, /--color-primary:\s*#9d4edd/i);
-  assert.match(styleCss, /--color-secondary:\s*#00f2fe/i);
+  // Charcoal & muted-gold tokens (zero Spartan crimson)
+  assert.match(styleCss, /--color-primary:\s*#C9A227/i);
+  assert.match(styleCss, /--color-secondary:\s*#E8C766/i);
   assert.match(styleCss, /\.cosmic-logo--hero/);
   assert.match(styleCss, /\.cosmos-nebula/);
   assert.doesNotMatch(styleCss, /#ff5f6d|#e0554e|#bb3a3f|224,\s*85,\s*78|255,\s*95,\s*109/i);
@@ -45,18 +45,18 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
 
   assert.match(chatApi, /اسمك الرسمي بالإنجليزية "Aso AI" وبالعربية "آسو إي آي"/);
 
-  assert.match(dedicationCss, /rgba\(157,\s*78,\s*221/);
+  assert.match(dedicationCss, /rgba\(201,\s*162,\s*39/);
   assert.match(dedicationCss, /\.dedication-constellation/);
   assert.doesNotMatch(dedicationCss, /255,\s*95,\s*109/);
 
   assert.match(faviconSvg, />ASO<\/text>/);
   assert.match(faviconSvg, />آسو إي آي<\/text>/);
-  assert.match(faviconSvg, /#7f00ff|#9d4edd/i);
+  assert.match(faviconSvg, /#C9A227|#E8C766/i);
   assert.match(logoMonoSvg, />ASO<\/text>/);
   assert.match(logoMonoSvg, />آسو إي آي<\/text>/);
 
   assert.equal(manifestJson.name, "Aso AI — آسو إي آي");
-  assert.equal(manifestJson.theme_color, "#080b16");
+  assert.equal(manifestJson.theme_color, "#0A0A0A");
 
   for (const rel of [
     "index.html",

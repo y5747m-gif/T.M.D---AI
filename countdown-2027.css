@@ -28,7 +28,7 @@
     radial-gradient(ellipse 62% 46% at 50% 14%, rgba(124, 105, 196, 0.20), transparent 66%),
     radial-gradient(ellipse 58% 42% at 84% 78%, rgba(239, 195, 208, 0.10), transparent 70%),
     radial-gradient(ellipse 52% 40% at 12% 72%, rgba(183, 232, 238, 0.08), transparent 70%),
-    linear-gradient(150deg, #05070c 0%, #080b16 46%, #0b0a14 100%);
+    linear-gradient(150deg, #0A0A0A 0%, #0A0A0A 46%, #141414 100%);
   isolation: isolate;
 }
 
