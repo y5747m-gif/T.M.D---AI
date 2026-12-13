@@ -417,9 +417,9 @@ function isCreatorOrIdentityQuestion(text) {
 
 
 /* =========================================================
-   3. DEEP-SPACE COSMIC STARFIELD ENGINE (فضاء Aso AI (آسو إي آي) النجمي البنفسجي)
-   Layered parallax stars, cosmic purple/cyan/violet nebula glow,
-   4-point star flares, and shooting meteors.
+   3. GOLD STARLIGHT ENGINE (لمعان نجوم Aso AI (آسو إي آي) الذهبي)
+   Layered parallax stars over pure charcoal, warm gold dust glow,
+   4-point star flares, and rare golden shooting stars.
    ========================================================= */
 class StarfieldEngine {
   constructor(canvasId) {
@@ -500,12 +500,13 @@ class StarfieldEngine {
 
   createNebulae() {
     const base = Math.max(this.width, this.height);
-    // Original Aso AI (آسو إي آي) cosmic purple, cyan, indigo & magenta nebula clouds.
+    // The violet cosmic scene is gone. Only a faint warm-gold ambient haze
+    // survives, so the room stays charcoal while the stars still glimmer.
     this.nebulae = [
-      { fx: 0.18, fy: 0.22, radius: base * 0.56, color: "rgba(167, 139, 250, 0.13)", driftA: 0.00016, driftR: 0.045 },
-      { fx: 0.84, fy: 0.72, radius: base * 0.48, color: "rgba(142, 205, 220, 0.085)", driftA: 0.00013, driftR: 0.04 },
-      { fx: 0.68, fy: 0.16, radius: base * 0.38, color: "rgba(219, 168, 196, 0.055)", driftA: 0.00018, driftR: 0.03 },
-      { fx: 0.34, fy: 0.8, radius: base * 0.44, color: "rgba(131, 149, 220, 0.105)", driftA: 0.00014, driftR: 0.035 }
+      { fx: 0.2, fy: 0.18, radius: base * 0.5, color: "rgba(201, 162, 39, 0.045)", driftA: 0.00016, driftR: 0.045 },
+      { fx: 0.82, fy: 0.74, radius: base * 0.44, color: "rgba(232, 199, 102, 0.03)", driftA: 0.00013, driftR: 0.04 },
+      { fx: 0.66, fy: 0.2, radius: base * 0.34, color: "rgba(138, 109, 31, 0.035)", driftA: 0.00018, driftR: 0.03 },
+      { fx: 0.3, fy: 0.82, radius: base * 0.4, color: "rgba(201, 162, 39, 0.03)", driftA: 0.00014, driftR: 0.035 }
     ];
   }
 
@@ -536,13 +537,13 @@ class StarfieldEngine {
     const base = Math.floor(area / (this.lowPowerDevice ? 5200 : 4200));
     const total = Math.min(this.lowPowerDevice ? 180 : 250, Math.max(72, Math.floor(base * (this.densityMultiplier * 0.46))));
 
-    // Low-saturation starlight: pearl, lavender, ice-blue and muted rose.
+    // Warm gold starlight: champagne, muted gold, antique gold and pearl.
     const palette = [
-      { color: "238, 240, 255", weight: 0.38 },
-      { color: "195, 186, 236", weight: 0.25 },
-      { color: "151, 207, 222", weight: 0.18 },
-      { color: "164, 178, 224", weight: 0.11 },
-      { color: "220, 176, 199", weight: 0.08 }
+      { color: "255, 248, 226", weight: 0.34 },
+      { color: "232, 199, 102", weight: 0.3 },
+      { color: "201, 162, 39", weight: 0.17 },
+      { color: "255, 255, 255", weight: 0.11 },
+      { color: "184, 176, 152", weight: 0.08 }
     ];
 
     const pickColor = () => {
@@ -554,11 +555,11 @@ class StarfieldEngine {
       return palette[0].color;
     };
 
-    // Three depth layers: far cosmic dust, mid stars, bright foreground flares.
+    // Three depth layers: far gold dust, mid stars, bright foreground flares.
     const layerSpecs = [
-      { share: 0.5, depth: 0.22, size: [0.4, 0.9], alpha: [0.16, 0.46], glintChance: 0 },
-      { share: 0.34, depth: 0.55, size: [0.7, 1.35], alpha: [0.24, 0.62], glintChance: 0.1 },
-      { share: 0.16, depth: 1, size: [1.1, 2.2], alpha: [0.38, 0.85], glintChance: 0.42 }
+      { share: 0.5, depth: 0.22, size: [0.4, 0.9], alpha: [0.18, 0.5], glintChance: 0.02 },
+      { share: 0.34, depth: 0.55, size: [0.7, 1.35], alpha: [0.28, 0.68], glintChance: 0.22 },
+      { share: 0.16, depth: 1, size: [1.1, 2.2], alpha: [0.44, 0.92], glintChance: 0.72 }
     ];
 
     this.layers = layerSpecs.map((spec) => {
@@ -593,7 +594,7 @@ class StarfieldEngine {
     const speed = Math.random() * 5.5 + 8.5;
     const angle = (Math.PI / 4) + (Math.random() * 0.35 - 0.175);
     const direction = fromLeft ? 1 : -1;
-    const hues = ["0, 242, 254", "192, 132, 252", "255, 255, 255"];
+    const hues = ["255, 248, 226", "232, 199, 102", "201, 162, 39"];
 
     this.meteors.push({
       x: startX,
@@ -663,7 +664,7 @@ class StarfieldEngine {
   /* ---------- Rendering ---------- */
 
   drawStar(star, time, offsetX, offsetY) {
-    const twinkle = this.reducedMotion ? 0 : Math.sin(time * 0.002 * star.twinkleSpeed + star.twinkleOffset) * 0.42;
+    const twinkle = this.reducedMotion ? 0 : Math.sin(time * 0.002 * star.twinkleSpeed + star.twinkleOffset) * 0.55;
     const alpha = Math.max(0.08, Math.min(0.98, star.baseAlpha + twinkle));
     const x = star.x + offsetX;
     const y = star.y + offsetY;
@@ -681,16 +682,27 @@ class StarfieldEngine {
     this.ctx.arc(x, y, star.size, 0, Math.PI * 2);
     this.ctx.fill();
 
-    // Bright foreground stars get a crisp four-point starlight cross flare.
-    if (star.glint && alpha > 0.34) {
-      const reach = star.size * 5.8 * alpha;
-      this.ctx.strokeStyle = "rgba(" + star.color + ", " + (alpha * 0.42).toFixed(3) + ")";
+    // Bright foreground stars get a crisp four-point gold cross flare plus a
+    // shorter diagonal diamond, so the "لمعان النجوم" reads clearly.
+    if (star.glint && alpha > 0.3) {
+      const reach = star.size * 6.2 * alpha;
+      this.ctx.strokeStyle = "rgba(" + star.color + ", " + (alpha * 0.5).toFixed(3) + ")";
       this.ctx.lineWidth = 0.8;
       this.ctx.beginPath();
       this.ctx.moveTo(x - reach, y);
       this.ctx.lineTo(x + reach, y);
       this.ctx.moveTo(x, y - reach);
       this.ctx.lineTo(x, y + reach);
+      this.ctx.stroke();
+
+      const diagonal = reach * 0.42;
+      this.ctx.strokeStyle = "rgba(255, 244, 208, " + (alpha * 0.28).toFixed(3) + ")";
+      this.ctx.lineWidth = 0.6;
+      this.ctx.beginPath();
+      this.ctx.moveTo(x - diagonal, y - diagonal);
+      this.ctx.lineTo(x + diagonal, y + diagonal);
+      this.ctx.moveTo(x - diagonal, y + diagonal);
+      this.ctx.lineTo(x + diagonal, y - diagonal);
       this.ctx.stroke();
     }
   }
@@ -908,11 +920,11 @@ class UserBackgroundManager {
 
     const presets = {
       "animated-stars": "",
-      "nebula": "radial-gradient(ellipse at 25% 25%, rgba(138, 43, 226, 0.45), transparent 60%), radial-gradient(ellipse at 80% 75%, rgba(0, 242, 254, 0.28), transparent 55%), #08051a",
-      "cyberpunk": "linear-gradient(135deg, #1b063b 0%, #310a5d 48%, #071b34 100%)",
-      "aurora": "linear-gradient(160deg, #04142c 0%, #052e4a 48%, #093832 100%)",
+      "nebula": "radial-gradient(ellipse at 25% 25%, rgba(201, 162, 39, 0.34), transparent 62%), radial-gradient(ellipse at 80% 75%, rgba(232, 199, 102, 0.18), transparent 58%), #0A0A0A",
+      "cyberpunk": "linear-gradient(135deg, #0A0A0A 0%, #2A2210 48%, #6B551A 100%)",
+      "aurora": "linear-gradient(160deg, #0A0A0A 0%, #3A2E12 48%, #C9A227 100%)",
       "obsidian": "#0A0A0A",
-      "galaxy-gold": "radial-gradient(ellipse at 65% 25%, rgba(255, 209, 102, 0.24), rgba(127, 0, 255, 0.24) 52%, #070614 85%)"
+      "galaxy-gold": "radial-gradient(ellipse at 65% 25%, rgba(255, 224, 150, 0.3), rgba(201, 162, 39, 0.18) 52%, #0A0A0A 85%)"
     };
 
     if (preset === "animated-stars" || !presets[preset]) {
@@ -2365,6 +2377,40 @@ async function runCompetitionMode(apiMessages, signal) {
   };
 }
 
+
+/**
+ * A tiny, one-off gold sparkle burst from an element.
+ * Purely decorative: skipped for reduced-motion users and when the element
+ * has no measurable box (e.g. jsdom / hidden UI).
+ */
+function spawnGoldSparkleBurst(origin) {
+  if (!origin || !document.body) return;
+  if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const rect = typeof origin.getBoundingClientRect === "function" ? origin.getBoundingClientRect() : null;
+  if (!rect || (!rect.width && !rect.height)) return;
+
+  const burst = document.createElement("div");
+  burst.className = "gold-sparkle-burst";
+  burst.setAttribute("aria-hidden", "true");
+  burst.style.left = (rect.left + rect.width / 2) + "px";
+  burst.style.top = (rect.top + rect.height / 2) + "px";
+
+  const total = 12;
+  for (let i = 0; i < total; i++) {
+    const spark = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / total + Math.random() * 0.4;
+    const distance = 34 + Math.random() * 58;
+    spark.style.setProperty("--spark-dx", (Math.cos(angle) * distance).toFixed(1) + "px");
+    spark.style.setProperty("--spark-dy", (Math.sin(angle) * distance - 14).toFixed(1) + "px");
+    spark.style.setProperty("--spark-size", (5 + Math.random() * 5).toFixed(1) + "px");
+    burst.appendChild(spark);
+  }
+
+  document.body.appendChild(burst);
+  window.setTimeout(() => burst.remove(), 900);
+}
+
 async function sendMessage() {
   if (state.busy) {
     stopRequest();
@@ -2377,6 +2423,9 @@ async function sendMessage() {
     return;
   }
   const isDailyMissionRequest = input?.dataset.tmdDailyMission === tmdTodayKey();
+
+  // Small burst of gold joy when the user sends a message.
+  spawnGoldSparkleBurst(sendButton);
 
   state.busy = true;
   state.controller = new AbortController();

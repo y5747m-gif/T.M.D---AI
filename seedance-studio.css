@@ -10,7 +10,7 @@
 
 .card--seedance .card-icon-wrap,
 .plus-option--seedance .plus-option-icon {
-  background: rgba(116, 231, 255, 0.09);
+  background: rgba(201, 162, 39, 0.09);
 }
 
 .modal--seedance {
@@ -20,7 +20,7 @@
 }
 
 .seedance-header {
-  border-bottom-color: rgba(116, 231, 255, 0.18);
+  border-bottom-color: rgba(201, 162, 39, 0.18);
 }
 
 .seedance-body {
@@ -43,8 +43,8 @@
   align-items: flex-start;
   gap: 11px;
   padding: 12px 13px;
-  border-color: rgba(116, 231, 255, 0.24);
-  background: linear-gradient(135deg, rgba(116, 231, 255, 0.1), rgba(244, 195, 106, 0.055));
+  border-color: rgba(201, 162, 39, 0.24);
+  background: linear-gradient(135deg, rgba(201, 162, 39, 0.1), rgba(244, 195, 106, 0.055));
 }
 
 .seedance-hero-note > span {
@@ -53,10 +53,10 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border: 1px solid rgba(116, 231, 255, 0.28);
+  border: 1px solid rgba(201, 162, 39, 0.28);
   border-radius: 10px;
   color: var(--color-cyan);
-  background: rgba(116, 231, 255, 0.1);
+  background: rgba(201, 162, 39, 0.1);
 }
 
 .seedance-hero-note strong,
@@ -135,7 +135,7 @@
 .seedance-field textarea:focus,
 .seedance-field input:focus {
   border-color: var(--color-cyan);
-  box-shadow: 0 0 0 3px rgba(116, 231, 255, 0.12);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.12);
 }
 
 .seedance-field select:disabled,
@@ -168,7 +168,7 @@
   padding: 8px 10px;
   border-inline-start: 2px solid var(--color-cyan);
   color: var(--color-muted);
-  background: rgba(116, 231, 255, 0.055);
+  background: rgba(201, 162, 39, 0.055);
   font-size: 0.7rem;
   line-height: 1.65;
 }
@@ -281,7 +281,7 @@
   flex: 0 0 auto;
   border-radius: 9px;
   color: var(--color-cyan);
-  background: rgba(116, 231, 255, 0.1);
+  background: rgba(201, 162, 39, 0.1);
   font-family: Inter, sans-serif;
   font-size: 0.85rem;
 }
@@ -305,10 +305,10 @@
   align-items: center;
   justify-content: center;
   padding: 5px 9px;
-  border: 1px solid rgba(116, 231, 255, 0.25);
+  border: 1px solid rgba(201, 162, 39, 0.25);
   border-radius: 9px;
   color: var(--color-cyan);
-  background: rgba(116, 231, 255, 0.07);
+  background: rgba(201, 162, 39, 0.07);
   font-size: 0.65rem;
   font-weight: 700;
   text-decoration: none;
@@ -320,7 +320,7 @@
 .seedance-action:hover {
   border-color: var(--color-cyan);
   color: var(--color-text);
-  background: rgba(116, 231, 255, 0.13);
+  background: rgba(201, 162, 39, 0.13);
 }
 
 .seedance-reference__remove {
@@ -382,7 +382,7 @@
 }
 
 .seedance-job--running,
-.seedance-job--queued { border-color: rgba(116, 231, 255, 0.25); }
+.seedance-job--queued { border-color: rgba(201, 162, 39, 0.25); }
 .seedance-job--succeeded { border-color: rgba(85, 201, 138, 0.28); }
 .seedance-job--failed { border-color: rgba(242, 118, 118, 0.28); }
 
@@ -396,7 +396,7 @@
 .seedance-job__header > div { display: flex; flex-direction: column; gap: 1px; }
 .seedance-job__header strong { color: var(--color-text); font-size: 0.73rem; }
 .seedance-job__header span { color: var(--color-subtle); font-size: 0.6rem; }
-.seedance-job__status { flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; color: var(--color-cyan) !important; background: rgba(116, 231, 255, 0.08); font-weight: 700; }
+.seedance-job__status { flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; color: var(--color-cyan) !important; background: rgba(201, 162, 39, 0.12); font-weight: 700; }
 .seedance-job--succeeded .seedance-job__status { color: var(--color-success) !important; background: rgba(85, 201, 138, 0.09); }
 .seedance-job--failed .seedance-job__status { color: var(--color-error) !important; background: rgba(242, 118, 118, 0.09); }
 
