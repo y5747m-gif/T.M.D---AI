@@ -29,11 +29,11 @@ test("2027 prologue ships a complete, code-only cinematic sequence", () => {
   assert.match(appJs, /function beginCountdownPrologue\(\)/);
   assert.match(appJs, /countdown\.start\(\{ onFinish: releaseWelcomeOverlay \}\)/);
   assert.match(appJs, /function setupCountdownReplay\(\)/);
-  assert.match(appJs, /turnOn\(\{ skip: true \}\)/);
+  assert.match(appJs, /aso_2027_intro_seen/);
 
   assert.match(countdownJs, /const YEAR_START = 2009;/);
   assert.match(countdownJs, /const YEAR_END = 2027;/);
-  assert.match(countdownJs, /const DURATION_MS = 30000;/);
+  assert.match(countdownJs, /const DURATION_MS = 14000;/);
   assert.match(countdownJs, /const YEAR_COUNT = YEAR_SPAN \+ 1;/);
   assert.match(countdownJs, /prefers-reduced-motion/);
   assert.match(countdownJs, /window\.AsoCountdown2027 = \{/);
@@ -59,7 +59,7 @@ test("2027 prologue assets are part of the service-worker shell", () => {
   assert.match(serviceWorker, /countdown-2027\.css/);
   assert.match(serviceWorker, /countdown-2027\.js/);
   assert.match(serviceWorker, /images\/logo-2027\.svg/);
-  assert.match(serviceWorker, /aso-ai-cache-v2027-charcoal-gold-r3/);
+  assert.match(serviceWorker, /aso-ai-cache-v2027-charcoal-gold-r4/);
   assert.match(serviceWorker, /year-countdown\.css/);
   assert.match(serviceWorker, /year-countdown\.js/);
 });

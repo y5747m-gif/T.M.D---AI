@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="/experience-2027.css">
   <link rel="stylesheet" href="/countdown-2027.css">
   <link rel="stylesheet" href="/year-countdown.css">
+  <link rel="stylesheet" href="/landing-premium.css">
 
   <script>
     (function () {
@@ -67,33 +68,12 @@
         document.documentElement.dataset.theme = "dark";
       }
     })();
-    try {
-      if (sessionStorage.getItem("aso_lamp_intro_seen") === "1") {
-        document.documentElement.classList.add("lamp-intro-seen");
-      }
-    } catch (e) { /* The welcome remains available when storage is blocked. */ }
-
-    /* Fail-safe: if the app bundle never boots (blocked script, slow network,
-       runtime error), release the welcome overlay after a few seconds so the
-       page can never sit frozen behind an inert screen. */
+    /* Never leave visitors behind an overlay if the app cannot boot. */
     setTimeout(function () {
       if (window.__TMD_APP_BOOTED__) return;
-      try { sessionStorage.setItem("aso_lamp_intro_seen", "1"); } catch (e) { /* ignore */ }
-      document.documentElement.classList.add("lamp-intro-seen");
-      var intro = document.getElementById("lightExperience");
-      if (intro) {
-        intro.hidden = true;
-        intro.classList.add("hidden");
-      }
       var countdown = document.getElementById("countdownExperience");
       if (countdown) countdown.hidden = true;
-      var app = document.getElementById("appContainer");
-      if (app) {
-        app.inert = false;
-        app.removeAttribute("aria-hidden");
-      }
-      if (document.body) document.body.classList.remove("lamp-intro-open", "countdown-open");
-      console.warn("Aso AI: the app bundle did not boot — welcome overlay released.");
+      document.body && document.body.classList.remove("countdown-open");
     }, 4000);
   </script>
 
@@ -163,7 +143,34 @@
     <svg viewBox="0 0 1200 720" preserveAspectRatio="none"><path d="M870-10 790 144l74 20-132 223 20-154-79-20 104-223"/><path d="M270 120 220 224l50 16-94 153 18-110-56-19 84-144"/></svg>
   </div>
 
-  <div class="app" id="appContainer">
+  <div class="premium-landing" id="premiumLanding">
+    <header class="premium-header">
+      <a class="premium-brand" href="#home" aria-label="Aso AI الصفحة الرئيسية"><svg viewBox="0 0 48 56" fill="none" aria-hidden="true"><path d="M24 2 45 28 24 54 3 28 24 2Z M24 2v52M3 28h42M3 28 24 17l21 11-21 11L3 28Z" stroke="currentColor" stroke-width=".8"/></svg><span>ASO AI</span></a>
+      <nav class="premium-nav" aria-label="التنقل الرئيسي"><a href="#features">المميزات</a><a href="#experience">التجربة</a><a href="/about">عن آسو</a><a href="/faq">الأسئلة الشائعة</a></nav>
+      <div class="premium-header-actions"><button type="button" class="premium-login" data-open-app>الدخول</button><button type="button" class="premium-button premium-button--small" data-open-app>ابدأ الآن <span>↗</span></button></div>
+    </header>
+    <main id="home" class="premium-main">
+      <div class="premium-hero">
+        <section class="premium-copy" dir="rtl">
+          <div class="premium-eyebrow"><span></span> ذكاء صُمم ليلهمك</div>
+          <h1>مستقبل الذكاء،<br><em>بين يديك.</em></h1>
+          <p class="premium-description">تعرّف على آسو إي آي — مساعدك الذكي للمحادثة، البحث، التحليل والإبداع في مكان واحد.</p>
+          <p class="premium-secondary">أفكار أكبر. خطوات أبسط. إمكانيات بلا حدود.</p>
+          <div class="premium-actions"><button class="premium-button" type="button" data-open-app>ابدأ المحادثة <span>←</span></button><a class="premium-outline" href="#experience">اكتشف التجربة <span>↙</span></a></div>
+          <div class="premium-trust"><div><span class="premium-trust-icon">✦</span><p><strong>ذكاء متقدم</strong><small>لأفكار أوضح</small></p></div><div><span class="premium-trust-icon">◇</span><p><strong>تجربة عربية</strong><small>بكل سلاسة</small></p></div><div><span class="premium-trust-icon">✧</span><p><strong>أدوات متنوعة</strong><small>في مكان واحد</small></p></div></div>
+        </section>
+        <section class="premium-chat" id="experience" aria-label="معاينة محادثة آسو">
+          <div class="premium-chat-top"><div class="window-dots"><i></i><i></i></div><strong>Aso Chat</strong><span class="window-controls">− &nbsp; □ &nbsp; ×</span></div>
+          <div class="premium-chat-body" dir="rtl"><div class="sample-user">ساعدني في تنظيم أفكاري لبدء مشروع جديد.</div><div class="sample-time">مثال على محادثة مع آسو</div><div class="sample-answer"><div class="sample-name"><span>✧</span> Aso AI</div><p>بكل سرور! لنبدأ بخطوات واضحة:</p><ul><li>حدّد فكرتك والهدف الذي تسعى إليه.</li><li>تعرّف على جمهورك وما يحتاجه.</li><li>قسّم خطتك إلى خطوات صغيرة قابلة للتنفيذ.</li></ul><p>ما الفكرة التي تفكر فيها؟</p></div></div>
+          <form class="premium-compose" id="premiumCompose" dir="rtl"><label class="sr-only" for="premiumInput">اسأل آسو</label><input id="premiumInput" placeholder="اسأل آسو عن أي شيء..." autocomplete="off"><button aria-label="انتقل للمحادثة" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21 3-7 18-3.5-7.5L3 10l18-7ZM10.5 13.5 21 3"/></svg></button></form>
+        </section>
+      </div>
+      <section class="premium-features" id="features" aria-label="مميزات آسو"><div><span>✧</span><strong>تفكير يفهم السياق</strong><small>إجابات أقرب لما تحتاجه</small></div><div><span>◇</span><strong>مساحة لأفكارك</strong><small>تجربة مصممة لك</small></div><div><span>⌁</span><strong>إبداع بلا حدود</strong><small>من الفكرة إلى الإنجاز</small></div></section>
+      <footer class="premium-footer"><span>ASO AI ©</span><span>صُنع بشغف للأفكار الكبيرة ✦</span><button type="button" id="landingReplay">رحلة 2009 — 2027 ↗</button></footer>
+    </main>
+  </div>
+
+  <div class="app" id="appContainer" hidden>
     <aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية">
       <div class="sidebar-header">
         <div class="brand" title="Aso AI — آسو إي آي">
@@ -968,27 +975,6 @@
     </section>
   </div>
 
-  <section class="light-experience" id="lightExperience" role="dialog" aria-modal="true" aria-labelledby="lightExperienceTitle" aria-describedby="lightExperienceHint">
-    <div class="lamp-orbit lamp-orbit--one" aria-hidden="true"></div>
-    <div class="lamp-orbit lamp-orbit--two" aria-hidden="true"></div>
-    <div class="lamp-stage">
-      <button class="lamp-bulb" id="lampBulb" type="button" aria-label="شغّل نور الموقع">
-        <svg viewBox="0 0 96 126" fill="none" aria-hidden="true"><path class="lamp-bulb__glass" d="M48 4C25.9 4 9 20.9 9 43c0 15.1 8.4 27.2 19.7 35.8 4.4 3.4 7 8.5 7.3 14h24c.3-5.5 2.9-10.6 7.3-14C78.6 70.2 87 58.1 87 43 87 20.9 70.1 4 48 4Z"/><path class="lamp-bulb__base" d="M36 99h24m-22 8h20m-17 8h14m-11 7h8"/><path class="lamp-bulb__filament" d="M39 52c5-7 13-7 18 0m-17 1 8 17 8-17"/><path class="lamp-bulb__shine" d="M11 21 3 16m82 5 8-5M8 49H1m86 0h8"/></svg>
-      </button>
-      <button class="lamp-cord" id="lampCord" type="button" aria-label="اسحب حبل المصباح أو اضغط عليه لتشغيل الموقع"><span class="lamp-cord__line"></span><span class="lamp-cord__grip"></span></button>
-      <div class="lamp-floor-glow" aria-hidden="true"></div>
-    </div>
-    <div class="light-experience__copy">
-      <p class="light-experience__eyebrow"><span></span> A S O&nbsp; · &nbsp;2027</p>
-      <h1 id="lightExperienceTitle">كل فكرة تبدأ <em>بشرارة.</em></h1>
-      <p id="lightExperienceHint" class="light-experience__hint">اسحب حبل المصباح لبدء عرض سينمائي من 2009 إلى 2027.</p>
-      <button class="lamp-mobile-action" id="lampMobileAction" type="button">المس المصباح للبدء <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v2m0 14v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M3 12h2m14 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg></button>
-    </div>
-    <button class="light-experience__skip" id="lampSkip" type="button">تخطي إلى الموقع <span aria-hidden="true">←</span></button>
-    <div class="light-experience__footer" aria-hidden="true">مساحة للتفكير · صناعة ياسين عمرو</div>
-  </section>
-
-
   <section class="countdown-experience" id="countdownExperience" role="dialog" aria-modal="true" aria-label="عرض السنوات من 2009 إلى 2027" aria-describedby="countdownCopy" tabindex="-1" hidden>
     <canvas class="countdown-fireworks" id="countdownFireworks" aria-hidden="true"></canvas>
     <div class="countdown-orbit" aria-hidden="true"></div>
@@ -1000,7 +986,8 @@
         <h2 class="countdown-year" id="countdownYear" aria-hidden="true">2009</h2>
         <p class="countdown-caption" id="countdownCaption">البداية</p>
       </div>
-      <p class="countdown-copy" id="countdownCopy">بدأت فكرة بسيطة، واشتعل أول وهج.</p>
+      <p class="countdown-copy" id="countdownCopy">رحلة عبر السنوات، نحو بداية جديدة.</p>
+      <div class="countdown-counter" dir="rtl"><span>العام <strong id="countdownStep">1</strong> من 19</span><span>المتبقي <strong id="countdownRemaining">18</strong> سنة</span></div>
       <div class="countdown-timeline" aria-hidden="true">
         <svg class="countdown-arc" viewBox="0 0 1200 700" preserveAspectRatio="none">
           <defs>
@@ -1121,6 +1108,7 @@
       });
   </script>
   <!-- All scripts deferred in boot order: the letter lock, app.js, then the studios. -->
+  <script defer src="/landing-premium.js"></script>
   <script defer src="/dedication-lock.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/countdown-2027.js"></script>

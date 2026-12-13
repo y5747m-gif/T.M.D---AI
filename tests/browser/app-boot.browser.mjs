@@ -198,7 +198,7 @@ console.log(`app boot (${noCanvas ? "no 2D context" : "normal canvas"})`);
 
 await sleep(2000);
 
-const intro = doc.getElementById("lightExperience");
+const intro = doc.getElementById("countdownExperience");
 const input = doc.getElementById("input");
 
 check("app reports itself as booted", window.__TMD_APP_BOOTED__ === true);
@@ -208,10 +208,16 @@ check("welcome overlay is shown on first visit", intro && intro.hidden === false
 check("app container starts inert", doc.getElementById("appContainer")?.inert === true);
 
 // The welcome screen must never trap the user.
-doc.getElementById("lampSkip")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+doc.getElementById("countdownSkip")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
 await sleep(1400);
 check("clicking skip releases the welcome overlay", intro?.hidden === true);
 check("app container is interactive again", doc.getElementById("appContainer")?.inert === false);
+
+// Open the assistant from the new landing page.
+doc.getElementById("premiumInput").value = "فكرة جديدة";
+doc.getElementById("premiumCompose").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+check("landing composer carries the question to the assistant", input.value === "فكرة جديدة");
+check("landing opens the assistant", doc.getElementById("premiumLanding")?.hidden === true && doc.getElementById("appContainer")?.hidden === false);
 
 // The composer must be wired: typing keeps the value, Enter reaches sendMessage.
 check("composer textarea exists", Boolean(input));
