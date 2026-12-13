@@ -59,7 +59,7 @@ test("the private letter modal is closed before the next dialogs (no swallowed p
     'id="developerModalBackdrop"',
     'id="seedanceStudioBackdrop"',
     'id="eraserStudioBackdrop"',
-    'id="lightExperience"',
+    'id="countdownExperience"',
     'id="toast"'
   ]) {
     assert.equal(

@@ -3219,111 +3219,14 @@ function exportCurrentChat() {
    ========================================================= */
 
 function setupLampEntrance() {
-  const intro = document.getElementById("lightExperience");
-  if (!intro) return;
-
-  let alreadySeen = false;
-  try { alreadySeen = sessionStorage.getItem("aso_lamp_intro_seen") === "1"; } catch (_) { /* Keep the entry interactive when storage is unavailable. */ }
-  if (alreadySeen) {
-    intro.hidden = true;
-    intro.classList.add("hidden");
-    return;
-  }
-
-  const app = document.getElementById("appContainer");
-  const bulb = document.getElementById("lampBulb");
-  const cord = document.getElementById("lampCord");
-  const mobileAction = document.getElementById("lampMobileAction");
-  const skip = document.getElementById("lampSkip");
-  const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let lighting = false;
-  let pointerId = null;
-  let startY = 0;
-
-  document.body.classList.add("lamp-intro-open");
-  if (app) {
-    app.inert = true;
-    app.setAttribute("aria-hidden", "true");
-  }
-
-  const turnOn = (options) => {
-    if (lighting) return;
-    lighting = true;
-    try { sessionStorage.setItem("aso_lamp_intro_seen", "1"); } catch (_) { /* Not required to complete the reveal. */ }
-    if (options && options.skip) {
-      releaseWelcomeOverlay();
-      return;
-    }
-    const rect = bulb?.getBoundingClientRect();
-    if (rect) {
-      intro.style.setProperty("--lamp-origin-x", `${rect.left + rect.width / 2}px`);
-      intro.style.setProperty("--lamp-origin-y", `${rect.top + rect.height / 2}px`);
-    }
-    intro.classList.add("is-lighting");
-    intro.inert = true;
-    intro.setAttribute("aria-hidden", "true");
-    const revealDelay = reducedMotion ? 0 : 920;
-    window.setTimeout(() => {
-      hideLampIntro();
-      beginCountdownPrologue();
-    }, revealDelay);
-  };
-
-  bulb?.addEventListener("click", turnOn);
-  mobileAction?.addEventListener("click", turnOn);
-  skip?.addEventListener("click", () => turnOn({ skip: true }));
-  cord?.addEventListener("click", turnOn);
-
-  cord?.addEventListener("pointerdown", (event) => {
-    if (event.button !== undefined && event.button !== 0) return;
-    pointerId = event.pointerId;
-    startY = event.clientY;
-    cord.classList.add("is-pulling");
-    try { cord.setPointerCapture(event.pointerId); } catch (_) { /* Pointer capture is optional. */ }
-  });
-  cord?.addEventListener("pointermove", (event) => {
-    if (event.pointerId !== pointerId) return;
-    const pull = Math.max(0, Math.min(62, event.clientY - startY));
-    cord.style.setProperty("--cord-pull", `${pull}px`);
-    if (pull >= 42) turnOn();
-  });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
-    cord?.addEventListener(eventName, (event) => {
-      if (event.pointerId !== pointerId) return;
-      pointerId = null;
-      cord.classList.remove("is-pulling");
-      cord.style.removeProperty("--cord-pull");
-    });
-  });
-
-  intro.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || !bulb) return;
-    const bounds = bulb.getBoundingClientRect();
-    const distance = Math.hypot(event.clientX - (bounds.left + bounds.width / 2), event.clientY - (bounds.top + bounds.height / 2));
-    intro.classList.toggle("is-near", distance < 190);
-  }, { passive: true });
-  intro.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      turnOn();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    const stops = Array.from(intro.querySelectorAll("button:not([disabled])"))
-      .filter((element) => element.getClientRects().length > 0);
-    if (!stops.length) return;
-    const first = stops[0];
-    const last = stops[stops.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
-
-  requestAnimationFrame(() => bulb?.focus({ preventScroll: true }));
+  let seen = false;
+  try { seen = sessionStorage.getItem("aso_2027_intro_seen") === "1"; } catch (_) { /* Optional storage. */ }
+  if (seen) return;
+  try { sessionStorage.setItem("aso_2027_intro_seen", "1"); } catch (_) { /* Optional storage. */ }
+  // app.js can boot while deferred scripts are still executing. Let the
+  // countdown bundle register before attempting the first start.
+  if (window.AsoCountdown2027) beginCountdownPrologue();
+  else window.setTimeout(beginCountdownPrologue, 0);
 }
 
 function setupCountdownReplay() {

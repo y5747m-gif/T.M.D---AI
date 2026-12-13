@@ -1,7 +1,7 @@
 /* Runtime smoke test for the 2027 prologue.
 
    Loads the real index.html + app.js + countdown-2027.js in jsdom, clicks the
-   lamp, and checks that the cinematic overlay takes over, builds its 19-node
+   automatic counter, and checks that the cinematic overlay takes over, builds its 19-node
    timeline, and releases the app when skipped. Canvas rasterisation is stubbed;
    everything else runs the shipped code paths.
 
@@ -110,23 +110,19 @@ await wait(450);
 
 const overlay = document.getElementById("countdownExperience");
 const app = document.getElementById("appContainer");
-const lamp = document.getElementById("lampBulb");
 const skip = document.getElementById("countdownSkip");
 const replay = document.getElementById("replayCountdownBtn");
 const nodes = document.getElementById("countdownNodes");
 const year = document.getElementById("countdownYear");
 
-check("countdown overlay starts hidden", overlay.hidden === true);
-check("app starts inert behind the lamp", app.inert === true);
-
-lamp.click();
-await wait(1350);
-
-check("countdown overlay opens after the lamp", overlay.hidden === false);
+check("countdown opens automatically on first visit", overlay.hidden === false);
 check("countdown starts in journey phase", overlay.dataset.phase === "journey");
-check("year starts at 2009", year.textContent === "2009");
+check("year is in the 2009–2027 range", Number(year.textContent) >= 2009 && Number(year.textContent) <= 2027);
 check("timeline has one node per year", nodes.children.length === 19);
 check("app stays inert during the prologue", app.inert === true);
+const initialYear = Number(year.textContent);
+await wait(1100);
+check("counter advances and reports the remaining years", Number(year.textContent) > initialYear && Number(document.getElementById("countdownRemaining").textContent) === 2027 - Number(year.textContent));
 
 skip.click();
 await wait(750);

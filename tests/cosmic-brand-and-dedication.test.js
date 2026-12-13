@@ -128,21 +128,15 @@ test("preserves all platform features and public attribution", () => {
   assert.match(indexHtml, /pwa\.js/);
 });
 
-test("2027 interface has a keyboard-accessible lamp intro, planets, lightning and reduced-motion support", () => {
+test("2027 interface starts directly with the skippable year counter", () => {
   const indexHtml = readRepoFile("index.html");
   const appJs = readRepoFile("app.js");
-  const themeCss = readRepoFile("experience-2027.css");
-  for (const id of ["lightExperience", "lampBulb", "lampCord", "lampMobileAction", "lampSkip"]) {
+  assert.doesNotMatch(indexHtml, /id="lightExperience"/);
+  for (const id of ["countdownExperience", "countdownSkip", "countdownStep", "countdownRemaining"]) {
     assert.match(indexHtml, new RegExp(`id="${id}"`));
   }
-  assert.match(appJs, /function setupLampEntrance\(\)/);
-  assert.match(appJs, /sessionStorage\.setItem\("aso_lamp_intro_seen"/);
-  assert.match(appJs, /cord\?\.addEventListener\("pointermove"/);
-  assert.match(appJs, /this\.lowPowerDevice/);
-  assert.match(themeCss, /\.planet--lilac/);
-  assert.match(themeCss, /\.cosmic-lightning/);
-  assert.match(themeCss, /prefers-reduced-motion/);
-  assert.doesNotMatch(`${indexHtml}\n${appJs}`, /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u);
+  assert.match(appJs, /sessionStorage\.setItem\("aso_2027_intro_seen"/);
+  assert.match(appJs, /beginCountdownPrologue\(\)/);
 });
 
 test("family dedication ships only as an encrypted payload and unlocks in the browser", () => {

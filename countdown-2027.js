@@ -16,7 +16,7 @@
   const YEAR_END = 2027;
   const YEAR_SPAN = YEAR_END - YEAR_START;
   const YEAR_COUNT = YEAR_SPAN + 1;
-  const DURATION_MS = 30000;
+  const DURATION_MS = 14000;
   const YEAR_PHASE_END = 0.82;
   const ARRIVAL_PROGRESS = 0.82;
   const CELEBRATION_PROGRESS = 0.92;
@@ -34,11 +34,11 @@
   };
 
   const MILESTONES = [
-    { year: 2009, label: "البداية", copy: "بدأت فكرة بسيطة، واشتعل أول وهج." },
-    { year: 2013, label: "النمو", copy: "كل تجربة سمّت طريقًا، وكل خطوة رسّخت الاتجاه." },
-    { year: 2017, label: "التوسع", copy: "الأفق اتسع، والوصول أصبح أقرب." },
-    { year: 2021, label: "التحول", copy: "التجربة اكتسبت عمقًا، والفهم أصبح أسرع." },
-    { year: 2024, label: "التجربة", copy: "السرعة والوضوح اختلدا معًا." },
+    { year: 2009, label: "البداية", copy: "رحلة عبر السنوات، نحو بداية جديدة." },
+    { year: 2013, label: "النمو", copy: "كل عام يحمل فرصة جديدة." },
+    { year: 2017, label: "التوسع", copy: "نمضي خطوة أخرى إلى الأمام." },
+    { year: 2021, label: "التحول", copy: "نتطلع إلى ما هو قادم." },
+    { year: 2024, label: "التجربة", copy: "أفكار جديدة، وإمكانيات أكبر." },
     { year: 2027, label: "الوصول", copy: "عام جديد، وبدء جديد." }
   ];
   const MILESTONE_YEARS = new Set(MILESTONES.map((item) => item.year));
@@ -83,6 +83,8 @@
   function cacheElements() {
     el.overlay = byId("countdownExperience");
     el.year = byId("countdownYear");
+    el.step = byId("countdownStep");
+    el.remaining = byId("countdownRemaining");
     el.caption = byId("countdownCaption");
     el.copy = byId("countdownCopy");
     el.arc = byId("countdownArcProgress");
@@ -172,6 +174,8 @@
     if (year === currentYear) return;
     currentYear = year;
     if (el.year) el.year.textContent = String(year);
+    if (el.step) el.step.textContent = String(year - YEAR_START + 1);
+    if (el.remaining) el.remaining.textContent = String(YEAR_END - year);
     updateNodes(year);
     updateMilestone(year);
   }
@@ -182,18 +186,15 @@
   }
 
   function setAppInert(inert) {
-    const app = el.app || byId("appContainer");
-    if (!app) return;
-    try {
-      if (inert) {
-        app.inert = true;
-        app.setAttribute("aria-hidden", "true");
-      } else {
-        app.inert = false;
-        app.removeAttribute("aria-hidden");
+    const surfaces = [el.app || byId("appContainer"), byId("premiumLanding")].filter(Boolean);
+    for (const surface of surfaces) {
+      try {
+        surface.inert = inert;
+        if (inert) surface.setAttribute("aria-hidden", "true");
+        else surface.removeAttribute("aria-hidden");
+      } catch (error) {
+        /* Inert is an enhancement; the overlay still blocks pointer input. */
       }
-    } catch (error) {
-      /* Inert is an enhancement; the overlay itself still blocks pointer input. */
     }
   }
 
@@ -250,6 +251,8 @@
     el.overlay.dataset.phase = "journey";
     el.overlay.dataset.reducedMotion = reducedMotion ? "true" : "false";
     el.year.textContent = String(YEAR_START);
+    if (el.step) el.step.textContent = "1";
+    if (el.remaining) el.remaining.textContent = String(YEAR_SPAN);
     el.caption.textContent = MILESTONES[0].label;
     el.copy.textContent = MILESTONES[0].copy;
     if (el.progress) el.progress.style.transform = "scaleX(0)";
