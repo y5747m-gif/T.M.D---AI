@@ -1,6 +1,6 @@
 /* ============================================================
-   Aso AI (آسو إي آي) — Cosmic Purple & Starlight Design System
-   Original starry purple cosmos identity + full feature suite.
+   Aso AI (آسو إي آي) — Charcoal & Muted Gold Starlight Design System
+   Black-and-gold identity with a warm gold star shimmer + full feature suite.
 ============================================================ */
 
 /* ---------- 1. Design tokens ---------- */
@@ -249,7 +249,7 @@ select:focus-visible,
   inset-block-start: 0;
 }
 
-/* ---------- 3. Background layers (Cosmic Purple & Starlight) ---------- */
+/* ---------- 3. Background layers (Charcoal & Gold Starlight) ---------- */
 .user-bg-layer,
 .bg-dim-overlay,
 .stars-canvas,
@@ -268,7 +268,7 @@ select:focus-visible,
     radial-gradient(ellipse 80% 55% at 18% 15%, rgba(201, 162, 39, 0.28), transparent 65%),
     radial-gradient(ellipse 70% 50% at 85% 22%, rgba(232, 199, 102, 0.16), transparent 60%),
     radial-gradient(ellipse 65% 60% at 74% 85%, rgba(201, 162, 39, 0.14), transparent 65%),
-    radial-gradient(ellipse 60% 45% at 24% 82%, rgba(93, 63, 211, 0.22), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 24% 82%, rgba(138, 109, 31, 0.16), transparent 60%),
     linear-gradient(135deg, #050611 0%, #09081b 45%, #110a24 100%);
   animation: nebulaDrift 24s ease-in-out infinite alternate;
 }
@@ -2156,7 +2156,7 @@ select:focus-visible,
   overflow: hidden;
   border: 1px solid rgba(201, 162, 39, 0.2);
   border-radius: 14px;
-  background: rgba(18, 13, 29, 0.76);
+  background: rgba(21, 19, 13, 0.78);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   animation: mode-panel-in 180ms var(--ease-smooth) both;
 }
@@ -2537,13 +2537,13 @@ select:focus-visible,
   background: linear-gradient(135deg, #C9A227 0%, #C9A227 55%, #E8C766 100%);
 }
 .preview--aurora {
-  background: linear-gradient(160deg, #051937, #004d7a, #008793, #00bf72);
+  background: linear-gradient(160deg, #0A0A0A, #3A2E12, #C9A227, #E8C766);
 }
 .preview--obsidian {
-  background: linear-gradient(145deg, #0a0b16, #04050c);
+  background: linear-gradient(145deg, #171614, #050505);
 }
 .preview--galaxy-gold {
-  background: radial-gradient(circle at 65% 35%, rgba(232, 199, 102, 0.45), rgba(127, 0, 255, 0.25) 55%, #0A0A0A 82%);
+  background: radial-gradient(circle at 65% 35%, rgba(232, 199, 102, 0.55), rgba(201, 162, 39, 0.24) 55%, #0A0A0A 82%);
 }
 
 .preset-tag {
@@ -2553,7 +2553,7 @@ select:focus-visible,
   padding: 2px 6px;
   border-radius: 6px;
   color: #f8f1e8;
-  background: rgba(8, 6, 22, 0.78);
+  background: rgba(10, 10, 10, 0.8);
   font-size: 0.56rem;
 }
 
@@ -3148,7 +3148,7 @@ select:focus-visible,
 }
 
 
-/* ---------- 10.5 Cosmic purple & starlight glass skin ---------- */
+/* ---------- 10.5 Charcoal & gold starlight glass skin ---------- */
 .sidebar,
 .topbar,
 .model-selector-wrapper,
@@ -3170,8 +3170,8 @@ select:focus-visible,
 
 .sidebar {
   background:
-    linear-gradient(180deg, rgba(201, 162, 39, 0.05), rgba(232, 199, 102, 0.015)),
-    rgba(10, 8, 26, 0.82);
+    linear-gradient(180deg, rgba(201, 162, 39, 0.06), rgba(232, 199, 102, 0.015)),
+    rgba(12, 12, 12, 0.86);
   border-inline-end: 1px solid rgba(201, 162, 39, 0.16);
   box-shadow: 18px 0 60px rgba(0, 0, 0, 0.34), inset -1px 0 0 rgba(255, 255, 255, 0.03);
 }
@@ -3179,8 +3179,8 @@ select:focus-visible,
 .topbar {
   position: relative;
   background:
-    linear-gradient(90deg, rgba(201, 162, 39, 0.075), transparent 34%, rgba(232, 199, 102, 0.055)),
-    rgba(7, 6, 20, 0.72);
+    linear-gradient(90deg, rgba(201, 162, 39, 0.08), transparent 34%, rgba(232, 199, 102, 0.06)),
+    rgba(9, 9, 9, 0.78);
   -webkit-backdrop-filter: blur(18px) saturate(155%);
   backdrop-filter: blur(18px) saturate(155%);
   border-bottom-color: rgba(201, 162, 39, 0.16);
@@ -3206,8 +3206,8 @@ select:focus-visible,
 .plus-menu,
 .attachment {
   background:
-    linear-gradient(135deg, rgba(201, 162, 39, 0.07), rgba(232, 199, 102, 0.02)),
-    rgba(18, 14, 38, 0.72);
+    linear-gradient(135deg, rgba(201, 162, 39, 0.08), rgba(232, 199, 102, 0.02)),
+    rgba(18, 17, 13, 0.76);
 }
 
 .model-selector-wrapper:hover,
@@ -3232,9 +3232,9 @@ select:focus-visible,
   overflow: hidden;
   border-color: rgba(201, 162, 39, 0.4);
   background:
-    linear-gradient(135deg, rgba(127, 0, 255, 0.24), rgba(232, 199, 102, 0.11)),
-    rgba(18, 14, 38, 0.78);
-  box-shadow: 0 12px 34px rgba(127, 0, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    linear-gradient(135deg, rgba(232, 199, 102, 0.28), rgba(201, 162, 39, 0.12)),
+    rgba(20, 18, 12, 0.82);
+  box-shadow: 0 12px 34px rgba(201, 162, 39, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .new-chat-btn::before {
@@ -3472,8 +3472,8 @@ select:focus-visible,
 .welcome-card:hover {
   border-color: rgba(232, 199, 102, 0.42);
   background:
-    linear-gradient(135deg, rgba(201, 162, 39, 0.18), rgba(232, 199, 102, 0.08)),
-    rgba(22, 16, 48, 0.82);
+    linear-gradient(135deg, rgba(201, 162, 39, 0.2), rgba(232, 199, 102, 0.09)),
+    rgba(24, 21, 14, 0.86);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28), 0 0 34px rgba(201, 162, 39, 0.18);
   transform: translateY(-3px);
 }
@@ -3504,9 +3504,9 @@ select:focus-visible,
   border-color: rgba(201, 162, 39, 0.26);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 6% 0%, rgba(232, 199, 102, 0.1), transparent 28%),
-    linear-gradient(135deg, rgba(201, 162, 39, 0.08), rgba(255, 255, 255, 0.025)),
-    rgba(13, 10, 30, 0.9);
+    radial-gradient(circle at 6% 0%, rgba(232, 199, 102, 0.12), transparent 28%),
+    linear-gradient(135deg, rgba(201, 162, 39, 0.09), rgba(255, 255, 255, 0.025)),
+    rgba(16, 15, 11, 0.92);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.38), 0 0 36px rgba(201, 162, 39, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -4409,5 +4409,420 @@ select:focus-visible,
 
   .landing-footer {
     margin-top: 72px;
+  }
+}
+
+/* ============================================================
+   BLACK & GOLD JOY LAYER
+   Charcoal + muted-gold only. Everything here is either the
+   shared background (index.html only) or explicitly scoped to
+   #appContainer, so the public pages (about / faq / privacy /
+   404) and the premium landing keep their own calm treatment.
+   The hidden dedication letters stay untouched.
+============================================================ */
+
+/* ---------- Gold starlight shimmer (replaces the cosmic scene) ---------- */
+.gold-stardust {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.gold-stardust__layer {
+  position: absolute;
+  inset: -12%;
+  display: block;
+  background-repeat: repeat;
+  will-change: opacity, transform;
+}
+
+.gold-stardust__layer--one {
+  background-image:
+    radial-gradient(circle, rgba(255, 248, 226, 0.95) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle, rgba(232, 199, 102, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(201, 162, 39, 0.62) 0 0.7px, transparent 1.2px);
+  background-size: 214px 246px, 329px 287px, 157px 193px;
+  background-position: 12px 26px, 78px 41px, 33px 88px;
+  animation: gold-dust-twinkle 7.5s ease-in-out infinite alternate;
+}
+
+.gold-stardust__layer--two {
+  background-image:
+    radial-gradient(circle, rgba(255, 243, 205, 0.9) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle, rgba(232, 199, 102, 0.6) 0 0.6px, transparent 1.1px);
+  background-size: 362px 318px, 241px 277px;
+  background-position: 140px 63px, 54px 149px;
+  opacity: 0.7;
+  animation: gold-dust-twinkle 11s ease-in-out infinite alternate-reverse;
+}
+
+.gold-stardust__layer--three {
+  background-image:
+    radial-gradient(circle, rgba(255, 252, 240, 0.98) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(201, 162, 39, 0.5) 0 0.9px, transparent 1.5px);
+  background-size: 523px 471px, 419px 383px;
+  background-position: 201px 117px, 88px 44px;
+  opacity: 0.55;
+  animation: gold-dust-twinkle 9s ease-in-out infinite alternate;
+}
+
+/* Four-point sparkle that drifts upward like warm embers. */
+.gold-stardust__layer--three::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 246, 214, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle, rgba(232, 199, 102, 0.7) 0 1px, transparent 1.7px);
+  background-size: 631px 559px, 449px 511px;
+  background-position: 76px 233px, 311px 97px;
+  animation: gold-dust-rise 18s linear infinite;
+  opacity: 0.8;
+}
+
+:root[data-theme="light"] .gold-stardust {
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+
+@keyframes gold-dust-twinkle {
+  0% { opacity: 0.35; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.95; }
+  100% { opacity: 0.5; transform: translate3d(-6px, -9px, 0); }
+}
+
+@keyframes gold-dust-rise {
+  from { transform: translate3d(0, 18px, 0); }
+  to { transform: translate3d(-14px, -22px, 0); }
+}
+
+/* ---------- Joyful chat entrance & ambient motion ---------- */
+#appContainer .welcome-heading-wrap,
+#appContainer .trust-bar,
+#appContainer .year-countdown,
+#appContainer .daily-mission,
+#appContainer .welcome-cards-grid,
+#appContainer .welcome-info {
+  animation: joy-rise-in 720ms var(--ease-smooth) both;
+}
+
+#appContainer .trust-bar { animation-delay: 60ms; }
+#appContainer .year-countdown { animation-delay: 120ms; }
+#appContainer .daily-mission { animation-delay: 180ms; }
+#appContainer .welcome-cards-grid { animation-delay: 240ms; }
+#appContainer .welcome-info { animation-delay: 300ms; }
+
+#appContainer .cosmic-logo--hero {
+  animation: joy-float 7s ease-in-out infinite;
+}
+
+#appContainer .logo-svg-hero {
+  filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.5)) drop-shadow(0 0 26px rgba(201, 162, 39, 0.28));
+}
+
+#appContainer .brand-highlight {
+  background-image: linear-gradient(110deg, #F6E8B8 0%, #E8C766 28%, #C9A227 52%, #E8C766 76%, #FFF4D0 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: gold-text-shimmer 6s ease-in-out infinite;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  #appContainer .brand-highlight {
+    color: transparent;
+  }
+}
+
+#appContainer .welcome-title {
+  animation: gold-title-breathe 5.5s ease-in-out infinite;
+}
+
+#appContainer .welcome .cosmic-halo {
+  animation: gold-halo-pulse 4s ease-in-out infinite alternate;
+}
+
+#appContainer .trust-item strong {
+  background: linear-gradient(115deg, #F4E4B0, #C9A227 55%, #E8C766);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  #appContainer .trust-item strong { color: transparent; }
+}
+
+/* Suggestion cards: staggered life, a slow golden sheen, springy hover. */
+#appContainer .welcome-card {
+  /* backwards (not both) so the finished entrance never blocks hover lifts */
+  animation: joy-card-in 620ms var(--ease-smooth) backwards;
+}
+
+#appContainer .welcome-card:nth-child(1) { animation-delay: 80ms; }
+#appContainer .welcome-card:nth-child(2) { animation-delay: 150ms; }
+#appContainer .welcome-card:nth-child(3) { animation-delay: 220ms; }
+#appContainer .welcome-card:nth-child(4) { animation-delay: 290ms; }
+#appContainer .welcome-card:nth-child(5) { animation-delay: 360ms; }
+#appContainer .welcome-card:nth-child(6) { animation-delay: 430ms; }
+
+#appContainer .welcome-card::before {
+  background: linear-gradient(110deg, transparent 0 34%, rgba(255, 243, 205, 0.2) 48%, transparent 62% 100%);
+  animation: card-gold-sheen 8.5s ease-in-out infinite;
+}
+
+#appContainer .welcome-card:nth-child(2)::before { animation-delay: 1.2s; }
+#appContainer .welcome-card:nth-child(3)::before { animation-delay: 2.4s; }
+#appContainer .welcome-card:nth-child(4)::before { animation-delay: 3.6s; }
+#appContainer .welcome-card:nth-child(5)::before { animation-delay: 4.8s; }
+#appContainer .welcome-card:nth-child(6)::before { animation-delay: 6s; }
+
+#appContainer .welcome-card:hover {
+  transform: translateY(-4px) scale(1.012);
+}
+
+#appContainer .welcome-card:hover .card-icon-wrap {
+  animation: gold-icon-pop 520ms var(--ease-smooth);
+}
+
+#appContainer .welcome-card:hover .card-icon-wrap svg {
+  transform: translateY(-1px) scale(1.12) rotate(-4deg);
+}
+
+#appContainer .info-card {
+  transition: transform 260ms var(--ease-smooth), border-color 260ms ease, box-shadow 260ms ease;
+}
+
+#appContainer .info-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(232, 199, 102, 0.4);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28), 0 0 26px rgba(201, 162, 39, 0.14);
+}
+
+/* Messages arrive with a soft golden spring. */
+#appContainer .message {
+  animation: joy-message-in 460ms var(--ease-smooth) both;
+}
+
+#appContainer .message.user {
+  animation-name: joy-message-in-user;
+}
+
+#appContainer .message.assistant {
+  animation-name: joy-message-in-assistant;
+}
+
+#appContainer .message .message-avatar.is-bot {
+  box-shadow: 0 0 18px rgba(201, 162, 39, 0.18);
+}
+
+:root[data-theme="dark"] #appContainer .message.user .message-text {
+  border-color: rgba(232, 199, 102, 0.34);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(232, 199, 102, 0.2), transparent 42%),
+    linear-gradient(135deg, rgba(201, 162, 39, 0.2), rgba(201, 162, 39, 0.07)),
+    #1C1913;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34), 0 0 24px rgba(201, 162, 39, 0.12), inset 0 1px 0 rgba(255, 243, 205, 0.16);
+}
+
+:root[data-theme="dark"] #appContainer .message.user .message-text a {
+  color: #F4DFA0;
+}
+
+:root[data-theme="dark"] #appContainer .message.assistant .message-text {
+  border-color: rgba(232, 199, 102, 0.32);
+  background:
+    linear-gradient(135deg, rgba(232, 199, 102, 0.16), rgba(201, 162, 39, 0.05)),
+    rgba(20, 19, 15, 0.94);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 243, 205, 0.07);
+}
+
+#appContainer .message-notice {
+  background:
+    linear-gradient(135deg, rgba(232, 199, 102, 0.14), rgba(201, 162, 39, 0.06)),
+    rgba(20, 19, 15, 0.86);
+}
+
+/* Composer: warm golden focus glow and a celebratory send button. */
+#appContainer .input-shell {
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+#appContainer .input-shell:focus-within {
+  border-color: rgba(232, 199, 102, 0.62);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44), 0 0 46px rgba(201, 162, 39, 0.28), var(--shadow-focus);
+  transform: translateY(-1px);
+}
+
+#appContainer .send-button:not(:disabled) {
+  animation: gold-send-glow 3.8s ease-in-out infinite;
+}
+
+#appContainer .send-button:hover {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+#appContainer .send-button:active {
+  transform: scale(0.94);
+}
+
+#appContainer .topbar::after {
+  background-size: 220% 100%;
+  animation: topbar-gold-sweep 7s linear infinite;
+}
+
+#appContainer .new-chat-btn::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 243, 205, 0.22), transparent);
+}
+
+#appContainer .new-chat-btn {
+  transition: transform 240ms var(--ease-smooth), box-shadow 240ms ease, border-color 240ms ease;
+}
+
+#appContainer .new-chat-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(232, 199, 102, 0.62);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), 0 0 30px rgba(201, 162, 39, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+#appContainer .typing-dots span {
+  background: linear-gradient(180deg, #E8C766, #C9A227);
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.55);
+}
+
+@media (max-width: 720px) {
+  .gold-stardust { opacity: 0.72; }
+  .gold-stardust__layer--two { display: none; }
+  .gold-stardust__layer--three { opacity: 0.3; }
+  #appContainer .welcome-card:hover { transform: translateY(-2px); }
+}
+
+/* Gold sparkle burst fired from the send button. */
+.gold-sparkle-burst {
+  position: fixed;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.gold-sparkle-burst span {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--spark-size, 7px);
+  height: var(--spark-size, 7px);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFF6D8, #E8C766 45%, #C9A227);
+  box-shadow: 0 0 10px rgba(232, 199, 102, 0.85), 0 0 20px rgba(201, 162, 39, 0.45);
+  animation: gold-sparkle-burst 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.gold-sparkle-burst span:nth-child(3n) {
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+@keyframes gold-sparkle-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  70% { opacity: 0.9; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--spark-dx, 0px)), calc(-50% + var(--spark-dy, 0px))) scale(0.18) rotate(200deg);
+  }
+}
+
+/* ---------- Joy keyframes ---------- */
+@keyframes joy-rise-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes joy-card-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes joy-message-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.988); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes joy-message-in-user {
+  from { opacity: 0; transform: translate3d(-16px, 10px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes joy-message-in-assistant {
+  from { opacity: 0; transform: translate3d(16px, 10px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes joy-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes gold-halo-pulse {
+  0% { opacity: 0.62; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes gold-text-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes gold-title-breathe {
+  0%, 100% { text-shadow: 0 0 30px rgba(201, 162, 39, 0.22), 0 0 64px rgba(232, 199, 102, 0.1); }
+  50% { text-shadow: 0 0 40px rgba(201, 162, 39, 0.36), 0 0 92px rgba(232, 199, 102, 0.18); }
+}
+
+@keyframes gold-send-glow {
+  0%, 100% { box-shadow: 0 0 22px rgba(201, 162, 39, 0.34), 0 10px 26px rgba(0, 0, 0, 0.3); }
+  50% { box-shadow: 0 0 38px rgba(232, 199, 102, 0.55), 0 12px 30px rgba(0, 0, 0, 0.34); }
+}
+
+@keyframes card-gold-sheen {
+  0%, 58% { transform: translateX(70%); opacity: 0.55; }
+  74% { opacity: 0.8; }
+  92%, 100% { transform: translateX(-70%); opacity: 0.55; }
+}
+
+@keyframes gold-icon-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18) rotate(-5deg); box-shadow: 0 0 26px rgba(232, 199, 102, 0.4); }
+  100% { transform: scale(1); }
+}
+
+@keyframes topbar-gold-sweep {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-stardust__layer,
+  .gold-stardust__layer::after,
+  #appContainer .welcome-heading-wrap,
+  #appContainer .trust-bar,
+  #appContainer .year-countdown,
+  #appContainer .daily-mission,
+  #appContainer .welcome-cards-grid,
+  #appContainer .welcome-info,
+  #appContainer .cosmic-logo--hero,
+  #appContainer .brand-highlight,
+  #appContainer .welcome-title,
+  #appContainer .welcome-card,
+  #appContainer .welcome-card::before,
+  #appContainer .message,
+  #appContainer .send-button,
+  #appContainer .topbar::after,
+  .gold-sparkle-burst span {
+    animation: none !important;
   }
 }

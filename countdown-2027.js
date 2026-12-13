@@ -43,8 +43,8 @@
   ];
   const MILESTONE_YEARS = new Set(MILESTONES.map((item) => item.year));
 
-  const FIREWORK_COLORS = ["#f6e3b0", "#fff3cf", "#E8C766", "#b7e8ee", "#efc3d0", "#ffffff"];
-  const CONFETTI_COLORS = ["#f6e3b0", "#fff3cf", "#E8C766", "#b7e8ee", "#efc3d0", "#ffffff"];
+  const FIREWORK_COLORS = ["#f6e3b0", "#fff3cf", "#E8C766", "#C9A227", "#F2D98E", "#ffffff"];
+  const CONFETTI_COLORS = ["#f6e3b0", "#fff3cf", "#E8C766", "#C9A227", "#F2D98E", "#ffffff"];
   const MAX_PARTICLES = 1500;
   const MAX_CONFETTI = 110;
   const GRAVITY = 0.115;
