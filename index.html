@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="/landing-premium.css">
   <link rel="stylesheet" href="/skills-hub.css">
   <link rel="stylesheet" href="/brand-logo.css">
+  <link rel="stylesheet" href="/idle-shutter.css">
 
   <script>
     (function () {
@@ -684,6 +685,7 @@
       <div class="modal-body">
         <div class="setting"><label class="setting-label" for="modelSelectSettings">نموذج الذكاء الاصطناعي</label><select id="modelSelectSettings" class="setting-select"><option value="openai/gpt-oss-120b">Aso Pro — GPT OSS 120B (الذكي)</option><option value="MiniMax-M3">Aso Max Pro — MiniMax M3</option><option value="openai/gpt-oss-20b">Aso Fast — GPT OSS 20B (السريع)</option><option value="qwen/qwen3.8-27b">Aso Vision — Qwen 3.8 27B (الصور)</option></select></div>
         <div class="setting"><label class="setting-label" for="themeSelect">المظهر</label><select id="themeSelect" class="setting-select"><option value="dark">المظهر الداكن</option><option value="light">المظهر الفاتح</option></select></div>
+        <div class="setting"><label class="setting-label" for="idleShutterTimeout">إغلاق الشاشة عند عدم النشاط</label><select id="idleShutterTimeout" class="setting-select" aria-describedby="idleShutterHelp"><option value="10000">بعد 10 ثوانٍ</option><option value="30000">بعد 30 ثانية</option><option value="60000">بعد دقيقة</option><option value="300000">بعد 5 دقائق</option><option value="600000">بعد 10 دقائق</option><option value="0">إيقاف</option></select><span class="setting-desc" id="idleShutterHelp">ينزل باب جرّار شفاف تدريجيًا، واسحبه لأعلى للعودة. الإعداد الافتراضي 10 ثوانٍ.</span></div>
         <div class="setting setting--action" id="installSettingRow" hidden><div class="setting-info"><span class="setting-label">تثبيت Aso AI (آسو إي آي)</span><span class="setting-desc" id="installSettingDesc">احصل على تجربة مستقلة وسريعة.</span></div><button class="btn btn-secondary btn-sm" id="installFromSettingsBtn" type="button">تثبيت التطبيق</button></div>
         <div class="setting setting--action"><div class="setting-info"><label class="setting-label" for="floatBubbleToggle">الفقاعة العائمة</label><span class="setting-desc">إظهار أو إخفاء مساعد Aso AI (آسو إي آي) المصغر.</span></div><label class="toggle-switch" title="إظهار الفقاعة العائمة"><input type="checkbox" id="floatBubbleToggle" checked><span class="slider"></span></label></div>
         <div class="setting setting--action"><div class="setting-info"><span class="setting-label">تخصيص الخلفية</span><span class="setting-desc">اختيار لمعان النجوم الذهبي أو استخدام صورتك.</span></div><button class="btn btn-secondary btn-sm" id="openBgFromSettingsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.2a1.8 1.8 0 0 0-1.4 2.9l.3.4A1.7 1.7 0 0 1 12 22Z"/></svg>فتح المخصص</button></div>
@@ -1190,5 +1192,6 @@
   <script defer src="/video-studio.js"></script>
   <script defer src="/eraser-studio.js"></script>
   <script defer src="/floating-assistant.js"></script>
+  <script defer src="/idle-shutter.js"></script>
 </body>
 </html>
