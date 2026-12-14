@@ -1,173 +1,260 @@
-/* Shopfront-style roller shutter: brushed metal details, guide rails and a visible roll box. */
+/* Shopfront roller shutter — solid brushed steel that follows the finger.
+   The door is one opaque metal sheet riding in side channels: drag it up and
+   the site is revealed, drag it down and the site is hidden again. */
 .idle-shutter {
+  --idle-shutter-motion: 620ms;
+  --idle-shutter-gold: #c9a227;
+  --idle-shutter-gold-hi: #e8c766;
   position: fixed;
   inset: 0;
   z-index: 100001;
   overflow: hidden;
-  pointer-events: none;
   touch-action: none;
   color: #fff8df;
   font-family: inherit;
+  /* Only the door itself (and the prompt) take input, so the revealed part of
+     the page stays fully clickable while the shutter is half open. */
+  pointer-events: none;
 }
 .idle-shutter[hidden] { display: none; }
-.idle-shutter__slats {
+
+/* ---------- The moving door (curtain + bottom rail as one sheet) ---------- */
+.idle-shutter__door {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translate3d(0, -100%, 0);
+  will-change: transform;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.idle-shutter.is-dragging .idle-shutter__door { cursor: grabbing; }
+.idle-shutter.is-animating .idle-shutter__door {
+  transition: transform var(--idle-shutter-motion, 620ms) cubic-bezier(.22, .78, .2, 1);
+}
+.idle-shutter.is-opening .idle-shutter__door { pointer-events: none; }
+
+.idle-shutter__curtain {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Fully opaque brushed gunmetal with horizontal roller ribs. */
+  background:
+    /* Fine vertical brush grain across the sheet. */
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 1px, rgba(0, 0, 0, .06) 1px 2px, transparent 2px 5px),
+    /* Hairline horizontal machining marks. */
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 4px),
+    /* Curved-sheet sheen: bright band left of centre, dark flanks. */
+    linear-gradient(90deg,
+      rgba(0, 0, 0, .62) 0%,
+      rgba(255, 255, 255, .03) 10%,
+      rgba(255, 255, 255, .2) 27%,
+      rgba(255, 255, 255, .05) 43%,
+      rgba(0, 0, 0, .22) 60%,
+      rgba(255, 255, 255, .1) 78%,
+      rgba(0, 0, 0, .58) 100%),
+    /* Solid metal slats repeated down the whole curtain (34px pitch). */
+    repeating-linear-gradient(180deg,
+      #454b50 0px,
+      #383d41 2px,
+      #2b2f32 11px,
+      #1d2022 15px,
+      #0f1112 16px,
+      #4b5156 17px,
+      #3c4145 19px,
+      #2e3235 29px,
+      #1f2224 33px,
+      #111314 34px);
+}
+.idle-shutter__curtain::after {
+  /* Soft gold-tinted rim light along the edges of the sheet. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(232, 199, 102, .1), transparent 6%, transparent 94%, rgba(232, 199, 102, .1)),
+    linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, .35));
   pointer-events: none;
 }
-.idle-shutter__slat {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: var(--slat-height);
-  transform: translate3d(0, -110%, 0);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .17) 0, rgba(255, 255, 255, .035) 2px, transparent 8px, rgba(0, 0, 0, .12) calc(100% - 3px), rgba(255, 255, 255, .12) 100%),
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 3px, rgba(0, 0, 0, .12) 3px 4px, transparent 4px 10px),
-    linear-gradient(90deg, rgba(14, 15, 15, .58), rgba(76, 76, 70, .44) 24%, rgba(30, 31, 30, .40) 72%, rgba(9, 10, 10, .62));
-  border-top: 1px solid rgba(255, 255, 255, .14);
-  border-bottom: 2px solid rgba(0, 0, 0, .25);
-  box-shadow: 0 3px 7px rgba(0, 0, 0, .09);
-  backdrop-filter: blur(1.2px);
-  -webkit-backdrop-filter: blur(1.2px);
-  transition: transform 620ms cubic-bezier(.2, .78, .18, 1);
-  transition-delay: 0s;
-  will-change: transform;
-}
-.idle-shutter.is-closing .idle-shutter__slat,
-.idle-shutter.is-closed .idle-shutter__slat { transform: translate3d(0, 0, 0); }
-.idle-shutter.is-opening .idle-shutter__slat { transform: translate3d(0, -110%, 0); }
-.idle-shutter.is-active { pointer-events: auto; }
 
-/* Side channels hold the curtain visually in its track without hiding the page. */
-.idle-shutter__rail {
+/* ---------- Weighted bottom rail: the edge the finger grabs ---------- */
+.idle-shutter__bottom-bar {
   position: absolute;
   z-index: 2;
-  top: 31px;
+  left: 0;
+  right: 0;
   bottom: 0;
-  width: 15px;
-  opacity: 0;
+  height: max(40px, calc(env(safe-area-inset-bottom) + 30px));
+  border-top: 2px solid var(--idle-shutter-gold);
   background:
-    radial-gradient(circle, rgba(232, 199, 102, .48) 0 1.2px, transparent 1.8px) center 22px / 8px 68px repeat-y,
-    linear-gradient(90deg, rgba(4, 5, 5, .82), rgba(132, 129, 117, .42) 32%, rgba(28, 29, 28, .72) 68%, rgba(5, 6, 6, .88));
-  border-inline: 1px solid rgba(232, 199, 102, .30);
-  box-shadow: 0 0 12px rgba(0, 0, 0, .12);
-  transition: opacity 300ms ease;
+    /* Brushed streaks running across the rail. */
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 4px, rgba(0, 0, 0, .08) 4px 5px, transparent 5px 9px),
+    /* Top bevel highlight then solid steel with a dark underside. */
+    linear-gradient(180deg,
+      #676e74 0%,
+      #444a4f 6%,
+      #2c3034 26%,
+      #191c1e 58%,
+      #0a0b0c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    inset 0 -2px 0 rgba(0, 0, 0, .75),
+    0 14px 30px rgba(0, 0, 0, .55);
+}
+.idle-shutter__bottom-bar::before,
+.idle-shutter__bottom-bar::after {
+  /* Gold rivets at both ends of the rail. */
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 239, 187, .55);
+  background: radial-gradient(circle at 34% 30%, var(--idle-shutter-gold-hi), var(--idle-shutter-gold) 46%, #5d4a12 78%);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .38), 0 1px 3px rgba(0, 0, 0, .6);
+}
+.idle-shutter__bottom-bar::before { left: 22px; }
+.idle-shutter__bottom-bar::after { right: 22px; }
+.idle-shutter__grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 14px;
+  margin-top: -7px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .55) 0 3px, rgba(255, 255, 255, .14) 3px 5px),
+    linear-gradient(180deg, #54595e, #1c1f21);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+/* ---------- Side guide channels ---------- */
+.idle-shutter__rail {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  background:
+    /* Gold rivets down the channel. */
+    radial-gradient(circle, rgba(232, 199, 102, .85) 0 1.6px, rgba(90, 70, 16, .9) 1.6px 2.6px, transparent 2.8px) center 24px / 10px 64px repeat-y,
+    /* Brushed steel channel. */
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #050607 0%, #2b2f33 24%, #6d757b 46%, #33383c 62%, #15181a 82%, #040506 100%);
+  border-inline: 1px solid rgba(232, 199, 102, .4);
+  box-shadow: 0 0 14px rgba(0, 0, 0, .55);
   pointer-events: none;
 }
 .idle-shutter__rail--start { left: max(0px, env(safe-area-inset-left)); }
 .idle-shutter__rail--end { right: max(0px, env(safe-area-inset-right)); }
-.idle-shutter.is-active .idle-shutter__rail { opacity: .82; }
 
-/* Compact top box and roller make the moving panels read as a real roll-up door. */
+/* ---------- Roll box and drum at the top ---------- */
 .idle-shutter__housing {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   top: 0;
   left: 0;
   right: 0;
-  height: 42px;
+  height: 46px;
   transform: translateY(-110%);
-  border-bottom: 1px solid rgba(232, 199, 102, .6);
-  border-radius: 0 0 7px 7px;
+  border-bottom: 1px solid var(--idle-shutter-gold);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, .2), transparent 23%, rgba(0, 0, 0, .34)),
-    linear-gradient(90deg, rgba(9, 10, 10, .94), rgba(55, 54, 49, .90) 42%, rgba(18, 19, 18, .96));
-  box-shadow: 0 7px 17px rgba(0, 0, 0, .23), inset 0 1px rgba(255, 255, 255, .2);
+    linear-gradient(180deg, rgba(255, 255, 255, .26) 0 1px, transparent 2px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #5a6065 0%, #34383c 34%, #1a1d1f 72%, #090a0b 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(0, 0, 0, .8);
   transition: transform 380ms cubic-bezier(.16, 1, .3, 1);
   pointer-events: none;
 }
 .idle-shutter.is-active .idle-shutter__housing { transform: translateY(0); }
+.idle-shutter__housing::after {
+  /* Deep shadow the roll box casts down onto the curtain at every height. */
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 88px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .74), rgba(0, 0, 0, .3) 46%, transparent);
+  pointer-events: none;
+}
 .idle-shutter__roller {
   position: absolute;
-  left: 42px;
-  right: 42px;
-  top: 8px;
-  height: 25px;
-  border: 1px solid rgba(255, 255, 255, .19);
+  left: 44px;
+  right: 44px;
+  top: 9px;
+  height: 26px;
+  border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 999px;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .24), transparent 48%),
-    repeating-linear-gradient(90deg, transparent 0 16px, rgba(255, 255, 255, .045) 16px 17px),
-    linear-gradient(180deg, rgba(3, 4, 4, .42), rgba(142, 138, 125, .23) 45%, rgba(4, 5, 5, .65));
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .56), 0 1px rgba(255, 255, 255, .07);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .32), transparent 52%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .1) 0 2px, transparent 2px 9px, rgba(0, 0, 0, .4) 9px 11px, transparent 11px 18px),
+    linear-gradient(180deg, #22262a 0%, #7a8288 42%, #30353a 62%, #0a0c0d 100%);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(255, 255, 255, .1);
+}
+.idle-shutter.is-animating .idle-shutter__roller {
+  /* The drum turns while the door travels. */
+  animation: idle-shutter-roll var(--idle-shutter-motion, 620ms) linear;
+}
+@keyframes idle-shutter-roll {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 0 18px, 0 0; }
 }
 .idle-shutter__housing-cap {
   position: absolute;
-  top: 9px;
-  width: 24px;
-  height: 24px;
-  border: 1px solid rgba(232, 199, 102, .54);
+  top: 10px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(232, 199, 102, .7);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #858174, #373832 42%, #0b0c0b 75%);
-  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .4), 0 1px 4px rgba(0, 0, 0, .55);
+  background: radial-gradient(circle at 35% 30%, #9aa1a7, #4a5055 42%, #0b0c0d 78%);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .45), inset 0 0 0 4px rgba(232, 199, 102, .35), 0 1px 4px rgba(0, 0, 0, .6);
 }
 .idle-shutter__housing-cap--start { left: 11px; }
 .idle-shutter__housing-cap--end { right: 11px; }
 
-/* Weighted bottom rail follows the final slat and gives the shutter a proper edge. */
-.idle-shutter__bottom-bar {
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: max(27px, env(safe-area-inset-bottom));
-  transform: translateY(110%);
-  border-top: 1px solid rgba(255, 239, 187, .65);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .20), transparent 22%, rgba(0, 0, 0, .5)),
-    linear-gradient(90deg, rgba(7, 8, 8, .94), rgba(80, 77, 67, .86) 50%, rgba(7, 8, 8, .94));
-  box-shadow: 0 -5px 14px rgba(0, 0, 0, .22), inset 0 -1px rgba(0, 0, 0, .5);
-  transition: transform 340ms cubic-bezier(.16, 1, .3, 1);
-  transition-delay: 0s;
-  pointer-events: none;
-}
-.idle-shutter.is-closing .idle-shutter__bottom-bar { transform: translateY(0); transition-delay: 900ms; }
-.idle-shutter.is-closed .idle-shutter__bottom-bar { transform: translateY(0); transition-delay: 0s; }
-.idle-shutter.is-opening .idle-shutter__bottom-bar { transform: translateY(110%); transition-delay: 0s; }
-.idle-shutter__grip {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  width: 58px;
-  height: 8px;
-  border: 1px solid rgba(255, 255, 255, .15);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, .76), rgba(255, 255, 255, .12));
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .65);
-  transform: translateX(-50%);
-}
-
+/* ---------- Swipe prompt and hint (closed state only) ---------- */
 .idle-shutter__prompt {
   position: absolute;
   left: 50%;
-  bottom: max(48px, calc(env(safe-area-inset-bottom) + 36px));
-  z-index: 5;
+  bottom: max(64px, calc(env(safe-area-inset-bottom) + 52px));
+  z-index: 6;
   display: flex;
   align-items: center;
   gap: 11px;
   min-height: 50px;
   padding: 9px 18px;
-  border: 1px solid rgba(232, 199, 102, .76);
+  border: 1px solid rgba(232, 199, 102, .8);
   border-radius: 999px;
   color: inherit;
-  background: rgba(13, 13, 12, .70);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .24), 0 0 20px rgba(201, 162, 39, .16), inset 0 1px rgba(255, 255, 255, .14);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), transparent 40%), #15171a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 22px rgba(201, 162, 39, .18), inset 0 1px 0 rgba(255, 255, 255, .16);
   font: inherit;
   font-weight: 700;
-  cursor: grab;
+  cursor: pointer;
+  pointer-events: auto;
   transform: translateX(-50%) translateY(18px);
   opacity: 0;
-  transition: opacity 260ms ease, transform 380ms cubic-bezier(.16, 1, .3, 1);
+  transition: opacity 260ms ease, transform 380ms cubic-bezier(.16, 1, .3, 1), visibility 0s linear 260ms;
+  visibility: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
-.idle-shutter.is-closed .idle-shutter__prompt { opacity: 1; transform: translateX(-50%) translateY(0); }
+.idle-shutter[data-state="closed"] .idle-shutter__prompt {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  visibility: visible;
+  transition: opacity 260ms ease, transform 380ms cubic-bezier(.16, 1, .3, 1), visibility 0s;
+}
 .idle-shutter__prompt:active { cursor: grabbing; }
 .idle-shutter__arrow {
   display: inline-grid;
@@ -183,31 +270,40 @@
 }
 .idle-shutter__hint {
   position: absolute;
-  top: 54px;
+  top: 58px;
   left: 50%;
-  z-index: 3;
+  z-index: 4;
   padding: 7px 13px;
-  border: 1px solid rgba(232, 199, 102, .27);
+  border: 1px solid rgba(232, 199, 102, .35);
   border-radius: 999px;
-  background: rgba(10, 10, 10, .48);
-  color: rgba(255, 248, 223, .92);
+  background: rgba(10, 11, 12, .74);
+  color: rgba(255, 248, 223, .94);
   font-size: 13px;
   opacity: 0;
   transform: translate(-50%, -8px);
-  transition: opacity 250ms ease, transform 300ms ease;
+  transition: opacity 250ms ease, transform 300ms ease, visibility 0s linear 250ms;
+  visibility: hidden;
   pointer-events: none;
   white-space: nowrap;
-  backdrop-filter: blur(8px);
 }
-.idle-shutter.is-closed .idle-shutter__hint { opacity: 1; transform: translate(-50%, 0); }
+.idle-shutter[data-state="closed"] .idle-shutter__hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: opacity 250ms ease, transform 300ms ease, visibility 0s;
+}
+
 @media (max-width: 480px) {
-  .idle-shutter__rail { width: 10px; }
-  .idle-shutter__roller { left: 34px; right: 34px; }
+  .idle-shutter__rail { width: 12px; }
+  .idle-shutter__roller { left: 36px; right: 36px; }
   .idle-shutter__housing-cap--start { left: 7px; }
   .idle-shutter__housing-cap--end { right: 7px; }
-  .idle-shutter__hint { top: 49px; font-size: 12px; }
+  .idle-shutter__bottom-bar::before { left: 16px; }
+  .idle-shutter__bottom-bar::after { right: 16px; }
+  .idle-shutter__hint { top: 53px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .idle-shutter__slat, .idle-shutter__prompt, .idle-shutter__hint,
-  .idle-shutter__housing, .idle-shutter__bottom-bar { transition-duration: 1ms !important; }
+  .idle-shutter.is-animating .idle-shutter__door { transition-duration: 40ms; }
+  .idle-shutter__prompt, .idle-shutter__hint, .idle-shutter__housing { transition-duration: 1ms; }
+  .idle-shutter.is-animating .idle-shutter__roller { animation: none; }
 }
