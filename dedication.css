@@ -1,39 +1,13 @@
-/* Private cosmic dedication — revealed only by the settings card hold gesture. */
+/* Private cosmic dedication. */
 
 .developer-info-box {
   position: relative;
   overflow: hidden;
-  cursor: pointer;
+  cursor: default;
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
-}
-
-.dev-box-hold-progress {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  height: 2.5px;
-  pointer-events: none;
-  background: linear-gradient(90deg, #E8C766, #E8C766 52%, #E8C766);
-  box-shadow: 0 0 12px rgba(232, 199, 102, 0.72);
-  opacity: 0;
-  transform: scaleX(0);
-  transform-origin: right center;
-}
-
-.developer-info-box.is-holding {
-  border-color: rgba(232, 199, 102, 0.54);
-  background: linear-gradient(135deg, rgba(201, 162, 39, 0.14), rgba(232, 199, 102, 0.06)), var(--color-surface-soft);
-  box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.12), 0 0 26px rgba(201, 162, 39, 0.24);
-}
-
-.developer-info-box.is-holding .dev-box-hold-progress {
-  opacity: 1;
-  transform: scaleX(1);
-  transition: transform 900ms linear, opacity 120ms ease;
 }
 
 .dedication-backdrop {
@@ -335,6 +309,35 @@
   line-height: 1;
 }
 
+.dedication-soul-trigger {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--letter-gold);
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: default;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.dedication-soul-trigger:focus {
+  outline: none;
+}
+
+.dedication-soul-trigger:focus-visible {
+  outline: 1px solid rgba(232, 199, 102, 0.35);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .dedication-monogram {
   display: flex;
   align-items: center;
@@ -389,8 +392,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .developer-info-box,
-  .developer-info-box .dev-box-hold-progress,
   .dedication-letter,
   .dedication-close,
   .dedication-heart-line,
