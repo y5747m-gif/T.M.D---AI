@@ -258,9 +258,9 @@
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
   align-content: start;
-  padding: 2px 6px 24px 2px;
+  padding: 4px 8px 24px 4px;
   scrollbar-width: thin;
   scrollbar-color: rgba(201, 162, 39, 0.35) transparent;
 }
@@ -278,8 +278,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 13px 13px;
+  gap: 14px;
+  min-height: 82px;
+  padding: 16px;
   border: 1px solid rgba(255, 255, 255, 0.075);
   border-radius: 15px;
   color: inherit;
@@ -356,24 +357,22 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
 }
 
 .skill-card__body strong {
   color: #f7f4ec;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .skill-card__body small {
   color: rgba(242, 239, 232, 0.45);
-  font-size: 0.68rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .skill-card__arrow {
@@ -896,8 +895,8 @@
 
   .skills-hub__grid {
     grid-template-columns: 1fr;
-    gap: 8px;
-    padding-bottom: 12px;
+    gap: 12px;
+    padding-bottom: 16px;
   }
 
   .skills-hub__preview {

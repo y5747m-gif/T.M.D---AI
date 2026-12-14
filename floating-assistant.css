@@ -649,6 +649,9 @@
   max-width: 96%;
   border-color: rgba(232, 199, 102, 0.22);
   border-start-start-radius: 6px;
+  padding: 13px 15px;
+  font-size: 0.86rem;
+  line-height: 1.9;
 }
 
 .tmd-msg--ai > div {
