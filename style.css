@@ -1526,10 +1526,12 @@ select:focus-visible,
 
 .message.assistant .message-text {
   width: 100%;
+  font-size: 1rem;
+  line-height: 2;
 }
 
 .message-text p {
-  margin: 0 0 0.7em;
+  margin: 0 0 1em;
 }
 
 .message-text p:last-child {
@@ -1540,7 +1542,7 @@ select:focus-visible,
 .message-text h2,
 .message-text h3,
 .message-text h4 {
-  margin: 1em 0 0.4em;
+  margin: 1.3em 0 0.55em;
   color: var(--color-text);
   line-height: 1.5;
 }
@@ -1551,11 +1553,12 @@ select:focus-visible,
 
 .message-text ul,
 .message-text ol {
-  margin: 0.45em 1.3em 0.75em 0;
+  margin: 0.7em 0 1em;
+  padding-inline-start: 1.5em;
 }
 
 .message-text li {
-  margin-bottom: 0.3em;
+  margin-bottom: 0.55em;
 }
 
 .message-text strong {
@@ -3552,7 +3555,7 @@ select:focus-visible,
 }
 
 .message.assistant .message-text {
-  padding: 13px 16px;
+  padding: 20px 24px;
   border: 1px solid rgba(201, 162, 39, 0.3);
   border-radius: var(--radius-md);
   background:
@@ -4824,5 +4827,13 @@ select:focus-visible,
   #appContainer .topbar::after,
   .gold-sparkle-burst span {
     animation: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .message.assistant .message-text {
+    padding: 16px;
+    font-size: 0.96rem;
+    line-height: 1.95;
   }
 }
