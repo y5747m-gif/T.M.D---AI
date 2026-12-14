@@ -6,7 +6,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-charcoal-gold-r5";
+const CACHE_VERSION = "aso-ai-cache-v2027-charcoal-gold-r6";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -27,6 +27,10 @@ const APP_SHELL = [
   "/year-countdown.js",
   "/landing-premium.css",
   "/landing-premium.js",
+  "/skills-hub.css",
+  "/skills-catalog.js",
+  "/skills-hub.js",
+  "/brand-logo.css",
   "/dedication-lock.js",
   "/app.js",
   "/countdown-2027.js",
@@ -46,6 +50,9 @@ const APP_SHELL = [
   "/images/icon-512-maskable.png",
   "/images/bot-spark.svg",
   "/images/logo-2027.svg",
+  "/images/logo-mark.svg",
+  "/images/logo-lockup.svg",
+  "/images/logo-mono.svg",
   "/images/og-image.jpg"
 ];
 

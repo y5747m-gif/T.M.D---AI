@@ -10,6 +10,7 @@
 const { safeEqual } = require("./_auth");
 const { applyCors } = require("./_cors");
 const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
+const skillsCatalog = require("../skills-catalog.js");
 
 const GROQ_URL =
   "https://api.groq.com/openai/v1/chat/completions";
@@ -162,6 +163,8 @@ const SYSTEM_PROMPT = `
 - عند وجود ملف، اعتمد على محتوى الملف المرفق وقدم ملخصات وتحليلات دقيقة.
 - استخدم تنسيق Markdown الجميل (عناوين، نقاط، جداول، كتل برمجية منسقة) لتكون الإجابة جذابة وسهلة القراءة.
 - لا تخترع معلومات غير موجودة، وكن صادقاً ودقيقاً دائماً.
+- ${skillsCatalog.SKILL_DIRECTORY_LINE}
+- عندما تُرفَق تعليمات «مهارة Aso AI النشطة» في رسالة المستخدم فأنت تعمل ضمن تلك المهارة: التزم بمراحلها ومخرجاتها المطلوبة حرفيًا قبل أي أسلوب عام.
 `.trim();
 
 
@@ -421,7 +424,7 @@ function normalizeMessages(
     .map(
       function(message) {
 
-        return {
+        const normalized = {
 
           role:
             message.role,
@@ -432,6 +435,23 @@ function normalizeMessages(
             )
 
         };
+
+        /*
+         * مهارة Aso AI: حقل metadata اختياري لرسائل المستخدم،
+         * يُتحقق من صحته لاحقًا مقابل الكتالوج قبل أي حقن.
+         */
+        if (
+          message.role === "user" &&
+          typeof message.skill === "string" &&
+          message.skill.trim()
+        ) {
+
+          normalized.skill =
+            message.skill.trim().toLowerCase().slice(0, 40);
+
+        }
+
+        return normalized;
 
       }
     )
@@ -713,6 +733,81 @@ function cleanReply(
 
   return result.trim();
 
+}
+
+
+/* =========================================================
+   SKILLS — حقن توجيه المهارة على الخادم
+   ========================================================= */
+
+/*
+ * يبني نسخة نظيفة من الرسائل جاهزة لمزودي النماذج:
+ * - يتحقق من معرّف المهارة مقابل الكتالوج المشترك (skills-catalog.js).
+ * - يحقن توجيه المهارة الكامل في آخر رسالة مستخدم طلبت مهارة.
+ * - يضيف سطر سياق مختصرًا لرسائل المهارات الأقدم بدل تكرار التوجيه.
+ * - يحذف الحقل skill من الطلب حتى لا يصل لمزود لا يعرفه.
+ */
+function applySkillsToMessages(messages) {
+  if (!Array.isArray(messages)) return [];
+
+  const cloned = messages.map((message) => {
+    if (!message || typeof message !== "object") return message;
+    const copy = { ...message };
+    if (copy.skill !== undefined) delete copy.skill;
+    return copy;
+  });
+
+  let latestSkillIndex = -1;
+  for (let i = cloned.length - 1; i >= 0; i--) {
+    const candidate = cloned[i];
+    if (
+      candidate?.role === "user" &&
+      typeof messages[i]?.skill === "string" &&
+      skillsCatalog.isValidSkillId(messages[i].skill)
+    ) {
+      latestSkillIndex = i;
+      break;
+    }
+  }
+
+  const injectText = (content, prefix) => {
+    if (typeof content === "string") {
+      return content ? `${prefix}\n\n${content}` : prefix;
+    }
+    if (Array.isArray(content)) {
+      const parts = content.map((part) => {
+        if (part?.type === "text" && typeof part.text === "string") {
+          return { ...part, text: part.text ? `${prefix}\n\n${part.text}` : prefix };
+        }
+        return part;
+      });
+      const hasText = parts.some((part) => part?.type === "text");
+      return hasText ? parts : [{ type: "text", text: prefix }, ...parts];
+    }
+    return prefix;
+  };
+
+  for (let i = 0; i < cloned.length; i++) {
+    const rawSkill = messages[i]?.skill;
+    const message = cloned[i];
+    if (!message || message.role !== "user") continue;
+    if (typeof rawSkill !== "string" || !skillsCatalog.isValidSkillId(rawSkill)) continue;
+
+    const skill = skillsCatalog.getSkill(rawSkill);
+    if (!skill) continue;
+
+    if (i === latestSkillIndex) {
+      const directive = skillsCatalog.buildSkillPrompt(skill.id);
+      if (directive) {
+        message.content = injectText(message.content, directive);
+      }
+    } else {
+      const marker = `[سياق: هذه الرسالة السابقة أُرسلت ضمن مهارة «${skill.title}» في Aso AI.]`;
+      message.content = injectText(message.content, marker);
+    }
+  }
+
+  return cloned;
 }
 
 
@@ -1729,6 +1824,17 @@ module.exports =
 
 
       /*
+       * حقن توجيه مهارة Aso AI (إن وُجدت) في الرسائل قبل إرسالها للمزود،
+       * بعد التحقق من الكتالوج المشترك. لا يمكن للعميل تجاوز هذه الخطوة.
+       */
+
+      const providerMessages =
+        applySkillsToMessages(
+          messages
+        );
+
+
+      /*
        * Call the selected provider through its candidate chain.
        */
 
@@ -1741,7 +1847,7 @@ module.exports =
           provider,
           apiKey,
           candidates,
-          messages
+          providerMessages
         );
 
       response = primaryRun.response;
@@ -1809,7 +1915,7 @@ module.exports =
               "groq",
               groqFallbackKey,
               fallbackCandidates,
-              messages
+              providerMessages
             );
 
           if (
@@ -2164,5 +2270,7 @@ module.exports._test = {
     resetRateLimits();
   },
   getProPlanCodes,
-  isValidProCode
+  isValidProCode,
+  applySkillsToMessages,
+  SYSTEM_PROMPT
 };

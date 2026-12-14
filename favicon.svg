@@ -1,58 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-labelledby="asoMarkTitle asoMarkDesc">
+  <title id="asoMarkTitle">Aso AI — Prism-Star Mark</title>
+  <desc id="asoMarkDesc">شعار Aso AI: نجمة اثنا عشرية التلميح داخل قرص فحمي بإطار ذهبي؛ رمز الضوء الذي يكسر الفكرة إلى إجابات. بلا حروف أو نص.</desc>
   <defs>
-    <linearGradient id="grad-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#141414"/>
-      <stop offset="50%" stop-color="#101010"/>
-      <stop offset="100%" stop-color="#0A0A0A"/>
-    </linearGradient>
-    <linearGradient id="grad-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E8C766"/>
-      <stop offset="50%" stop-color="#C9A227"/>
-      <stop offset="100%" stop-color="#8A6D1F"/>
-    </linearGradient>
-    <linearGradient id="grad-core" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F2E3B8"/>
-      <stop offset="40%" stop-color="#E8C766"/>
-      <stop offset="80%" stop-color="#C9A227"/>
-      <stop offset="100%" stop-color="#8A6D1F"/>
-    </linearGradient>
-    <radialGradient id="grad-glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#E8C766" stop-opacity="0.8"/>
-      <stop offset="50%" stop-color="#C9A227" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="asoPlate" cx="32%" cy="22%" r="92%">
+      <stop offset="0" stop-color="#262319"/>
+      <stop offset="52%" stop-color="#121110"/>
+      <stop offset="100%" stop-color="#080808"/>
     </radialGradient>
-    <filter id="glow-blur" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <linearGradient id="asoGold" x1="20" y1="14" x2="80" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6DA"/>
+      <stop offset="34%" stop-color="#F0D695"/>
+      <stop offset="62%" stop-color="#D9B45C"/>
+      <stop offset="100%" stop-color="#9C7A2A"/>
+    </linearGradient>
+    <linearGradient id="asoGoldDim" x1="50" y1="8" x2="50" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E8C766" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#8A6D1F" stop-opacity="0.2"/>
+    </linearGradient>
+    <radialGradient id="asoHalo" cx="50%" cy="44%" r="52%">
+      <stop offset="0" stop-color="#F4E2AD" stop-opacity="0.32"/>
+      <stop offset="62%" stop-color="#C9A227" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <!-- Background Base -->
-  <rect width="100" height="100" rx="26" fill="url(#grad-bg)"/>
-  <rect width="98" height="98" x="1" y="1" rx="25" stroke="url(#grad-ring)" stroke-width="2" stroke-opacity="0.7"/>
+  <rect x="2" y="2" width="96" height="96" rx="27" fill="url(#asoPlate)"/>
+  <rect x="2" y="2" width="96" height="96" rx="27" stroke="url(#asoGold)" stroke-width="1.7" stroke-opacity="0.9"/>
+  <rect x="7.4" y="7.4" width="85.2" height="85.2" rx="22" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="0.9"/>
 
-  <!-- Subtle Ambient Glow -->
-  <circle cx="50" cy="50" r="38" fill="url(#grad-glow)" opacity="0.6"/>
+  <circle cx="50" cy="50" r="37" fill="url(#asoHalo)"/>
+  <circle cx="50" cy="50" r="33" stroke="url(#asoGoldDim)" stroke-width="0.9"/>
+  <circle cx="50" cy="50" r="26.5" stroke="url(#asoGoldDim)" stroke-width="0.7" stroke-dasharray="1.6 5.4" stroke-opacity="0.7"/>
 
-  <!-- Orbital Rings -->
-  <ellipse cx="50" cy="50" rx="38" ry="16" transform="rotate(-30 50 50)" stroke="url(#grad-ring)" stroke-width="1.8" stroke-dasharray="8 4" opacity="0.8"/>
-  <ellipse cx="50" cy="50" rx="38" ry="16" transform="rotate(35 50 50)" stroke="url(#grad-ring)" stroke-width="1.5" stroke-dasharray="6 3" opacity="0.6"/>
+  <path d="M50 13 L57.6 42.4 L87 50 L57.6 57.6 L50 87 L42.4 57.6 L13 50 L42.4 42.4 Z" fill="url(#asoGold)"/>
+  <path d="M50 13 L57.6 42.4 L50 50 Z" fill="#FFFFFF" fill-opacity="0.32"/>
+  <path d="M87 50 L57.6 57.6 L50 50 Z" fill="#000000" fill-opacity="0.2"/>
+  <path d="M50 87 L42.4 57.6 L50 50 Z" fill="#000000" fill-opacity="0.12"/>
 
-  <!-- Orbital Satellites / Quantum nodes -->
-  <circle cx="20" cy="36" r="3.2" fill="#E8C766" filter="url(#glow-blur)"/>
-  <circle cx="80" cy="64" r="2.8" fill="#C9A227" filter="url(#glow-blur)"/>
-  <circle cx="72" cy="28" r="2.2" fill="#E8C766" filter="url(#glow-blur)"/>
+  <circle cx="50" cy="50" r="8" fill="#0B0B0B"/>
+  <circle cx="50" cy="50" r="8" stroke="url(#asoGold)" stroke-width="1.1"/>
+  <circle cx="50" cy="50" r="3.1" fill="#FFF6DA"/>
 
-  <!-- Central Core Hexagon / Star Badge -->
-  <polygon points="50,22 74,36 74,64 50,78 26,64 26,36" fill="#141414" stroke="url(#grad-ring)" stroke-width="2.2" filter="url(#glow-blur)"/>
-
-  <!-- Central Monogram ASO AI with sparkling star -->
-  <text x="50" y="53" font-family="'Space Grotesk', 'Cairo', -apple-system, sans-serif" font-size="16" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1">ASO</text>
-  <text x="50" y="66" font-family="'Cairo', -apple-system, sans-serif" font-size="7.5" font-weight="800" fill="#C9A227" text-anchor="middle">آسو إي آي</text>
-
-  <!-- Sparkle Flare on top -->
-  <path d="M 50 18 Q 50 24 56 24 Q 50 24 50 30 Q 50 24 44 24 Q 50 24 50 18 Z" fill="#ffffff" filter="url(#glow-blur)"/>
+  <circle cx="82" cy="18.5" r="1.7" fill="#F5E1AA"/>
+  <circle cx="18.5" cy="28" r="1.1" fill="#E8C766" fill-opacity="0.85"/>
+  <circle cx="24" cy="80" r="1.3" fill="#E8C766" fill-opacity="0.6"/>
 </svg>

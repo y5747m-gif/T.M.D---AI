@@ -203,11 +203,12 @@ function bootAssistantEnv({ android = true, fetchHandler = null } = {}) {
   return { api, winObj, doc, bridgeCalls, cleanup };
 }
 
-test("new Prism-Aura logo SVG generates unique gradient IDs and valid vector asset exists", () => {
+test("new Prism-Star logo SVG generates unique gradient IDs and valid vector asset exists", () => {
   const svgFile = fs.readFileSync(path.join(ROOT, "images/aura-bubble-logo.svg"), "utf8");
   assert.match(svgFile, /<svg\b[^>]*viewBox="0 0 160 160"/);
   assert.match(svgFile, /auraRing/);
   assert.match(svgFile, /auraStar/);
+  assert.doesNotMatch(svgFile, /<text\b/, "brand mark stays a pure shape, no letterforms");
 
   const env = bootAssistantEnv({ android: false });
   try {
