@@ -1,0 +1,213 @@
+/* Shopfront-style roller shutter: brushed metal details, guide rails and a visible roll box. */
+.idle-shutter {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  overflow: hidden;
+  pointer-events: none;
+  touch-action: none;
+  color: #fff8df;
+  font-family: inherit;
+}
+.idle-shutter[hidden] { display: none; }
+.idle-shutter__slats {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.idle-shutter__slat {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--slat-height);
+  transform: translate3d(0, -110%, 0);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .17) 0, rgba(255, 255, 255, .035) 2px, transparent 8px, rgba(0, 0, 0, .12) calc(100% - 3px), rgba(255, 255, 255, .12) 100%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 3px, rgba(0, 0, 0, .12) 3px 4px, transparent 4px 10px),
+    linear-gradient(90deg, rgba(14, 15, 15, .58), rgba(76, 76, 70, .44) 24%, rgba(30, 31, 30, .40) 72%, rgba(9, 10, 10, .62));
+  border-top: 1px solid rgba(255, 255, 255, .14);
+  border-bottom: 2px solid rgba(0, 0, 0, .25);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, .09);
+  backdrop-filter: blur(1.2px);
+  -webkit-backdrop-filter: blur(1.2px);
+  transition: transform 620ms cubic-bezier(.2, .78, .18, 1);
+  transition-delay: 0s;
+  will-change: transform;
+}
+.idle-shutter.is-closing .idle-shutter__slat,
+.idle-shutter.is-closed .idle-shutter__slat { transform: translate3d(0, 0, 0); }
+.idle-shutter.is-opening .idle-shutter__slat { transform: translate3d(0, -110%, 0); }
+.idle-shutter.is-active { pointer-events: auto; }
+
+/* Side channels hold the curtain visually in its track without hiding the page. */
+.idle-shutter__rail {
+  position: absolute;
+  z-index: 2;
+  top: 31px;
+  bottom: 0;
+  width: 15px;
+  opacity: 0;
+  background:
+    radial-gradient(circle, rgba(232, 199, 102, .48) 0 1.2px, transparent 1.8px) center 22px / 8px 68px repeat-y,
+    linear-gradient(90deg, rgba(4, 5, 5, .82), rgba(132, 129, 117, .42) 32%, rgba(28, 29, 28, .72) 68%, rgba(5, 6, 6, .88));
+  border-inline: 1px solid rgba(232, 199, 102, .30);
+  box-shadow: 0 0 12px rgba(0, 0, 0, .12);
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.idle-shutter__rail--start { left: max(0px, env(safe-area-inset-left)); }
+.idle-shutter__rail--end { right: max(0px, env(safe-area-inset-right)); }
+.idle-shutter.is-active .idle-shutter__rail { opacity: .82; }
+
+/* Compact top box and roller make the moving panels read as a real roll-up door. */
+.idle-shutter__housing {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42px;
+  transform: translateY(-110%);
+  border-bottom: 1px solid rgba(232, 199, 102, .6);
+  border-radius: 0 0 7px 7px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .2), transparent 23%, rgba(0, 0, 0, .34)),
+    linear-gradient(90deg, rgba(9, 10, 10, .94), rgba(55, 54, 49, .90) 42%, rgba(18, 19, 18, .96));
+  box-shadow: 0 7px 17px rgba(0, 0, 0, .23), inset 0 1px rgba(255, 255, 255, .2);
+  transition: transform 380ms cubic-bezier(.16, 1, .3, 1);
+  pointer-events: none;
+}
+.idle-shutter.is-active .idle-shutter__housing { transform: translateY(0); }
+.idle-shutter__roller {
+  position: absolute;
+  left: 42px;
+  right: 42px;
+  top: 8px;
+  height: 25px;
+  border: 1px solid rgba(255, 255, 255, .19);
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .24), transparent 48%),
+    repeating-linear-gradient(90deg, transparent 0 16px, rgba(255, 255, 255, .045) 16px 17px),
+    linear-gradient(180deg, rgba(3, 4, 4, .42), rgba(142, 138, 125, .23) 45%, rgba(4, 5, 5, .65));
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .56), 0 1px rgba(255, 255, 255, .07);
+}
+.idle-shutter__housing-cap {
+  position: absolute;
+  top: 9px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(232, 199, 102, .54);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #858174, #373832 42%, #0b0c0b 75%);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .4), 0 1px 4px rgba(0, 0, 0, .55);
+}
+.idle-shutter__housing-cap--start { left: 11px; }
+.idle-shutter__housing-cap--end { right: 11px; }
+
+/* Weighted bottom rail follows the final slat and gives the shutter a proper edge. */
+.idle-shutter__bottom-bar {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(27px, env(safe-area-inset-bottom));
+  transform: translateY(110%);
+  border-top: 1px solid rgba(255, 239, 187, .65);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .20), transparent 22%, rgba(0, 0, 0, .5)),
+    linear-gradient(90deg, rgba(7, 8, 8, .94), rgba(80, 77, 67, .86) 50%, rgba(7, 8, 8, .94));
+  box-shadow: 0 -5px 14px rgba(0, 0, 0, .22), inset 0 -1px rgba(0, 0, 0, .5);
+  transition: transform 340ms cubic-bezier(.16, 1, .3, 1);
+  transition-delay: 0s;
+  pointer-events: none;
+}
+.idle-shutter.is-closing .idle-shutter__bottom-bar { transform: translateY(0); transition-delay: 900ms; }
+.idle-shutter.is-closed .idle-shutter__bottom-bar { transform: translateY(0); transition-delay: 0s; }
+.idle-shutter.is-opening .idle-shutter__bottom-bar { transform: translateY(110%); transition-delay: 0s; }
+.idle-shutter__grip {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 58px;
+  height: 8px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .76), rgba(255, 255, 255, .12));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .65);
+  transform: translateX(-50%);
+}
+
+.idle-shutter__prompt {
+  position: absolute;
+  left: 50%;
+  bottom: max(48px, calc(env(safe-area-inset-bottom) + 36px));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 50px;
+  padding: 9px 18px;
+  border: 1px solid rgba(232, 199, 102, .76);
+  border-radius: 999px;
+  color: inherit;
+  background: rgba(13, 13, 12, .70);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .24), 0 0 20px rgba(201, 162, 39, .16), inset 0 1px rgba(255, 255, 255, .14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: inherit;
+  font-weight: 700;
+  cursor: grab;
+  transform: translateX(-50%) translateY(18px);
+  opacity: 0;
+  transition: opacity 260ms ease, transform 380ms cubic-bezier(.16, 1, .3, 1);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.idle-shutter.is-closed .idle-shutter__prompt { opacity: 1; transform: translateX(-50%) translateY(0); }
+.idle-shutter__prompt:active { cursor: grabbing; }
+.idle-shutter__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  color: #17140c;
+  background: linear-gradient(135deg, #fff0be, #c9a227);
+  box-shadow: 0 0 12px rgba(232, 199, 102, .32), inset 0 1px rgba(255, 255, 255, .8);
+  font-size: 20px;
+  line-height: 1;
+}
+.idle-shutter__hint {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  z-index: 3;
+  padding: 7px 13px;
+  border: 1px solid rgba(232, 199, 102, .27);
+  border-radius: 999px;
+  background: rgba(10, 10, 10, .48);
+  color: rgba(255, 248, 223, .92);
+  font-size: 13px;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition: opacity 250ms ease, transform 300ms ease;
+  pointer-events: none;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+.idle-shutter.is-closed .idle-shutter__hint { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 480px) {
+  .idle-shutter__rail { width: 10px; }
+  .idle-shutter__roller { left: 34px; right: 34px; }
+  .idle-shutter__housing-cap--start { left: 7px; }
+  .idle-shutter__housing-cap--end { right: 7px; }
+  .idle-shutter__hint { top: 49px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .idle-shutter__slat, .idle-shutter__prompt, .idle-shutter__hint,
+  .idle-shutter__housing, .idle-shutter__bottom-bar { transition-duration: 1ms !important; }
+}
