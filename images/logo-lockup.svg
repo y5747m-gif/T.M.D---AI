@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" fill="none" role="img" aria-labelledby="asoLockupTitle">
+  <title id="asoLockupTitle">Aso AI — Prism-Star Lockup</title>
+  <defs>
+    <radialGradient id="lkPlate" cx="32%" cy="22%" r="92%">
+      <stop offset="0" stop-color="#262319"/><stop offset="52%" stop-color="#121110"/><stop offset="100%" stop-color="#080808"/>
+    </radialGradient>
+    <linearGradient id="lkGold" x1="14" y1="34" x2="62" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6DA"/><stop offset="36%" stop-color="#F0D695"/><stop offset="64%" stop-color="#D9B45C"/><stop offset="100%" stop-color="#9C7A2A"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="28" width="64" height="64" rx="18" fill="url(#lkPlate)" stroke="url(#lkGold)" stroke-width="1.6"/>
+  <path d="M38 38 L43.6 56.4 L62 62 L43.6 67.6 L38 86 L32.4 67.6 L14 62 L32.4 56.4 Z" fill="url(#lkGold)"/>
+  <circle cx="38" cy="62" r="4.8" fill="#0B0B0B" stroke="url(#lkGold)" stroke-width="0.9"/>
+  <circle cx="38" cy="62" r="1.8" fill="#FFF6DA"/>
+  <text x="92" y="74" font-family="'Space Grotesk','Inter',sans-serif" font-size="42" font-weight="700" letter-spacing="0" fill="#F7F2E4">Aso<tspan dx="7" fill="#D9B45C">AI</tspan></text>
+  <text x="94" y="99" font-family="'Cairo','Tajawal',sans-serif" font-size="14" font-weight="700" letter-spacing="0.6" fill="#C9A227" fill-opacity="0.9">آسو إي آي · المساعد الذكي</text>
+</svg>

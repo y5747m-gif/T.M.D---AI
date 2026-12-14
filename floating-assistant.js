@@ -54,39 +54,54 @@
     "ساعدني في الخطوة التالية"
   ];
 
-  /* ============ الشعار الجديد كليًا: بلورة الطيف الذكي (Prism-Aura Orb) ============ */
+  /* ============ الشعار الرسمي: النجمة البلورية (Prism-Star Mark) ============ */
+  /* نفس هندسة images/logo-mark.svg — شكل هندسي خالص بلا حروف، يتكيّف مع الثيم. */
   let logoCounter = 0;
   function auraLogoSVG(className) {
     logoCounter += 1;
     const ringId = "tmdAuraRing_" + logoCounter;
     const starId = "tmdAuraStar_" + logoCounter;
+    const haloId = "tmdAuraHalo_" + logoCounter;
+    const plateId = "tmdAuraPlate_" + logoCounter;
     return (
-      '<svg class="' + (className || "tmd-aura-logo") + '" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">' +
+      '<svg class="' + (className || "tmd-aura-logo") + '" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false">' +
       "<defs>" +
-      '<linearGradient id="' + ringId + '" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#F2E3B8"/>' +
-      '<stop offset="32%" stop-color="#E8C766"/>' +
-      '<stop offset="64%" stop-color="#C9A227"/>' +
-      '<stop offset="86%" stop-color="#8A6D1F"/>' +
-      '<stop offset="100%" stop-color="#E8C766"/>' +
+      '<radialGradient id="' + plateId + '" cx="32%" cy="24%" r="86%">' +
+      '<stop offset="0%" stop-color="#262319"/>' +
+      '<stop offset="56%" stop-color="#131210"/>' +
+      '<stop offset="100%" stop-color="#080808"/>' +
+      "</radialGradient>" +
+      '<linearGradient id="' + ringId + '" x1="6" y1="6" x2="94" y2="94" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#FFF6DA"/>' +
+      '<stop offset="36%" stop-color="#E8C766"/>' +
+      '<stop offset="72%" stop-color="#D9B45C"/>' +
+      '<stop offset="100%" stop-color="#9C7A2A"/>' +
       "</linearGradient>" +
-      '<linearGradient id="' + starId + '" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">' +
+      '<linearGradient id="' + starId + '" x1="18" y1="14" x2="82" y2="86" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0%" stop-color="#FFFFFF"/>' +
-      '<stop offset="38%" stop-color="#F2E3B8"/>' +
-      '<stop offset="72%" stop-color="#E8C766"/>' +
+      '<stop offset="34%" stop-color="#FFF6DA"/>' +
+      '<stop offset="70%" stop-color="#E8C766"/>' +
       '<stop offset="100%" stop-color="#C9A227"/>' +
       "</linearGradient>" +
+      '<radialGradient id="' + haloId + '" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0%" stop-color="#F4D98B" stop-opacity="0.5"/>' +
+      '<stop offset="55%" stop-color="#E8C766" stop-opacity="0.16"/>' +
+      '<stop offset="100%" stop-color="#E8C766" stop-opacity="0"/>' +
+      "</radialGradient>" +
       "</defs>" +
-      '<g transform="rotate(-26 32 32)">' +
-      '<ellipse cx="32" cy="32" rx="23" ry="9.5" stroke="url(#' + ringId + ')" stroke-opacity="0.72" stroke-width="1.8"/>' +
-      "</g>" +
-      '<g transform="rotate(30 32 32)">' +
-      '<ellipse cx="32" cy="32" rx="22" ry="9" stroke="#E8C766" stroke-opacity="0.38" stroke-width="1.3" stroke-dasharray="3.5 3"/>' +
-      "</g>" +
-      '<path d="M32 10C33.9 22.3 41.7 30.1 54 32C41.7 33.9 33.9 41.7 32 54C30.1 41.7 22.3 33.9 10 32C22.3 30.1 30.1 22.3 32 10Z" fill="url(#' + starId + ')"/>' +
-      '<circle cx="32" cy="32" r="4.2" fill="#FFFFFF" fill-opacity="0.95"/>' +
-      '<path d="M47 13C47.6 16.2 49.8 18.4 53 19C49.8 19.6 47.6 21.8 47 25C46.4 21.8 44.2 19.6 41 19C44.2 18.4 46.4 16.2 47 13Z" fill="#F2E3B8"/>' +
-      '<circle cx="16.5" cy="45.5" r="2" fill="#C9A227"/>' +
+      '<circle cx="50" cy="50" r="50" fill="url(#' + haloId + ')"/>' +
+      '<rect x="4" y="4" width="92" height="92" rx="27" fill="url(#' + plateId + ')" stroke="url(#' + ringId + ')" stroke-width="1.8"/>' +
+      '<circle cx="50" cy="50" r="33" stroke="url(#' + ringId + ')" stroke-opacity="0.42" stroke-width="1" stroke-dasharray="2 4.5"/>' +
+      '<path d="M50 13 L57.6 42.4 L87 50 L57.6 57.6 L50 87 L42.4 57.6 L13 50 L42.4 42.4 Z" fill="url(#' + starId + ')"/>' +
+      '<path d="M50 13 L57.6 42.4 L50 50 Z" fill="#FFFFFF" fill-opacity="0.35"/>' +
+      '<path d="M87 50 L57.6 57.6 L50 50 Z" fill="#9C7A2A" fill-opacity="0.28"/>' +
+      '<path d="M50 87 L42.4 57.6 L50 50 Z" fill="#9C7A2A" fill-opacity="0.22"/>' +
+      '<path d="M13 50 L42.4 42.4 L50 50 Z" fill="#FFFFFF" fill-opacity="0.2"/>' +
+      '<circle cx="50" cy="50" r="8.4" fill="#12100C" stroke="url(#' + ringId + ')" stroke-width="1.4"/>' +
+      '<circle cx="50" cy="50" r="3.2" fill="#FFF6DA"/>' +
+      '<circle cx="82" cy="18.5" r="1.7" fill="#F2E3B8"/>' +
+      '<circle cx="18.5" cy="28" r="1.2" fill="#E8C766" fill-opacity="0.8"/>' +
+      '<circle cx="24" cy="80" r="1.4" fill="#C9A227" fill-opacity="0.85"/>' +
       "</svg>"
     );
   }

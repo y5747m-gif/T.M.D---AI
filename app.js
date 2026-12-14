@@ -16,7 +16,8 @@ const STORAGE_KEYS = {
   minimaxBilling: "tmd_minimax_billing",
   floatingBubble: "tmd_float_enabled",
   aiMode: "tmd_ai_mode",
-  proCode: "tmd_pro_code"
+  proCode: "tmd_pro_code",
+  skill: "tmd_active_skill"
 };
 
 function safeGetItem(key) {
@@ -84,6 +85,44 @@ function normalizeAiMode(mode) {
   return isValidAiMode(mode) ? mode : "";
 }
 
+/* ---------------------------------------------------------
+   مهارات Aso AI اليومية — الكتالوج المشترك skills-catalog.js
+   --------------------------------------------------------- */
+function getSkillsCatalog() {
+  return (typeof window !== "undefined" && window.AsoSkills) || null;
+}
+
+function normalizeSkillId(id) {
+  const catalog = getSkillsCatalog();
+  if (!catalog || typeof catalog.isValidSkillId !== "function") return "";
+  return catalog.isValidSkillId(id) ? String(id).trim().toLowerCase() : "";
+}
+
+function activeSkill() {
+  const catalog = getSkillsCatalog();
+  return catalog && state.skill ? catalog.getSkill(state.skill) : null;
+}
+
+/*
+ * توجيه المهارة يُرسل من الواجهة كحقل metadata مستقل باسم skill، والخادم
+ * (api/chat.js) هو من يبني التوجيه من الكتالوج نفسه ويحقنه في آخر رسالة
+ * مستخدم، حتى لا يمكن التلاعب به من المتصفح.
+ * الدالة التالية تبني نفس النص محليًا للمعاينة والاختبارات.
+ */
+function withSkillInstruction(content, skillId) {
+  const catalog = getSkillsCatalog();
+  const normalized = normalizeSkillId(skillId === undefined ? state.skill : skillId);
+  if (!catalog || !normalized) return content || "";
+  const prompt = catalog.buildSkillPrompt(normalized);
+  if (!prompt) return content || "";
+  const body = (content || "").trim();
+  return body ? `${prompt}\n\nطلب المستخدم:\n${body}` : prompt;
+}
+
+function applyWithSkill(content, skillId) {
+  return withSkillInstruction(content, skillId);
+}
+
 function safeReadJSON(key, fallback) {
   const raw = safeGetItem(key);
   if (raw == null || raw === "") return fallback;
@@ -112,6 +151,7 @@ function sanitizeMessageForStorage(message) {
   };
 
   if (typeof message.mode === "string" && isValidAiMode(message.mode)) clean.mode = message.mode;
+  if (typeof message.skill === "string" && normalizeSkillId(message.skill)) clean.skill = normalizeSkillId(message.skill);
   if (typeof message.fileName === "string") clean.fileName = message.fileName.slice(0, 180);
   if (typeof message.imageName === "string") clean.imageName = message.imageName.slice(0, 180);
   if (typeof message.model === "string") clean.model = message.model.slice(0, 80);
@@ -169,6 +209,7 @@ const state = {
   theme: safeGetItem(STORAGE_KEYS.theme) === "light" ? "light" : "dark",
   model: safeGetItem(STORAGE_KEYS.model) || "openai/gpt-oss-120b",
   aiMode: normalizeAiMode(safeGetItem(STORAGE_KEYS.aiMode)),
+  skill: normalizeSkillId(safeGetItem(STORAGE_KEYS.skill)),
   floatingBubbleEnabled: safeGetItem(STORAGE_KEYS.floatingBubble) !== "0",
   busy: false,
   controller: null,
@@ -346,8 +387,20 @@ const UI_ICONS = {
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>'
 };
 
+/* شعار البوت في المحادثة = النجمة البلورية الرسمية (Prism-Star) — شكل بلا حروف */
+const BOT_STAR_MARK_SVG =
+  '<svg class="bot-spark-logo" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">' +
+  '<defs><linearGradient id="botStarGold" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">' +
+  '<stop offset="0%" stop-color="#FFF6DA"/><stop offset="45%" stop-color="#E8C766"/><stop offset="100%" stop-color="#9C7A2A"/>' +
+  "</linearGradient></defs>" +
+  '<path d="M12 2.6 L14.1 9.9 L21.4 12 L14.1 14.1 L12 21.4 L9.9 14.1 L2.6 12 L9.9 9.9 Z" fill="url(#botStarGold)"/>' +
+  '<path d="M12 2.6 L14.1 9.9 L12 12 Z" fill="#FFFFFF" fill-opacity="0.4"/>' +
+  '<circle cx="12" cy="12" r="2.2" fill="#12100C" stroke="url(#botStarGold)" stroke-width="0.7"/>' +
+  '<circle cx="12" cy="12" r="0.9" fill="#FFF6DA"/>' +
+  "</svg>";
+
 function botSparkHTML() {
-  return UI_ICONS.sparkles.replace("<svg ", '<svg class="bot-spark-logo" ');
+  return BOT_STAR_MARK_SVG;
 }
 
 if (!VALID_MODELS.has(state.model)) {
@@ -1338,6 +1391,7 @@ function bootApp() {
   step("messages", renderMessages);
   step("textarea", setupTextarea);
   step("mode-wheel", setupModeWheel);
+  step("skills", updateSkillChip);
   step("scroll-bottom", setupScrollBottom);
   step("viewport", setupVisualViewportFix);
   step("floating-bubble", syncFloatingBubbleToggle);
@@ -1463,6 +1517,19 @@ function bindEvents() {
       } else {
         closeAllModals();
       }
+    }
+  });
+
+  // مهارات Aso AI: مزامنة المهارة النشطة مع الواجهة عند اختيارها من نافذة المهارات
+  document.addEventListener("aso:skill-applied", (event) => {
+    const id = normalizeSkillId(event?.detail?.id);
+    state.skill = id;
+    if (id) safeSetItem(STORAGE_KEYS.skill, id);
+    else safeRemoveItem(STORAGE_KEYS.skill);
+    updateSkillChip();
+    if (id && !event?.detail?.silent) {
+      const skill = activeSkill();
+      if (skill) showToast(`مهارة «${skill.title}» جاهزة — اكتب طلبك وسيعمل Aso AI عليها.`, "info");
     }
   });
 
@@ -1747,6 +1814,34 @@ function setAiMode(mode) {
 
   updateModeWheel();
   showToast(`${AI_MODES[next].title} جاهز — اكتب طلبك الآن.`, "info");
+}
+
+/* شريحة المهارة النشطة فوق حقل الإدخال — تظهر فقط عند وجود مهارة مفعّلة */
+function updateSkillChip() {
+  const slot = document.getElementById("activeSkillSlot");
+  const skill = activeSkill();
+  if (!slot) return;
+  if (!skill) {
+    slot.hidden = true;
+    slot.innerHTML = "";
+    return;
+  }
+  slot.hidden = false;
+  slot.innerHTML = `
+    <span class="active-skill-chip">
+      <span class="active-skill-chip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${skill.icon}"/></svg></span>
+      <span class="active-skill-chip__text"><small>المهارة النشطة</small><strong>${escapeHTML(skill.title)}</strong></span>
+      <button class="active-skill-chip__clear" type="button" aria-label="إلغاء المهارة النشطة" title="إلغاء المهارة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </span>`;
+  slot.querySelector(".active-skill-chip__clear")?.addEventListener("click", () => {
+    state.skill = "";
+    safeRemoveItem(STORAGE_KEYS.skill);
+    window.AsoSkillsHub?.clearActiveSkill?.();
+    updateSkillChip();
+    showToast("أُلغيت المهارة النشطة — عاد Aso AI للمحادثة العادية.", "info");
+  });
 }
 
 function cloneAiModeIcon(mode) {
@@ -2437,10 +2532,12 @@ async function sendMessage() {
   setSendingState(true);
 
   // Build User Message
+  const activeSkillId = normalizeSkillId(state.skill);
   const userMessage = {
     role: "user",
     content: text,
-    mode: activeAiMode || undefined
+    mode: activeAiMode || undefined,
+    skill: activeSkillId || undefined
   };
 
   if (state.selectedImage) {
@@ -2618,6 +2715,7 @@ function buildApiMessages(options = {}) {
     return [
       {
         role: "user",
+        skill: normalizeSkillId(msg.skill) || undefined,
         content: [
           {
             type: "text",
@@ -2649,6 +2747,7 @@ function buildApiMessages(options = {}) {
       : (fileMsg.content || "حلل الملف المرفق.");
     context.push({
       role: "user",
+      skill: normalizeSkillId(fileMsg.skill) || undefined,
       content:
         `${filePrompt}\n\n` +
         `اسم الملف: ${fileMsg.fileName || "file"}\n\n` +
@@ -2663,12 +2762,14 @@ function buildApiMessages(options = {}) {
     .filter(msg => msg && (msg.role === "user" || msg.role === "assistant") && typeof msg.content === "string" && msg.content.trim())
     .map(msg => {
       const content = msg.content.slice(-2500);
-      return {
+      const out = {
         role: msg.role,
         content: applyModes && msg.role === "user"
           ? withModeInstruction(content, msg.mode)
           : content
       };
+      if (msg.role === "user" && normalizeSkillId(msg.skill)) out.skill = normalizeSkillId(msg.skill);
+      return out;
     });
 }
 
@@ -2745,6 +2846,18 @@ function renderMessage(message, index) {
     fileBox.className = "message-file";
     fileBox.innerHTML = UI_ICONS.paperclip + `<span>${escapeHTML(message.fileName)}</span>`;
     content.appendChild(fileBox);
+  }
+
+  // Active skill badge (مهارة Aso AI المستخدمة في الرسالة)
+  if (message.skill) {
+    const skillCatalog = getSkillsCatalog();
+    const skill = skillCatalog ? skillCatalog.getSkill(message.skill) : null;
+    if (skill) {
+      const skillBadge = document.createElement("div");
+      skillBadge.className = "message-skill-badge";
+      skillBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${skill.icon}"/></svg><span>${escapeHTML(skill.title)}</span>`;
+      content.appendChild(skillBadge);
+    }
   }
 
   // Active AI mode badge
@@ -3784,7 +3897,10 @@ window.TMDAI = {
   togglePlusMenu,
   closePlusMenu,
   setFloatingBubbleEnabled,
-  showToast
+  showToast,
+  activeSkill,
+  applyWithSkill,
+  updateSkillChip
 };
 
 console.log("Aso AI (آسو إي آي) loaded — ياسين عمرو");

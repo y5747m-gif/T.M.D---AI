@@ -58,6 +58,8 @@
   <link rel="stylesheet" href="/countdown-2027.css">
   <link rel="stylesheet" href="/year-countdown.css">
   <link rel="stylesheet" href="/landing-premium.css">
+  <link rel="stylesheet" href="/skills-hub.css">
+  <link rel="stylesheet" href="/brand-logo.css">
 
   <script>
     (function () {
@@ -142,7 +144,7 @@
 
   <div class="premium-landing" id="premiumLanding">
     <header class="premium-header">
-      <a class="premium-brand" href="#home" aria-label="Aso AI الصفحة الرئيسية"><svg viewBox="0 0 48 56" fill="none" aria-hidden="true"><path d="M24 2 45 28 24 54 3 28 24 2Z M24 2v52M3 28h42M3 28 24 17l21 11-21 11L3 28Z" stroke="currentColor" stroke-width=".8"/></svg><span>ASO AI</span></a>
+      <a class="premium-brand" href="#home" aria-label="Aso AI آسو إي آي — الصفحة الرئيسية"><span class="premium-brand-mark" aria-hidden="true"><img src="/images/logo-mark.svg" width="46" height="46" alt="" loading="eager" decoding="async"></span><span class="premium-brand-name">ASO <em>AI</em></span><span class="premium-brand-ar" lang="ar">آسو إي آي</span></a>
       <nav class="premium-nav" aria-label="التنقل الرئيسي"><a href="#features">المميزات</a><a href="#experience">التجربة</a><a href="/about">عن آسو</a><a href="/faq">الأسئلة الشائعة</a></nav>
       <div class="premium-header-actions"><button type="button" class="premium-login" data-open-app>الدخول</button><button type="button" class="premium-button premium-button--small" data-open-app>ابدأ الآن <span>↗</span></button></div>
     </header>
@@ -175,21 +177,7 @@
             <div class="cosmic-ring ring-1"></div>
             <div class="cosmic-ring ring-2"></div>
             <div class="cosmic-core">
-              <svg class="logo-svg" viewBox="0 0 100 100" fill="none">
-                <defs>
-                  <linearGradient id="core-grad-sb" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#E8C766" stop-opacity="0.92"/>
-                    <stop offset="100%" stop-color="#C9A227" stop-opacity="0.92"/>
-                  </linearGradient>
-                  <linearGradient id="stroke-grad-sb" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#F2E3B8"/>
-                    <stop offset="50%" stop-color="#C9A227"/>
-                    <stop offset="100%" stop-color="#E8C766"/>
-                  </linearGradient>
-                </defs>
-                <polygon points="50,15 82,33 82,67 50,85 18,67 18,33" fill="url(#core-grad-sb)" stroke="url(#stroke-grad-sb)" stroke-width="3"/>
-                <text x="50" y="57" font-family="'Space Grotesk', 'Cairo', sans-serif" font-size="16" font-weight="900" fill="#ffffff" text-anchor="middle">ASO</text>
-              </svg>
+              <svg class="logo-svg" viewBox="0 0 100 100" role="img" aria-label="شعار Aso AI — آسو إي آي"><use href="#aso-mark-prism"></use></svg>
             </div>
             <span class="sparkle-dot dot-1"></span>
             <span class="sparkle-dot dot-2"></span>
@@ -280,6 +268,10 @@
         </div>
 
         <div class="topbar-left">
+          <button class="topbar-action-btn skills-open-btn" id="openSkillsHubBtn" type="button" title="مهارات Aso AI اليومية — اشرح، اكتب، خطط، وحلّل فورًا" aria-haspopup="dialog" aria-controls="skillsHub">
+            <span class="topbar-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7.5 12 12l8-4.5M12 12v10"/><path d="m12 3 1.3 3.2L16.5 7.5l-3.2 1.3L12 12l-1.3-3.2L7.5 7.5l3.2-1.3L12 3Z" fill="currentColor" stroke="none" opacity=".9"/></svg></span>
+            <span class="topbar-btn-text">المهارات <b class="skills-count-badge" id="skillsCountBadge">30</b></span>
+          </button>
           <button class="topbar-action-btn install-app-btn" id="installAppBtn" type="button" title="تثبيت Aso AI (آسو إي آي) كتطبيق" hidden>
             <span class="topbar-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14"/></svg></span>
             <span class="topbar-btn-text">تثبيت التطبيق</span>
@@ -324,33 +316,7 @@
             <div class="cosmic-ring ring-2"></div>
             <div class="cosmic-ring ring-3"></div>
             <div class="cosmic-core">
-              <svg class="logo-svg-hero" viewBox="0 0 120 120" fill="none">
-                <defs>
-                  <linearGradient id="hero-grad-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#141414"/>
-                    <stop offset="50%" stop-color="#101010"/>
-                    <stop offset="100%" stop-color="#0A0A0A"/>
-                  </linearGradient>
-                  <linearGradient id="hero-grad-poly" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#E8C766"/>
-                    <stop offset="35%" stop-color="#C9A227"/>
-                    <stop offset="70%" stop-color="#C9A227"/>
-                    <stop offset="100%" stop-color="#E8C766"/>
-                  </linearGradient>
-                  <filter id="hero-glow" x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur stdDeviation="3" result="blur"/>
-                    <feMerge>
-                      <feMergeNode in="blur"/>
-                      <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                  </filter>
-                </defs>
-                <polygon points="60,16 98,38 98,82 60,104 22,82 22,38" fill="url(#hero-grad-bg)" stroke="url(#hero-grad-poly)" stroke-width="2.8" filter="url(#hero-glow)"/>
-                <circle cx="60" cy="60" r="28" fill="none" stroke="url(#hero-grad-poly)" stroke-width="1.2" stroke-dasharray="6 3"/>
-                <text x="60" y="63" font-family="'Space Grotesk', 'Cairo', sans-serif" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1">ASO</text>
-                <text x="60" y="79" font-family="'Cairo', sans-serif" font-size="9" font-weight="800" fill="#E8C766" text-anchor="middle">آسو إي آي</text>
-                <path d="M 60 12 Q 60 17 65 17 Q 60 17 60 22 Q 60 17 55 17 Q 60 17 60 12 Z" fill="#ffffff"/>
-              </svg>
+              <svg class="logo-svg-hero" viewBox="0 0 100 100" aria-hidden="true"><use href="#aso-mark-prism"></use></svg>
             </div>
             <span class="sparkle-dot dot-1"></span>
             <span class="sparkle-dot dot-2"></span>
@@ -437,6 +403,11 @@
             <button class="welcome-card card--seedance" type="button" data-open-seedance-studio>
               <div class="card-icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3Z"/><path d="M7 4v16M17 4v16"/></svg></div>
               <div class="card-text"><strong>إنشاء فيديو Seedance 2.5</strong><span>حتى 30 ثانية، من النص أو الصور أو المراجع.</span></div>
+              <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </button>
+            <button class="welcome-card card--skills" id="welcomeSkillsCard" type="button" data-open-skills-hub>
+              <div class="card-icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7.5 12 12l8-4.5M12 12v10"/><path d="m12 3 1.3 3.2L16.5 7.5l-3.2 1.3L12 12l-1.3-3.2L7.5 7.5l3.2-1.3L12 3Z" fill="currentColor" stroke="none" opacity=".9"/></svg></div>
+              <div class="card-text"><strong>مهارات يومية جاهزة</strong><span>30 مهارة عملية: شرح، بريد، سيرة ذاتية، ميزانية، سفر… اختر واحدة ويعمل عليها فورًا.</span></div>
               <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
             </button>
             <button class="welcome-card card--creator" type="button" data-prompt="من صممك وبرمجك ومن هو المطور الذي قام بابتكار وتطوير هذه الأداة؟">
@@ -555,6 +526,8 @@
             <div class="attachment-info"><span class="attachment-name" id="imageFileName">الملف</span><span class="attachment-mode" id="imageModeLabel">جاهز للتحليل</span><span class="attachment-size" id="attachmentSize"></span></div>
             <button class="attachment-remove" id="removeImage" type="button" aria-label="إزالة المرفق"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </div>
+
+          <div class="active-skill-slot" id="activeSkillSlot" hidden></div>
 
           <div class="input-shell">
             <div class="plus-menu-wrapper">
@@ -1071,7 +1044,12 @@
         </g>
 
         <g class="countdown-seal__text">
-          <text x="120" y="49" text-anchor="middle" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="10.5" font-weight="600" letter-spacing="6.4" fill="url(#cd-seal-gold)">A S O   A I</text>
+          <!-- Prism-Star mini mark: shape only, never letterforms -->
+          <g transform="translate(120 46)">
+            <path d="M0 -13 L2.6 -2.6 L13 0 L2.6 2.6 L0 13 L-2.6 2.6 L-13 0 L-2.6 -2.6 Z" fill="url(#cd-seal-gold)"/>
+            <circle cx="0" cy="0" r="2.1" fill="#0d0d0d"/>
+          </g>
+          <path d="M96 62 H109 M131 62 H144" stroke="url(#cd-seal-gold)" stroke-opacity="0.45" stroke-width="1" stroke-linecap="round"/>
           <text x="120" y="196" text-anchor="middle" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="30" font-weight="500" letter-spacing="7" fill="url(#cd-seal-gold)">2027</text>
           <path d="M94 178 H146" stroke="url(#cd-seal-gold)" stroke-opacity="0.3" stroke-width="1"/>
         </g>
@@ -1083,6 +1061,103 @@
     <button class="countdown-skip" id="countdownSkip" type="button">تخطي إلى الموقع <span aria-hidden="true">→</span></button>
     <div class="countdown-progress" aria-hidden="true"><span id="countdownProgressBar"></span></div>
   </section>
+
+  <!-- ============================================================
+       مهارات Aso AI (Skills Hub) — نافذة اختيار المهارة اليومية
+       تُبنى البطاقات ديناميكيًا من skills-catalog.js
+       ============================================================ -->
+  <section class="skills-hub hidden" id="skillsHub" role="dialog" aria-modal="true" aria-labelledby="skillsHubTitle">
+    <div class="skills-hub__backdrop" data-skills-close aria-hidden="true"></div>
+    <div class="skills-hub__panel" role="document">
+      <header class="skills-hub__head">
+        <div class="skills-hub__brand">
+          <span class="skills-hub__emblem" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none"><use href="#aso-mark-prism"></use></svg>
+          </span>
+          <div class="skills-hub__heading">
+            <span class="skills-hub__eyebrow">Aso AI · آسو إي آي</span>
+            <h2 class="skills-hub__title" id="skillsHubTitle">مهارات يومية جاهزة</h2>
+            <p class="skills-hub__sub">اختر مهارة فيعمل Aso AI عليها فورًا — شرح، بريد، سيرة، ميزانية، سفر، وأكثر من 30 مهارة.</p>
+          </div>
+        </div>
+        <div class="skills-hub__head-actions">
+          <label class="skills-hub__search" aria-label="ابحث عن مهارة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg>
+            <input id="skillsHubSearch" type="search" placeholder="ابحث: بريد، ميزانية، سفر..." autocomplete="off">
+          </label>
+          <button class="skills-hub__close" id="skillsHubClose" type="button" aria-label="إغلاق نافذة المهارات">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="skills-hub__chips" id="skillsHubFilters" role="tablist" aria-label="تصفية المهارات"></div>
+
+      <div class="skills-hub__body">
+        <div class="skills-hub__grid" id="skillsHubGrid" role="listbox" aria-label="قائمة المهارات"></div>
+        <aside class="skills-hub__preview" id="skillsHubPreview" aria-live="polite">
+          <div class="skills-hub__preview-empty" id="skillsHubPreviewEmpty">
+            <span class="skills-hub__preview-orb" aria-hidden="true"></span>
+            <strong id="skillsHubPreviewTitle">اختر مهارة لتظهر تفاصيلها هنا</strong>
+            <p id="skillsHubPreviewDesc">كل مهارة تأتي بتوجيهها الخاص ومراحلها وأمثلة طلبات جاهزة. اضغط أي بطاقة، جرّب المثال، ثم أرسل.</p>
+          </div>
+          <div class="skills-hub__preview-body hidden" id="skillsHubPreviewBody">
+            <div class="skills-hub__preview-top">
+              <span class="skills-hub__preview-icon" id="skillsHubPreviewIcon" aria-hidden="true"></span>
+              <div>
+                <span class="skills-hub__preview-cat" id="skillsHubPreviewCategory">تعلّم</span>
+                <h3 id="skillsHubPreviewName">المعلّم الشخصي</h3>
+                <span class="skills-hub__preview-en" id="skillsHubPreviewEn">Personal Tutor</span>
+              </div>
+            </div>
+            <p class="skills-hub__preview-text" id="skillsHubPreviewText"></p>
+            <div class="skills-hub__preview-steps" id="skillsHubPreviewSteps"></div>
+            <div class="skills-hub__examples" id="skillsHubPreviewExamples"></div>
+            <div class="skills-hub__outputs" id="skillsHubPreviewOutputs"></div>
+            <div class="skills-hub__preview-actions">
+              <button class="skills-hub__btn skills-hub__btn--primary" id="skillsHubApply" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></svg>
+                <span>استخدم هذه المهارة</span>
+              </button>
+              <button class="skills-hub__btn skills-hub__btn--ghost" id="skillsHubTryExample" type="button">جرّب مثالًا</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="skills-hub__foot">
+        <span class="skills-hub__active" id="skillsHubActiveNote">لا توجد مهارة نشطة</span>
+        <button class="skills-hub__clear" id="skillsHubClear" type="button" hidden>إلغاء المهارة النشطة</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- الشعار الرسمي (Aso Prism Star) — يُستخدم عبر <use> في كل واجهة -->
+  <svg width="0" height="0" class="aso-sprite" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="asoMarkGold" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFF4D2"/>
+        <stop offset=".42" stop-color="#E8C766"/>
+        <stop offset="1" stop-color="#A68230"/>
+      </linearGradient>
+      <radialGradient id="asoMarkPlate" cx=".32" cy=".22" r=".9">
+        <stop offset="0" stop-color="#24211A"/>
+        <stop offset=".6" stop-color="#111110"/>
+        <stop offset="1" stop-color="#080808"/>
+      </radialGradient>
+      <symbol id="aso-mark-prism" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="url(#asoMarkPlate)"/>
+        <circle cx="50" cy="50" r="47" fill="none" stroke="url(#asoMarkGold)" stroke-width="1.6" stroke-opacity=".85"/>
+        <circle cx="50" cy="50" r="33" fill="none" stroke="url(#asoMarkGold)" stroke-width=".8" stroke-opacity=".28"/>
+        <path d="M50 13 57.5 42.5 87 50 57.5 57.5 50 87 42.5 57.5 13 50 42.5 42.5Z" fill="url(#asoMarkGold)"/>
+        <path d="M50 27 61 39 73 50 61 61 50 73 39 61 27 50 39 39Z" fill="url(#asoMarkGold)" fill-opacity=".18"/>
+        <circle cx="50" cy="50" r="6.4" fill="#0B0B0B" stroke="url(#asoMarkGold)" stroke-width="1.1"/>
+        <circle cx="50" cy="50" r="2.2" fill="#FDF4D8"/>
+        <circle cx="81" cy="19" r="1.6" fill="#F3DDA4"/>
+        <circle cx="19" cy="27" r="1.1" fill="#E8C766" fill-opacity=".8"/>
+      </symbol>
+    </defs>
+  </svg>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <input type="file" id="imageInput" accept="image/*" hidden>
@@ -1106,6 +1181,8 @@
   </script>
   <!-- All scripts deferred in boot order: the letter lock, app.js, then the studios. -->
   <script defer src="/landing-premium.js"></script>
+  <script defer src="/skills-catalog.js"></script>
+  <script defer src="/skills-hub.js"></script>
   <script defer src="/dedication-lock.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/countdown-2027.js"></script>

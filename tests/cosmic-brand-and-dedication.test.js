@@ -49,11 +49,23 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   assert.match(dedicationCss, /\.dedication-constellation/);
   assert.doesNotMatch(dedicationCss, /255,\s*95,\s*109/);
 
-  assert.match(faviconSvg, />ASO<\/text>/);
-  assert.match(faviconSvg, />آسو إي آي<\/text>/);
-  assert.match(faviconSvg, /#C9A227|#E8C766/i);
-  assert.match(logoMonoSvg, />ASO<\/text>/);
-  assert.match(logoMonoSvg, />آسو إي آي<\/text>/);
+  // الشعار الرسمي صار شكلاً هندسيًا خالصًا (Prism-Star) لا حروفًا ولا اسمًا داخله،
+  // مع بقاء هوية Aso AI / آسو إي آي في النصوص والعناوين و<title>.
+  assert.doesNotMatch(faviconSvg, /<text\b/i, "favicon must be a pure shape without lettering");
+  assert.match(faviconSvg, /<svg\b[^>]*viewBox="0 0 100 100"/);
+  assert.match(faviconSvg, /Prism-Star Mark/);
+  assert.match(faviconSvg, /#C9A227|#E8C766|#D9B45C/i);
+  assert.doesNotMatch(logoMonoSvg, /<text\b/i, "mono mark must be a pure shape without lettering");
+  assert.match(logoMonoSvg, /viewBox="0 0 100 100"/);
+
+  const logoMarkSvg = readRepoFile("images/logo-mark.svg");
+  const logoLockupSvg = readRepoFile("images/logo-lockup.svg");
+  assert.doesNotMatch(logoMarkSvg, /<text\b/i, "official mark must not contain a name or letters");
+  assert.match(logoMarkSvg, /Prism-Star Mark/);
+  assert.match(indexHtml, /images\/logo-mark\.svg/);
+  assert.match(indexHtml, /id="aso-mark-prism"/);
+  assert.match(logoLockupSvg, /Aso<tspan[^>]*>AI<\/tspan>/);
+  assert.match(logoLockupSvg, /آسو إي آي/);
 
   assert.equal(manifestJson.name, "Aso AI — آسو إي آي");
   assert.equal(manifestJson.theme_color, "#0A0A0A");

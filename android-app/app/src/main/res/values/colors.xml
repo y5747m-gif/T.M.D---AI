@@ -1,9 +1,15 @@
 <resources>
-    <color name="aura_cyan">#00F2FE</color>
-    <color name="aura_blue">#4F7BFF</color>
-    <color name="aura_violet">#A855F7</color>
-    <color name="aura_magenta">#FF4FD8</color>
-    <color name="aura_amber">#FFB84D</color>
-    <color name="glass_surface">#B80B1022</color>
+    <color name="aura_gold_light">#FFF6DA</color>
+    <color name="aura_gold">#E8C766</color>
+    <color name="aura_gold_deep">#C9A227</color>
+    <color name="aura_bronze">#9C7A2A</color>
+    <color name="aura_charcoal">#131210</color>
+    <color name="glass_surface">#B814120E</color>
     <color name="transparent">#00000000</color>
+    <!-- Aliases kept so older layouts keep compiling -->
+    <color name="aura_cyan">#E8C766</color>
+    <color name="aura_blue">#D9B45C</color>
+    <color name="aura_violet">#C9A227</color>
+    <color name="aura_magenta">#9C7A2A</color>
+    <color name="aura_amber">#E8C766</color>
 </resources>

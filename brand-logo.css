@@ -1,0 +1,204 @@
+/* ===========================================================================
+   Aso AI (آسو إي آي) — Prism-Star Brand System
+   الشعار الرسمي: نجمة رباعية الفروع («Prism-Star») داخل قرص فحمي بإطار ذهبي،
+   بلا حروف ولا نص — رمزٌ هندسيّ خالص يرمز لكسر الفكرة إلى ضوء وإجابة.
+   ملفات الأصول: images/logo-mark.svg · images/logo-lockup.svg · favicon.svg
+   =========================================================================== */
+
+/* 1) الحاوية الزخرفية للشعار في الشريط الجانبي وواجهة الترحيب:
+      أبقت العلامات القديمة (.cosmic-logo, .cosmic-ring, .cosmic-halo) كما هي
+      حتى لا يُكسر أي كود يعتمد عليها، لكن يتغيّر ما بداخلها إلى العلامة الجديدة. */
+
+.cosmic-logo .cosmic-core {
+  overflow: visible;
+  border-color: rgba(232, 199, 102, 0.34);
+}
+
+.cosmic-logo .logo-svg,
+.cosmic-logo .logo-svg-hero,
+.logo-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 30%;
+  filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.42)) drop-shadow(0 0 26px rgba(201, 162, 39, 0.24));
+}
+
+/* الشعار الصغير في الشريط الجانبي أصغر من حلقة .cosmic-core فلا يحتاج حدودًا مزدوجة */
+.cosmic-logo--sm .cosmic-core {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: 0 0 18px rgba(201, 162, 39, 0.32);
+}
+
+.cosmic-logo--sm .logo-svg {
+  border-radius: 30%;
+}
+
+/* 2) أيقونة «Aso Prism-Star» بصيغة SVG inline للاستخدام عبر <use href="#aso-mark-prism"> */
+.aso-logo-inline {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  vertical-align: middle;
+}
+
+/* 3) شريط العلامة في صفحة الهبوط: الشكل الجديد بدل السداسي المرسوم يدويًا */
+.premium-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.premium-brand .premium-brand-mark {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 24px rgba(201, 162, 39, 0.28);
+}
+
+.premium-brand .premium-brand-mark svg,
+.premium-brand .premium-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 4) صفحة الهاتف (assistant.html) وبطاقة الترحيب: خلفية داكنة للشعار دائمًا */
+.aura-brand img,
+.aura-hero-logo img {
+  filter: drop-shadow(0 0 12px rgba(232, 199, 102, 0.36));
+}
+
+/* 5) الشعار في الفاتح: نُبقي القرص الفحمي بخلفيته الأصلية ليحفظ التباين */
+:root[data-theme="light"] .cosmic-logo .cosmic-core {
+  background: radial-gradient(circle at 30% 30%, #1a1813, #0A0A0A 78%);
+  box-shadow: inset 0 0 18px rgba(232, 199, 102, 0.22), 0 6px 20px rgba(90, 70, 20, 0.26);
+}
+
+:root[data-theme="light"] .cosmic-logo .logo-svg,
+:root[data-theme="light"] .cosmic-logo .logo-svg-hero {
+  filter: drop-shadow(0 2px 6px rgba(90, 70, 20, 0.3));
+}
+
+/* 6) شارة العلامة في الشريط العلوي (شعار مصغّر بجانب اسم الموقع) */
+.brand-name .brand-text {
+  letter-spacing: 0.02em;
+}
+
+/* 7) حركة نبض هادئة للشعار الرئيسي — تحترم تقليل الحركة */
+@keyframes asoMarkPulse {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.36)) drop-shadow(0 0 24px rgba(201, 162, 39, 0.2)); }
+  50% { filter: drop-shadow(0 0 16px rgba(232, 199, 102, 0.58)) drop-shadow(0 0 38px rgba(201, 162, 39, 0.32)); }
+}
+
+#appContainer .cosmic-logo--hero .logo-svg-hero {
+  animation: asoMarkPulse 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #appContainer .cosmic-logo--hero .logo-svg-hero {
+    animation: none !important;
+  }
+}
+
+/* 8) صبيحة الاتجاه (RTL): الشعار عنصر شكلي بلا نص، لا يتأثر بالانعكاس */
+[dir="rtl"] .cosmic-logo,
+[dir="rtl"] .premium-brand-mark {
+  direction: ltr;
+}
+
+/* 9) علامة الهبوط (premium-brand) بالنمط الجديد: قرص مصغّر + الاسم + النسخة العربية */
+.premium-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.premium-brand .premium-brand-mark {
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 0 22px rgba(201, 162, 39, 0.34);
+}
+
+.premium-brand .premium-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.premium-brand .premium-brand-name {
+  color: #f3eee0;
+  font-family: "Space Grotesk", "Inter", Georgia, serif;
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.premium-brand .premium-brand-name em {
+  color: #e8c766;
+  font-style: normal;
+}
+
+.premium-brand .premium-brand-ar {
+  padding-inline-start: 11px;
+  border-inline-start: 1px solid rgba(201, 162, 39, 0.32);
+  color: #c9a227;
+  font-family: "Cairo", "Tajawal", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  opacity: 0.92;
+}
+
+@media (max-width: 760px) {
+  .premium-brand {
+    gap: 8px;
+  }
+
+  .premium-brand .premium-brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .premium-brand .premium-brand-name {
+    font-size: 1.15rem;
+  }
+
+  .premium-brand .premium-brand-ar {
+    font-size: 0.64rem;
+    padding-inline-start: 8px;
+  }
+}
+
+@media (max-width: 430px) {
+  .premium-brand .premium-brand-ar {
+    display: none;
+  }
+}
+
+/* 10) تحييد خطوط .premium-brand القديمة عن عناصر الشعار الجديدة */
+.premium-brand .premium-brand-mark {
+  font: 0/0 a;
+  letter-spacing: 0;
+}
+
+.premium-brand .premium-brand-name,
+.premium-brand .premium-brand-ar {
+  line-height: 1.05;
+}

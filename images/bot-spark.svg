@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Aso AI — آسو إي آي">
   <defs>
-    <linearGradient id="bsGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E8C766"/>
-      <stop offset="50%" stop-color="#C9A227"/>
-      <stop offset="100%" stop-color="#8A6D1F"/>
+    <linearGradient id="bsGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF6DA"/>
+      <stop offset="42%" stop-color="#E8C766"/>
+      <stop offset="100%" stop-color="#9C7A2A"/>
     </linearGradient>
   </defs>
-  <polygon points="12,2.5 20,7.2 20,16.8 12,21.5 4,16.8 4,7.2" fill="#141414" stroke="url(#bsGrad)" stroke-width="1.6"/>
-  <path d="M12 6.2C12.7 9.6 14.4 11.3 17.8 12C14.4 12.7 12.7 14.4 12 17.8C11.3 14.4 9.6 12.7 6.2 12C9.6 11.3 11.3 9.6 12 6.2Z" fill="url(#bsGrad)"/>
-  <circle cx="12" cy="12" r="1.6" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="22" height="22" rx="6.4" fill="#131210" stroke="url(#bsGrad)" stroke-width="1.2"/>
+  <path d="M12 3.1 L13.82 10.18 L20.9 12 L13.82 13.82 L12 20.9 L10.18 13.82 L3.1 12 L10.18 10.18 Z" fill="url(#bsGrad)"/>
+  <circle cx="12" cy="12" r="2.1" fill="#131210" stroke="url(#bsGrad)" stroke-width="0.6"/>
+  <circle cx="12" cy="12" r="0.85" fill="#FFF6DA"/>
 </svg>
