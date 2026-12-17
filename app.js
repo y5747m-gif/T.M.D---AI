@@ -17,7 +17,8 @@ const STORAGE_KEYS = {
   floatingBubble: "tmd_float_enabled",
   aiMode: "tmd_ai_mode",
   proCode: "tmd_pro_code",
-  skill: "tmd_active_skill"
+  skill: "tmd_active_skill",
+  webSearch: "tmd_web_search"
 };
 
 function safeGetItem(key) {
@@ -170,6 +171,10 @@ function sanitizeMessageForStorage(message) {
     });
     if (!Object.keys(clean.usage).length) delete clean.usage;
   }
+  if (message.web && typeof message.web === "object") {
+    const count = Number(message.web.count);
+    if (Number.isFinite(count) && count >= 0) clean.web = { ok: message.web.ok === true, count };
+  }
 
   // لا نحفظ بيانات الصور أو نصوص الملفات الطويلة في LocalStorage حفاظًا على الخصوصية والأداء.
   return clean;
@@ -210,6 +215,7 @@ const state = {
   model: safeGetItem(STORAGE_KEYS.model) || "openai/gpt-oss-120b",
   aiMode: normalizeAiMode(safeGetItem(STORAGE_KEYS.aiMode)),
   skill: normalizeSkillId(safeGetItem(STORAGE_KEYS.skill)),
+  webSearch: safeGetItem(STORAGE_KEYS.webSearch) === "1",
   floatingBubbleEnabled: safeGetItem(STORAGE_KEYS.floatingBubble) !== "0",
   busy: false,
   controller: null,
@@ -1498,6 +1504,25 @@ function bindEvents() {
   // Send Message
   sendButton?.addEventListener("click", sendMessage);
 
+  // زر بحث الإنترنت (Web Search Toggle)
+  const webSearchToggle = document.getElementById("webSearchToggle");
+  const updateWebSearchToggle = () => {
+    if (!webSearchToggle) return;
+    webSearchToggle.classList.toggle("is-on", state.webSearch === true);
+    webSearchToggle.setAttribute("aria-pressed", state.webSearch === true ? "true" : "false");
+  };
+  updateWebSearchToggle();
+  webSearchToggle?.addEventListener("click", () => {
+    state.webSearch = !state.webSearch;
+    safeSetItem(STORAGE_KEYS.webSearch, state.webSearch ? "1" : "0");
+    updateWebSearchToggle();
+    showToast(
+      state.webSearch
+        ? "تم تفعيل بحث الإنترنت — سيبحث Aso AI في الويب قبل الإجابة ويعطيك المصادر."
+        : "تم إيقاف بحث الإنترنت."
+    );
+  });
+
   input?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -2378,14 +2403,19 @@ function applyDirectiveToLatestUser(messages, directive) {
   return cloned;
 }
 
-async function requestChatCompletion(model, messages, signal) {
+async function requestChatCompletion(model, messages, signal, options = {}) {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json"
     },
-    body: JSON.stringify({ model, messages, proCode: getProCode() || undefined }),
+    body: JSON.stringify({
+      model,
+      messages,
+      proCode: getProCode() || undefined,
+      web: options.web === true ? true : undefined
+    }),
     signal
   });
 
@@ -2625,7 +2655,9 @@ async function sendMessage() {
       model = MODELS.smart;
     }
 
-    const data = await requestChatCompletion(model, apiMessages, state.controller.signal);
+    const data = await requestChatCompletion(model, apiMessages, state.controller.signal, {
+      web: state.webSearch === true
+    });
     removeLoadingMessage(loadingId);
 
     let reply = typeof data.reply === "string" ? data.reply : "";
@@ -2650,7 +2682,10 @@ async function sendMessage() {
       model: typeof data.model === "string" ? data.model : model,
       provider: data.provider === "minimax" ? "minimax" : "groq",
       usage: data.usage && typeof data.usage === "object" ? data.usage : undefined,
-      notice: notice || undefined
+      notice: notice || undefined,
+      web: data.web && typeof data.web === "object"
+        ? { ok: data.web.ok === true, count: Number(data.web.count) || 0 }
+        : undefined
     });
 
     if (notice) {
@@ -2896,6 +2931,9 @@ function renderMessage(message, index) {
       if (Number.isFinite(totalTokens) && totalTokens >= 0) {
         parts.push(`الاستخدام: ${totalTokens.toLocaleString("ar-EG")} توكن`);
       }
+      if (message.web && message.web.count > 0) {
+        parts.push(`بحث الإنترنت: ${message.web.count.toLocaleString("ar-EG")} مصادر`);
+      }
 
       meta.textContent = parts.join(" • ");
       content.appendChild(meta);
@@ -2938,6 +2976,11 @@ function renderMessage(message, index) {
   wrapper.appendChild(avatar);
   wrapper.appendChild(content);
   chat.appendChild(wrapper);
+
+  // فحص حيّ للروابط الظاهرة في الرسالة (بطاقات الروابط)
+  if (typeof window !== "undefined" && window.AsoLinkCards && typeof window.AsoLinkCards.scheduleLinkChecks === "function") {
+    window.AsoLinkCards.scheduleLinkChecks(content);
+  }
 }
 
 function speakText(text) {
@@ -3035,6 +3078,11 @@ function renderMarkdown(text) {
     }
     return `<p>${trimmed.replace(/\n/g, "<br>")}</p>`;
   }).join("");
+
+  // بطاقات الروابط: كل رابط يتحول إلى بطاقة بفحص أمان للرابط
+  if (typeof window !== "undefined" && window.AsoLinkCards && typeof window.AsoLinkCards.replaceLinksWithCards === "function") {
+    html = window.AsoLinkCards.replaceLinksWithCards(html);
+  }
 
   return html;
 }

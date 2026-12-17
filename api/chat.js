@@ -11,6 +11,7 @@ const { safeEqual } = require("./_auth");
 const { applyCors } = require("./_cors");
 const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
 const skillsCatalog = require("../skills-catalog.js");
+const { searchWeb, buildSearchContext } = require("./_websearch");
 
 const GROQ_URL =
   "https://api.groq.com/openai/v1/chat/completions";
@@ -806,6 +807,57 @@ function applySkillsToMessages(messages) {
       const marker = `[سياق: هذه الرسالة السابقة أُرسلت ضمن مهارة «${skill.title}» في Aso AI.]`;
       message.content = injectText(message.content, marker);
     }
+  }
+
+  return cloned;
+}
+
+
+/* =========================================================
+   WEB SEARCH — ربط الذكاء الاصطناعي بالإنترنت
+   عند تفعيل web: true من الواجهة، يبحث الخادم حيًّا في
+   الإنترنت ويسقِي النتائج الموثّقة للنموذج ليعتمد عليها
+   ويعطي المستخدم روابط ومصادر فعلية.
+   ========================================================= */
+
+function extractLatestUserText(messages) {
+  if (!Array.isArray(messages)) return "";
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (!message || message.role !== "user") continue;
+    if (typeof message.content === "string") return message.content.slice(0, 300);
+    if (Array.isArray(message.content)) {
+      const part = message.content.find(
+        (p) => p && p.type === "text" && typeof p.text === "string"
+      );
+      if (part) return part.text.slice(0, 300);
+    }
+    return "";
+  }
+  return "";
+}
+
+function injectWebContext(messages, context) {
+  if (!context || !Array.isArray(messages)) return messages;
+  const cloned = messages.map((message) => {
+    if (!message || typeof message !== "object") return message;
+    return { ...message };
+  });
+
+  for (let i = cloned.length - 1; i >= 0; i--) {
+    const message = cloned[i];
+    if (!message || message.role !== "user") continue;
+
+    if (typeof message.content === "string") {
+      message.content = `${message.content}\n\n${context}`;
+    } else if (Array.isArray(message.content)) {
+      message.content = message.content.map((part) =>
+        part && part.type === "text" && typeof part.text === "string"
+          ? { ...part, text: `${part.text}\n\n${context}` }
+          : part
+      );
+    }
+    break;
   }
 
   return cloned;
@@ -1824,14 +1876,42 @@ module.exports =
             ];
 
 
+      /* ============================================================
+       * بحث الويب الحيّ — يُفعَّل بـ web: true من الواجهة:
+       * يبحث الخادم في الإنترنت فعليًا ويسقِي النتائج للنموذج
+       * ليعتمد عليها ويعطي المستخدم روابط ومصادر حقيقية.
+       * ============================================================ */
+
+      let webResult = null;
+      let webContext = "";
+
+      if (body.web === true || body.web === "true") {
+        const queryText = extractLatestUserText(messages);
+        if (queryText.trim()) {
+          try {
+            webResult = await searchWeb(queryText);
+            webContext = buildSearchContext(webResult);
+          } catch (searchError) {
+            console.warn("Aso AI web search failed, continuing without it:", searchError?.message);
+            webResult = null;
+            webContext = "";
+          }
+        }
+      }
+
+
       /*
        * حقن توجيه مهارة Aso AI (إن وُجدت) في الرسائل قبل إرسالها للمزود،
        * بعد التحقق من الكتالوج المشترك. لا يمكن للعميل تجاوز هذه الخطوة.
+       * ثم تُحقن نتائج بحث الويب (إن وُجدت) في آخر رسالة مستخدم.
        */
 
       const providerMessages =
-        applySkillsToMessages(
-          messages
+        injectWebContext(
+          applySkillsToMessages(
+            messages
+          ),
+          webContext
         );
 
 
@@ -2201,6 +2281,25 @@ module.exports =
               data?.usage
             ),
 
+          ...(webResult && webResult.ok
+            ? {
+                web: {
+                  ok: true,
+                  source: webResult.source,
+                  count: webResult.results.length,
+                  results: webResult.results
+                }
+              }
+            : webResult
+              ? {
+                  web: {
+                    ok: false,
+                    count: 0,
+                    results: []
+                  }
+                }
+              : {}),
+
           ...(billingFallback
             ? {
 
@@ -2273,5 +2372,7 @@ module.exports._test = {
   getProPlanCodes,
   isValidProCode,
   applySkillsToMessages,
+  extractLatestUserText,
+  injectWebContext,
   SYSTEM_PROMPT
 };

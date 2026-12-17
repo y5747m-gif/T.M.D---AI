@@ -46,19 +46,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   </noscript>
 
-  <!-- async: never blocks DOMContentLoaded, so the app boots without waiting
-       for this optional DOCX reader. app.js loads it on demand as well. -->
-  <script async src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <!-- قارئ DOCX (mammoth) يُحمَّل عند الطلب فقط من app.js عند فتح ملف Word —
+       لا نحمّله في كل زيارة لتخفيف حجم الصفحة. -->
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/seedance-studio.css">
+  <!-- الأنماط التالية لنوافذ/أقسام غير ظاهرة عند أول رسم (مودالات الاستوديو
+       والهوية) — تُحمَّل بلا حجب الرسم الأول (نفس أسلوب الخطوط أعلاه). -->
+  <link rel="stylesheet" href="/seedance-studio.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/floating-assistant.css">
-  <link rel="stylesheet" href="/eraser-studio.css">
-  <link rel="stylesheet" href="/dedication.css">
-  <link rel="stylesheet" href="/experience-2027.css">
+  <link rel="stylesheet" href="/eraser-studio.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/dedication.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/experience-2027.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/countdown-2027.css">
   <link rel="stylesheet" href="/year-countdown.css">
   <link rel="stylesheet" href="/landing-premium.css">
   <link rel="stylesheet" href="/skills-hub.css">
+  <link rel="stylesheet" href="/link-cards.css">
   <link rel="stylesheet" href="/brand-logo.css">
   <link rel="stylesheet" href="/idle-shutter.css">
 
@@ -561,6 +563,9 @@
             </div>
 
             <textarea class="input-area" id="input" rows="1" placeholder="اكتب رسالتك وأطلق شرارة الفكرة..." aria-label="رسالتك إلى Aso AI (آسو إي آي)" autocomplete="off" spellcheck="true"></textarea>
+            <button class="circle-button web-search-toggle" id="webSearchToggle" type="button" aria-pressed="false" aria-label="البحث في الإنترنت" title="بحث الإنترنت — يبحث Aso AI في الويب ويعطيك روابط ومصادر فعلية">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z"/><path d="M3.5 9h17m-17 6h17"/></svg>
+            </button>
             <button class="circle-button send-button" id="send" type="button" aria-label="إرسال" title="إرسال (Enter)">
               <svg class="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
             </button>
@@ -761,7 +766,7 @@
         <div class="dedication-message" id="dedicationMessage" aria-live="polite"></div>
         <footer class="dedication-signature">
           <span>من أخوكم اللي بيحبكم</span>
-          <button class="dedication-soul-trigger" id="soulVaultTrigger" type="button">ياسين عمرو</button>
+          <button class="dedication-soul-trigger" id="soulVaultTrigger" type="button" title="اضغط مطولًا لفتح الرسالة">ياسين عمرو</button>
         </footer>
         <div class="dedication-monogram" dir="ltr" aria-hidden="true"><span>Y</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.5 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></i><span>F</span></div>
       </div>
@@ -1184,6 +1189,7 @@
   <script defer src="/landing-premium.js"></script>
   <script defer src="/skills-catalog.js"></script>
   <script defer src="/skills-hub.js"></script>
+  <script defer src="/link-cards.js"></script>
   <script defer src="/dedication-lock.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/countdown-2027.js"></script>

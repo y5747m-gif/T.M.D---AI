@@ -1939,6 +1939,19 @@ select:focus-visible,
   transform: none;
 }
 
+/* زر بحث الإنترنت — إضاءة ذهبية عند التفعيل */
+.web-search-toggle.is-on {
+  color: var(--color-primary);
+  border-color: rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.14);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.12), 0 0 14px rgba(201, 162, 39, 0.25);
+}
+
+.web-search-toggle.is-on:hover {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.2);
+}
+
 .input-area {
   min-height: 42px;
   max-height: 180px;

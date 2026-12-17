@@ -30,6 +30,8 @@ const APP_SHELL = [
   "/skills-hub.css",
   "/skills-catalog.js",
   "/skills-hub.js",
+  "/link-cards.css",
+  "/link-cards.js",
   "/brand-logo.css",
   "/idle-shutter.css",
   "/idle-shutter.js",
