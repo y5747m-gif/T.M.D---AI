@@ -151,7 +151,7 @@ html {
 }
 
 body {
-  font-family: "Tajawal", "Cairo", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.65;
   direction: rtl;
@@ -164,7 +164,7 @@ body {
 
 h1, h2, h3, h4, h5, h6,
 .welcome-title, .section-title, .page-title, .brand-highlight {
-  font-family: "Cairo", "Tajawal", Inter, sans-serif;
+  font-family: "Tajawal", sans-serif;
   font-weight: 700;
 }
 
@@ -503,7 +503,7 @@ select:focus-visible,
   align-items: center;
   gap: 5px;
   color: var(--color-text);
-  font-family: "Space Grotesk", Inter, "Cairo", sans-serif;
+  font-family: "Space Grotesk", sans-serif;
   font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -615,7 +615,7 @@ select:focus-visible,
   border-radius: 6px;
   color: var(--color-subtle);
   background: var(--color-surface-soft);
-  font-family: Inter, monospace;
+  font-family: "Fira Code", ui-monospace, monospace;
   font-size: 0.64rem;
 }
 
@@ -1055,7 +1055,7 @@ select:focus-visible,
 }
 
 .brand-highlight--ar {
-  font-family: "Cairo", sans-serif !important;
+  font-family: "Tajawal", sans-serif !important;
   letter-spacing: 0 !important;
 }
 
@@ -1218,7 +1218,7 @@ select:focus-visible,
 .daily-mission__lock {
   align-self: center;
   color: var(--color-subtle);
-  font-family: Inter, sans-serif;
+  font-family: -apple-system, "Segoe UI", sans-serif;
   font-size: 0.58rem;
   font-weight: 700;
 }
@@ -1607,7 +1607,7 @@ select:focus-visible,
   border-bottom: 1px solid var(--color-border);
   color: var(--color-subtle);
   background: var(--color-surface-soft);
-  font-family: Inter, sans-serif;
+  font-family: -apple-system, "Segoe UI", sans-serif;
   font-size: 0.7rem;
 }
 
@@ -2997,7 +2997,7 @@ select:focus-visible,
 
 .dev-symbol {
   color: var(--color-primary);
-  font-family: Inter, sans-serif;
+  font-family: -apple-system, "Segoe UI", sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -3358,7 +3358,7 @@ select:focus-visible,
 
 .brand-highlight {
   display: inline-block;
-  font-family: "Space Grotesk", Inter, "Cairo", sans-serif;
+  font-family: "Space Grotesk", sans-serif;
   background: linear-gradient(110deg, #E8C766 0%, #E8C766 42%, #C9A227 78%, #E8C766 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -4096,7 +4096,7 @@ select:focus-visible,
 
 .trust-item strong {
   color: #b8b8b8;
-  font-family: "Space Grotesk", "Tajawal", Inter, sans-serif;
+  font-family: "Space Grotesk", "Tajawal", sans-serif;
   font-size: clamp(1rem, 2.4vw, 1.3rem);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -4181,7 +4181,7 @@ select:focus-visible,
 
 .pricing-price strong {
   color: var(--color-text);
-  font-family: "Space Grotesk", "Tajawal", Inter, sans-serif;
+  font-family: "Space Grotesk", "Tajawal", sans-serif;
   font-size: 2.3rem;
   font-weight: 700;
 }

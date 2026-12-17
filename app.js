@@ -94,9 +94,13 @@ function getSkillsCatalog() {
 }
 
 function normalizeSkillId(id) {
+  const raw = typeof id === "string" ? id.trim().toLowerCase() : "";
+  if (!raw || raw.length > 60 || !/^[a-z0-9-]+$/.test(raw)) return "";
   const catalog = getSkillsCatalog();
-  if (!catalog || typeof catalog.isValidSkillId !== "function") return "";
-  return catalog.isValidSkillId(id) ? String(id).trim().toLowerCase() : "";
+  // الكتالوج يُحمَّل عند الطلب: قبل تحميله نُبقي المعرّف السليم الشكل
+  // (الخادم يتحقق منه فعليًا عند الإرسال) حتى لا تُفقد المهارة المحفوظة.
+  if (!catalog || typeof catalog.isValidSkillId !== "function") return raw;
+  return catalog.isValidSkillId(raw) ? raw : "";
 }
 
 function activeSkill() {
@@ -1498,9 +1502,143 @@ function cacheElements() {
 
 
 /* =========================================================
+   6A. التحميل الكسول لمركز المهارات (تخفيف الإقلاع)
+   كتالوج المهارات (skills-catalog.js) وواجهة مركز المهارات
+   (skills-hub.js) يُحمَّلان عند أول حاجة فقط: فتح المركز،
+   أو وجود مهارة نشطة/شارة مهارة في رسائل محفوظة.
+   ========================================================= */
+let skillsHubLoadPromise = null;
+let skillsWarmStarted = false;
+
+function loadScriptOnce(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(false);
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
+
+function ensureSkillsHub() {
+  if (typeof window !== "undefined" && window.AsoSkillsHub && window.AsoSkills) {
+    return Promise.resolve(true);
+  }
+  if (skillsHubLoadPromise) return skillsHubLoadPromise;
+
+  const config = (typeof window !== "undefined" && window.AsoLazySkills) || {};
+  skillsHubLoadPromise = loadScriptOnce(config.catalog)
+    .then((ok) => (ok ? loadScriptOnce(config.hub) : false))
+    .then((ok) => {
+      if (!ok) skillsHubLoadPromise = null;
+      return ok;
+    });
+  return skillsHubLoadPromise;
+}
+
+/* تحميل دافئ مرة واحدة لإظهار شارات المهارات والشريحة النشطة */
+function warmSkillsOnce() {
+  if (skillsWarmStarted) return;
+  skillsWarmStarted = true;
+  ensureSkillsHub().then((ok) => {
+    if (!ok) {
+      skillsWarmStarted = false;
+      return;
+    }
+    updateSkillChip();
+    renderMessages();
+  });
+}
+
+
+/* =========================================================
+   6B. التحميل الكسول للاستوديوهات الثقيلة (تخفيف الإقلاع)
+   ممحاة الصور وفيديو Seedance لا يُحمَّلان إلا عند أول فتح
+   لأي زر يحمل data-open-eraser-studio / data-open-seedance-studio.
+   ========================================================= */
+const studioLoadPromises = {};
+
+function loadStudioScript(key) {
+  const src = (typeof window !== "undefined" && window.AsoLazyStudios && window.AsoLazyStudios[key]) || "";
+  if (!src) return Promise.resolve(false);
+  if (studioLoadPromises[key]) return studioLoadPromises[key];
+
+  studioLoadPromises[key] = new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => {
+      studioLoadPromises[key] = null;
+      showToast("تعذر تحميل الاستوديو — أعد المحاولة.", "error");
+      resolve(false);
+    };
+    document.head.appendChild(script);
+  });
+  return studioLoadPromises[key];
+}
+
+function bindLazyStudioTriggers() {
+  const entries = [
+    { key: "eraser", selector: "[data-open-eraser-studio]" },
+    { key: "seedance", selector: "[data-open-seedance-studio]" }
+  ];
+
+  for (const entry of entries) {
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      const button = target && typeof target.closest === "function"
+        ? target.closest(entry.selector)
+        : null;
+      if (!button) return;
+
+      // الاستوديو محمَّل مسبقًا؟ معالجه النقرة بنفسه، لا نتدخل.
+      if (document.documentElement.dataset["asoStudio_" + entry.key] === "ready") return;
+      if (button.dataset.asoStudioLoading === "1") return;
+
+      button.dataset.asoStudioLoading = "1";
+      loadStudioScript(entry.key).then((ok) => {
+        delete button.dataset.asoStudioLoading;
+        if (!ok) return;
+        document.documentElement.dataset["asoStudio_" + entry.key] = "ready";
+        // أعد إطلاق النقرة: الاستوديو يملك الآن معالجًا للزر فيفتح فورًا.
+        button.click();
+      });
+    });
+  }
+}
+
+
+/* =========================================================
    7. EVENTS BINDING
    ========================================================= */
 function bindEvents() {
+  // تحميل الاستوديوهات عند الطلب
+  bindLazyStudioTriggers();
+
+  // مركز المهارات: يُحمَّل عند أول فتح ثم تُفتح النافذة مباشرة
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    const trigger = target && typeof target.closest === "function"
+      ? target.closest("[data-open-skills-hub], #openSkillsHubBtn")
+      : null;
+    if (!trigger) return;
+    if (window.AsoSkillsHub) return; // محمَّل — معالجه يفتح النافذة
+    if (document.documentElement.dataset.asoSkillsHub === "loading") return;
+
+    document.documentElement.dataset.asoSkillsHub = "loading";
+    ensureSkillsHub().then((ok) => {
+      delete document.documentElement.dataset.asoSkillsHub;
+      if (!ok) {
+        showToast("تعذر تحميل مركز المهارات — أعد المحاولة.", "error");
+        return;
+      }
+      window.AsoSkillsHub?.open?.();
+    });
+  });
+
   // Send Message
   sendButton?.addEventListener("click", sendMessage);
 
@@ -1847,6 +1985,10 @@ function updateSkillChip() {
   const skill = activeSkill();
   if (!slot) return;
   if (!skill) {
+    // مهارة محفوظة والكتالوج يُحمَّل عند الطلب — حمّله ثم أعد العرض.
+    if (state.skill && !getSkillsCatalog()) {
+      warmSkillsOnce();
+    }
     slot.hidden = true;
     slot.innerHTML = "";
     return;
@@ -2840,6 +2982,11 @@ function renderMessages() {
   if (welcome) welcome.style.display = "none";
   state.messages.forEach(renderMessage);
   scrollToBottom();
+
+  // رسائل بشارات مهارات والكتالوج لم يُحمَّل بعد؟ حمّله لإظهار الشارات.
+  if (!getSkillsCatalog() && state.messages.some((m) => m && m.skill)) {
+    warmSkillsOnce();
+  }
 }
 
 function renderMessage(message, index) {

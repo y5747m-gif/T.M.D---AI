@@ -34,7 +34,7 @@ body {
   gap: 10px;
   color: var(--color-text);
   text-decoration: none;
-  font: 700 0.96rem/1 Inter, "Cairo", sans-serif;
+  font: 700 0.96rem/1 "Tajawal", sans-serif;
   letter-spacing: 0.04em;
   direction: ltr;
 }
@@ -60,7 +60,7 @@ body {
 }
 
 .brand-row-ar {
-  font-family: "Cairo", sans-serif;
+  font-family: "Tajawal", sans-serif;
   font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -293,7 +293,7 @@ body {
   border-radius: 50%;
   color: var(--color-primary);
   background: rgba(201, 162, 39, 0.08);
-  font: 600 0.68rem/1 Inter, sans-serif;
+  font: 600 0.68rem/1 -apple-system, "Segoe UI", sans-serif;
 }
 
 .faq-item p {
@@ -341,7 +341,7 @@ body {
 .err-code {
   margin: 0 0 12px !important;
   color: var(--color-primary) !important;
-  font: 700 clamp(4rem, 14vw, 7.5rem)/1 Inter, sans-serif !important;
+  font: 700 clamp(4rem, 14vw, 7.5rem)/1 -apple-system, "Segoe UI", sans-serif !important;
   letter-spacing: -0.06em;
 }
 

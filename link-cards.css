@@ -71,7 +71,7 @@ a.aso-link-card:focus-visible {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-family: "Inter", "Fira Code", monospace;
+  font-family: "Fira Code", ui-monospace, monospace;
 }
 
 .aso-link-card__reasons {

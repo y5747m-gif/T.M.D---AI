@@ -36,7 +36,7 @@
 .year-countdown__tile { position: relative; display: flex; min-height: 104px; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; border: 1px solid rgba(232, 199, 102, .18); border-radius: 17px; background: rgba(18, 16, 12, .72); box-shadow: inset 0 1px rgba(255, 243, 205, .1), 0 10px 24px rgba(0, 0, 0, .22); }
 .year-countdown__tile::before { content: ""; position: absolute; inset: 0; opacity: .9; pointer-events: none; }
 .year-countdown__tile strong, .year-countdown__tile span { position: relative; }
-.year-countdown__tile strong { font-family: "Space Grotesk", "Inter", sans-serif; font-size: clamp(1.65rem, 5vw, 2.6rem); font-weight: 600; line-height: 1.05; letter-spacing: -.06em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 20px rgba(232, 199, 102, .28); }
+.year-countdown__tile strong { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.65rem, 5vw, 2.6rem); font-weight: 600; line-height: 1.05; letter-spacing: -.06em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 20px rgba(232, 199, 102, .28); }
 .year-countdown__tile span { margin-top: 7px; color: rgba(246, 238, 216, .76); font-size: .7rem; }
 .year-countdown__tile--days::before { background: radial-gradient(ellipse at 15% 4%, rgba(255,212,89,.5), transparent 58%), linear-gradient(140deg, rgba(201,162,39,.26), transparent 70%); }
 .year-countdown__tile--hours::before { background: radial-gradient(ellipse at 90% 12%, rgba(255,236,178,.42), transparent 58%), linear-gradient(140deg, rgba(232,199,102,.24), transparent 75%); }

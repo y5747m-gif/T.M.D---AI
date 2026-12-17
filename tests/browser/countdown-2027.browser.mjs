@@ -106,7 +106,14 @@ window.matchMedia = window.matchMedia || ((query) => ({
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-await wait(450);
+// jsdom يبني الـ DOM ويحمّل السكربتات المؤجلة بشكل غير متزامن (قد يتأخر
+// DOMContentLoaded ~ثانية)، لذا نستطلع فتح المقدمة تلقائيًا حتى 3 ثوانٍ بدل
+// انتظار ثابت قصير كان يسبق الفتح الحقيقي ويقلب الفحوصات الأربعة الأولى.
+for (let i = 0; i < 60; i += 1) {
+  const probe = document.getElementById("countdownExperience");
+  if (probe && !probe.hidden) break;
+  await wait(50);
+}
 
 const overlay = document.getElementById("countdownExperience");
 const app = document.getElementById("appContainer");
