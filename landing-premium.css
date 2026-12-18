@@ -1,6 +1,6 @@
 /* Aso AI — a restrained, black and gold front door to the existing assistant. */
 #appContainer[hidden], .premium-landing[hidden] { display: none !important; }
-.premium-landing { position: fixed; inset: 0; z-index: 20; overflow-y: auto; color: #f5f3ef; background: #080808; direction: ltr; font-family: Cairo, Tajawal, Arial, sans-serif; }
+.premium-landing { position: fixed; inset: 0; z-index: 20; overflow-y: auto; color: #f5f3ef; background: #080808; direction: ltr; font-family: Tajawal, Arial, sans-serif; }
 .premium-landing::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 52% 40%, transparent 15%, #080808 78%), repeating-linear-gradient(137deg, transparent 0 138px, rgba(216,180,111,.055) 139px, transparent 140px 153px), radial-gradient(ellipse at 95% 92%, rgba(130,96,42,.12), transparent 33%), linear-gradient(132deg,#090909,#0e0d0c 55%,#070707); }
 .premium-header, .premium-main { position: relative; z-index: 1; }
 .premium-header { min-height: 135px; padding: 24px max(6vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: 36px; border-bottom: 1px solid rgba(216,180,111,.36); }

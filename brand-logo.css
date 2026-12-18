@@ -141,7 +141,7 @@
 
 .premium-brand .premium-brand-name {
   color: #f3eee0;
-  font-family: "Space Grotesk", "Inter", Georgia, serif;
+  font-family: "Space Grotesk", Georgia, serif;
   font-size: clamp(1.25rem, 2vw, 1.7rem);
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -157,7 +157,7 @@
   padding-inline-start: 11px;
   border-inline-start: 1px solid rgba(201, 162, 39, 0.32);
   color: #c9a227;
-  font-family: "Cairo", "Tajawal", sans-serif;
+  font-family: "Tajawal", sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0;

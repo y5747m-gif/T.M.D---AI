@@ -574,7 +574,20 @@
       "<pre><code>" + code.trim() + "</code></pre>");
     html = html.replace(/`([^`\n]+)`/g, "<code>$1</code>");
     html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    // بطاقات الروابط مع فحص الأمان لكل رابط
+    if (window.AsoLinkCards && typeof window.AsoLinkCards.replaceLinksWithCards === "function") {
+      html = window.AsoLinkCards.replaceLinksWithCards(html);
+    }
     return html;
+  }
+
+  /* قراءة إعداد بحث الإنترنت المشترك مع الواجهة الرئيسية */
+  function readWebSearchFlag() {
+    try {
+      return window.localStorage.getItem("tmd_web_search") === "1";
+    } catch (err) {
+      return false;
+    }
   }
 
   function scrollDown() {
@@ -618,6 +631,10 @@
     body.innerHTML = renderRich(message.content || "");
     node.appendChild(body);
     el.body.appendChild(node);
+    // فحص حيّ للروابط في الرسائل العائمة
+    if (window.AsoLinkCards && typeof window.AsoLinkCards.scheduleLinkChecks === "function") {
+      window.AsoLinkCards.scheduleLinkChecks(body);
+    }
     return node;
   }
 
@@ -1320,7 +1337,8 @@
         body: JSON.stringify({
           model: image ? VISION_MODEL : (useMiniMax ? MINIMAX_MODEL : TEXT_MODEL),
           messages: buildApiMessages(image),
-          proCode: plan.proCode() || undefined
+          proCode: plan.proCode() || undefined,
+          web: readWebSearchFlag() || undefined
         }),
         signal: state.controller.signal
       });

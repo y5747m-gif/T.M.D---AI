@@ -179,7 +179,7 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   gap: 8px;
   margin: 0 0 10px;
   color: #E8C766;
-  font: 700 0.66rem/1.4 Inter, "Cairo", sans-serif;
+  font: 700 0.66rem/1.4 "Tajawal", sans-serif;
   letter-spacing: 0.2em;
 }
 .light-experience__eyebrow span { width: 5px; height: 5px; border-radius: 50%; background: #E8C766; box-shadow: 0 0 11px rgba(232, 199, 102, 0.7); }

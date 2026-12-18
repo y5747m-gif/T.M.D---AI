@@ -73,8 +73,12 @@ test("Skills Hub UI + shared catalog are wired into index.html and the PWA shell
   for (const id of ["skillsHub", "skillsHubGrid", "skillsHubFilters", "skillsHubSearch", "skillsHubApply", "openSkillsHubBtn", "activeSkillSlot"]) {
     assert.match(indexHtml, new RegExp(`id="${id}"`), `index.html must expose #${id}`);
   }
-  assert.match(indexHtml, /<script defer src="\/skills-catalog\.js"><\/script>/);
-  assert.match(indexHtml, /<script defer src="\/skills-hub\.js"><\/script>/);
+  // The heavy catalog + hub load on demand (boot stays light): the page wires
+  // the lazy paths and app.js owns the loader that fetches them in order.
+  assert.match(indexHtml, /catalog: "\/skills-catalog\.js"/);
+  assert.match(indexHtml, /hub: "\/skills-hub\.js"/);
+  assert.match(appJs, /function ensureSkillsHub\(\)/);
+  assert.match(appJs, /AsoLazySkills/);
   assert.match(indexHtml, /<link rel="stylesheet" href="\/skills-hub\.css">/);
   assert.match(indexHtml, /data-open-skills-hub/);
 
@@ -89,11 +93,17 @@ test("Skills Hub UI + shared catalog are wired into index.html and the PWA shell
   assert.match(appJs, /aso:skill-applied/);
   assert.match(appJs, /skill: activeSkillId \|\| undefined/);
 
-  // The hub must be part of the offline shell, and every precached file must exist.
+  // The hub CSS is precached; the lazy JS pair is cached on first use by the
+  // service worker's stale-while-revalidate runtime (offline after first open).
   const shellMatch = sw.match(/const APP_SHELL\s*=\s*\[([\s\S]*?)\];/);
   assert.ok(shellMatch, "APP_SHELL must exist");
-  for (const asset of ["skills-hub.css", "skills-hub.js", "skills-catalog.js", "brand-logo.css", "images/logo-mark.svg"]) {
+  for (const asset of ["skills-hub.css", "brand-logo.css", "images/logo-mark.svg"]) {
     assert.ok(shellMatch[1].includes(`/${asset}`), `${asset} must be precached`);
+    assert.ok(fs.existsSync(path.join(ROOT, asset)), `${asset} must exist on disk`);
+  }
+  assert.doesNotMatch(shellMatch[1], /skills-catalog\.js/, "the heavy catalog must not be precached");
+  assert.match(sw, /staleWhileRevalidate/, "lazy JS must be runtime-cached for offline use");
+  for (const asset of ["skills-catalog.js", "skills-hub.js"]) {
     assert.ok(fs.existsSync(path.join(ROOT, asset)), `${asset} must exist on disk`);
   }
 });

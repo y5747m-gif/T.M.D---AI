@@ -345,7 +345,7 @@
   gap: 9px;
   margin-top: 21px;
   color: rgba(251, 250, 247, 0.72);
-  font-family: Inter, sans-serif;
+  font-family: -apple-system, "Segoe UI", sans-serif;
   font-size: 0.65rem;
   letter-spacing: 0.14em;
 }
@@ -470,7 +470,7 @@
   outline: 0;
   color: #fff;
   background: rgba(10, 10, 10, 0.64);
-  font: 600 1rem/1.4 Inter, "Cairo", sans-serif;
+  font: 600 1rem/1.4 "Tajawal", sans-serif;
   letter-spacing: 0.04em;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -489,7 +489,7 @@
   color: #E8C766;
   background: transparent;
   cursor: pointer;
-  font: 700 0.75rem "Cairo", sans-serif;
+  font: 700 0.75rem "Tajawal", sans-serif;
 }
 .dedication-password-toggle:hover { background: rgba(232, 199, 102, 0.12); }
 .dedication-password-error {
@@ -512,7 +512,7 @@
   background: linear-gradient(105deg, #F5EED9, #E8C766 55%, #E8C766);
   box-shadow: 0 8px 22px rgba(201, 162, 39, 0.2);
   cursor: pointer;
-  font: 800 0.93rem "Cairo", sans-serif;
+  font: 800 0.93rem "Tajawal", sans-serif;
   transition: transform 160ms ease, filter 160ms ease;
 }
 .dedication-unlock:hover { transform: translateY(-1px); filter: brightness(1.04); }

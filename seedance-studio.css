@@ -282,7 +282,7 @@
   border-radius: 9px;
   color: var(--color-cyan);
   background: rgba(201, 162, 39, 0.1);
-  font-family: Inter, sans-serif;
+  font-family: -apple-system, "Segoe UI", sans-serif;
   font-size: 0.85rem;
 }
 
