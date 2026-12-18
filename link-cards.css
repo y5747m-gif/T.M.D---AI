@@ -187,3 +187,25 @@ a.aso-link-card:focus-visible {
     text-overflow: ellipsis;
   }
 }
+
+.aso-link-card__image {
+  width: 88px;
+  height: 72px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.aso-link-card__description {
+  font-size: .8rem;
+  line-height: 1.55;
+  opacity: .82;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.aso-link-card__description[hidden] { display: none; }
+@media (max-width: 480px) {
+  .aso-link-card__image { width: 60px; height: 60px; }
+  .aso-link-card { flex-wrap: wrap; }
+}
