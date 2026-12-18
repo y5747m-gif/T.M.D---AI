@@ -3185,10 +3185,11 @@ function createCompetitionChoiceActions() {
 function renderMarkdown(text) {
   let html = escapeHTML(text);
 
-  // Multi-line code blocks
+  // Preserve code verbatim while formatting prose.
+  const codeBlocks = [];
   html = html.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (match, lang, code) => {
     const displayLang = lang || "code";
-    return `
+    const block = `
       <div class="code-block-wrapper">
         <div class="code-header">
           <span>${displayLang}</span>
@@ -3197,6 +3198,9 @@ function renderMarkdown(text) {
         <pre><code class="language-${displayLang}">${code.trim()}</code></pre>
       </div>
     `;
+    const token = "\u0000BLOCK" + codeBlocks.length + "\u0000";
+    codeBlocks.push(block);
+    return token;
   });
 
   // Inline code
@@ -3211,7 +3215,10 @@ function renderMarkdown(text) {
   html = html.replace(/^## (.*$)/gim, "<h2>$1</h2>");
   html = html.replace(/^# (.*$)/gim, "<h1>$1</h1>");
 
-  // Unordered list
+  // Ordered and unordered lists
+  html = html.replace(/^\s*\d+[.)]\s+(.*$)/gim, "<oli>$1</oli>");
+  html = html.replace(/(<oli>.*<\/oli>)/gim, "<ol>$1</ol>");
+  html = html.replace(/<\/ol>\s*<ol>/gim, "").replace(/<\/?oli>/g, tag => tag.replace("oli", "li"));
   html = html.replace(/^\s*[-*]\s+(.*$)/gim, "<li>$1</li>");
   html = html.replace(/(<li>.*<\/li>)/gim, "<ul>$1</ul>");
   html = html.replace(/<\/ul>\s*<ul>/gim, "");
@@ -3220,11 +3227,13 @@ function renderMarkdown(text) {
   const paragraphs = html.split(/\n\n+/);
   html = paragraphs.map(p => {
     const trimmed = p.trim();
-    if (trimmed.startsWith("<h") || trimmed.startsWith("<ul") || trimmed.startsWith("<div")) {
+    if (trimmed.startsWith("\u0000BLOCK") || trimmed.startsWith("<h") || trimmed.startsWith("<ul") || trimmed.startsWith("<ol") || trimmed.startsWith("<div")) {
       return trimmed;
     }
     return `<p>${trimmed.replace(/\n/g, "<br>")}</p>`;
   }).join("");
+
+  html = html.replace(/\u0000BLOCK(\d+)\u0000/g, (_, index) => codeBlocks[Number(index)] || "");
 
   // بطاقات الروابط: كل رابط يتحول إلى بطاقة بفحص أمان للرابط
   if (typeof window !== "undefined" && window.AsoLinkCards && typeof window.AsoLinkCards.replaceLinksWithCards === "function") {

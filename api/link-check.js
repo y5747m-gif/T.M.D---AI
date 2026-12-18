@@ -9,6 +9,8 @@
 
 const dns = require("node:dns").promises;
 const net = require("node:net");
+const http = require("node:http");
+const https = require("node:https");
 const { applyCors } = require("./_cors");
 const { enforceRateLimit } = require("./_ratelimit");
 
@@ -35,7 +37,8 @@ function isPrivateIPv4(ip) {
   if (a === 192 && b === 168) return true;                           // 192.168/16
   if (a === 100 && b >= 64 && b <= 127) return true;                 // 100.64/10 (CGNAT)
   if (a === 192 && b === 0) return true;                             // 192.0.0/24 + 192.0.2/24
-  if (a === 198 && (b === 18 || b === 19)) return true;              // 198.18/15
+  if (a === 198 && (b === 18 || b === 19 || b === 51)) return true;
+  if (a === 203 && b === 0) return true;              // 198.18/15
   if (a >= 224) return true;                                         // multicast + reserved
   return false;
 }
@@ -43,6 +46,8 @@ function isPrivateIPv4(ip) {
 function isPrivateIPv6(ip) {
   const normalized = ip.toLowerCase().replace(/^\[|\]$/g, "");
   if (normalized === "::1" || normalized === "::") return true;
+  // Only globally routable unicast IPv6 (2000::/3) is eligible.
+  if (!/^[23][0-9a-f]{0,3}:/.test(normalized)) return true;
   if (normalized.startsWith("fc") || normalized.startsWith("fd")) return true;  // fc00::/7
   if (normalized.startsWith("fe8") || normalized.startsWith("fe9") ||
       normalized.startsWith("fea") || normalized.startsWith("feb")) return true; // fe80::/10
@@ -74,6 +79,7 @@ function parseSafeUrl(raw) {
   if (!ALLOWED_PROTOCOLS.has(parsed.protocol)) {
     return { ok: false, error: "لا يُقبل إلا روابط http وhttps." };
   }
+  if (parsed.username || parsed.password) return { ok: false, error: "بيانات الدخول داخل الرابط غير مسموحة." };
   if (!ALLOWED_PORTS.has(parsed.port)) {
     return { ok: false, error: "المنفذ المستخدم غير مسموح للفحص." };
   }
@@ -117,47 +123,78 @@ async function assertPublicHost(hostname) {
 }
 
 /* ---------- الفحص الحيّ ---------- */
-async function probeUrl(parsedUrl) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
-  const headers = {
-    "User-Agent": "Aso-LinkCheck/1.0 (+https://t-m-d-ai.vercel.app)",
-    "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
-  };
+function decodeMetadata(value) {
+  return String(value || "").replace(/<[^>]*>/g, " ")
+    .replace(/&(?:amp|quot|lt|gt|#39|#x27);/gi, entity => ({"&amp;":"&", "&quot;":'"', "&lt;":"<", "&gt;":">", "&#39;":"'", "&#x27;":"'"})[entity.toLowerCase()] || "")
+    .replace(/\s+/g, " ").trim();
+}
 
-  try {
-    let response = await fetch(parsedUrl.href, {
-      method: "HEAD",
-      redirect: "follow",
-      signal: controller.signal,
-      headers
-    });
-
-    // بعض الخوادم ترفض HEAD — جرّب GET محدودًا
-    if (response.status === 405 || response.status === 501 || response.status === 403) {
-      response = await fetch(parsedUrl.href, {
-        method: "GET",
-        redirect: "follow",
-        signal: controller.signal,
-        headers: { ...headers, Range: "bytes=0-0" }
-      });
+function extractMetadata(html, pageUrl) {
+  const tags = {};
+  for (const match of html.matchAll(/<meta\s+[^>]*>/gi)) {
+    const attrs = {};
+    for (const attr of match[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
+      attrs[attr[1].toLowerCase()] = attr[2] ?? attr[3] ?? attr[4];
     }
-
-    return {
-      alive: response.ok || (response.status >= 300 && response.status < 400),
-      status: response.status,
-      contentType: (response.headers.get("content-type") || "").split(";")[0].trim() || undefined
-    };
-  } catch (error) {
-    const aborted = error && (error.name === "AbortError" || String(error.message).includes("abort"));
-    return {
-      alive: false,
-      status: 0,
-      error: aborted ? "انتهت مهلة الفحص." : "تعذر الاتصال بالرابط."
-    };
-  } finally {
-    clearTimeout(timer);
+    const key = (attrs.property || attrs.name || "").toLowerCase();
+    if (key && attrs.content && !tags[key]) tags[key] = decodeMetadata(attrs.content);
   }
+  const titleTag = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const metadata = {
+    title: (tags["og:title"] || tags["twitter:title"] || decodeMetadata(titleTag && titleTag[1])).slice(0, 180),
+    description: (tags["og:description"] || tags["twitter:description"] || tags.description || "").slice(0, 300)
+  };
+  try {
+    const image = new URL(tags["og:image"] || tags["twitter:image"] || "", pageUrl);
+    const page = new URL(pageUrl);
+    // Do not let a page cause the browser to request an unrelated or local host.
+    if ((tags["og:image"] || tags["twitter:image"]) && image.protocol === "https:" && image.hostname === page.hostname && !image.username && !image.password && !image.port) metadata.image = image.href;
+  } catch { /* preview without image */ }
+  return metadata;
+}
+
+/* Pin DNS for the actual connection. Redirects are not followed: each new
+   destination would otherwise need the same validation and DNS pinning. */
+async function probeUrl(parsedUrl) {
+  const host = parsedUrl.hostname.replace(/^\[|\]$/g, "");
+  let addresses;
+  try {
+    addresses = net.isIP(host) ? [{ address: host, family: net.isIP(host) }] : await dns.lookup(host, { all: true });
+  } catch { return { alive: false, status: 0, error: "تعذر حل اسم النطاق." }; }
+  if (!addresses.length || addresses.some(entry => isPrivateAddress(entry.address))) {
+    return { alive: false, status: 0, error: "النطاق يشير إلى عنوان داخلي." };
+  }
+  return new Promise(resolve => {
+    const client = parsedUrl.protocol === "https:" ? https : http;
+    let done = false;
+    let timer;
+    const finish = result => { if (!done) { done = true; clearTimeout(timer); resolve(result); } };
+    const request = client.get(parsedUrl, {
+      lookup: (_hostname, _options, callback) => callback(null, addresses[0].address, addresses[0].family),
+      headers: { "User-Agent": "Aso-LinkCheck/1.0", "Accept": "text/html,application/xhtml+xml" },
+      timeout: CHECK_TIMEOUT_MS
+    }, response => {
+      const status = response.statusCode || 0;
+      const contentType = (response.headers["content-type"] || "").split(";")[0].trim();
+      const result = { alive: status >= 200 && status < 400, status, contentType };
+      if (status < 200 || status >= 300 || !/^(text\/html|application\/xhtml\+xml)$/i.test(contentType)) {
+        response.destroy(); finish(result); return;
+      }
+      let size = 0;
+      const chunks = [];
+      response.on("data", chunk => {
+        const remaining = 262144 - size;
+        if (remaining > 0) chunks.push(chunk.subarray(0, remaining));
+        size += chunk.length;
+        if (size >= 262144) { response.destroy(); finish({ ...result, preview: extractMetadata(Buffer.concat(chunks).toString("utf8"), parsedUrl.href) }); }
+      });
+      response.on("end", () => finish({ ...result, preview: extractMetadata(Buffer.concat(chunks).toString("utf8"), parsedUrl.href) }));
+      response.on("error", () => finish(result));
+    });
+    timer = setTimeout(() => request.destroy(), CHECK_TIMEOUT_MS);
+    request.on("timeout", () => request.destroy());
+    request.on("error", () => finish({ alive: false, status: 0, error: "تعذر الاتصال بالرابط." }));
+  });
 }
 
 /* =========================================================
@@ -202,6 +239,7 @@ module.exports = async function handler(req, res) {
       alive: result.alive,
       status: result.status,
       contentType: result.contentType,
+      preview: result.preview,
       error: result.error
     });
   } catch (error) {
@@ -216,5 +254,6 @@ module.exports._test = {
   isPrivateIPv4,
   isPrivateIPv6,
   isPrivateAddress,
-  assertPublicHost
+  assertPublicHost,
+  extractMetadata
 };

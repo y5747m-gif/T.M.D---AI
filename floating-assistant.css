@@ -1355,3 +1355,6 @@ html:has(.tmd-assistant-page.tmd-android-overlay) {
     animation: none !important;
   }
 }
+
+.tmd-msg--ai > div { line-height: 1.85; overflow-wrap: anywhere; }
+.tmd-rich-heading { display: block; margin: .7em 0 .25em; font-size: 1.05em; }

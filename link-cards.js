@@ -179,6 +179,7 @@
       "</span>" +
       '<span class="aso-link-card__body">' +
         '<span class="aso-link-card__title">' + safeLabel + "</span>" +
+        '<span class="aso-link-card__description" data-link-description hidden></span>' +
         '<span class="aso-link-card__url">' + safeDisplay + "</span>" +
         reasons +
       "</span>" +
@@ -278,9 +279,10 @@
         .then(function (res) { return res.json(); })
         .then(function (data) {
           return {
-            alive: Boolean(data && data.alive),
+            alive: data && data.ok && typeof data.alive === "boolean" ? data.alive : null,
             status: data && typeof data.status === "number" ? data.status : 0,
-            checked: true
+            checked: true,
+            preview: data && data.ok && data.preview
           };
         })
         .catch(function () {
@@ -305,6 +307,31 @@
     const level = cardEl.getAttribute("data-level");
     if (level === "danger") return; // لا نحسّن وضع الرابط المشبوه
 
+    if (result.preview && typeof result.preview === "object") {
+      const title = cardEl.querySelector(".aso-link-card__title");
+      const description = cardEl.querySelector("[data-link-description]");
+      if (title && typeof result.preview.title === "string" && result.preview.title) title.textContent = result.preview.title;
+      if (description && typeof result.preview.description === "string" && result.preview.description) {
+        description.textContent = result.preview.description;
+        description.hidden = false;
+      }
+      if (typeof result.preview.image === "string") {
+        try {
+          const imageUrl = new URL(result.preview.image);
+          const pageUrl = new URL(cardEl.getAttribute("data-url"));
+          if (imageUrl.protocol === "https:" && imageUrl.hostname === pageUrl.hostname && !imageUrl.port && !imageUrl.username && !imageUrl.password) {
+            const image = document.createElement("img");
+            image.className = "aso-link-card__image";
+            image.alt = "";
+            image.loading = "lazy";
+            image.referrerPolicy = "no-referrer";
+            image.onerror = function () { image.remove(); };
+            image.src = imageUrl.href;
+            cardEl.insertBefore(image, cardEl.firstChild);
+          }
+        } catch { /* retain the text-only card */ }
+      }
+    }
     const label = statusEl.querySelector(".aso-link-card__status-label");
     const icon = statusEl.querySelector(".aso-link-card__status-icon");
     if (result.alive === true) {

@@ -574,6 +574,8 @@
       "<pre><code>" + code.trim() + "</code></pre>");
     html = html.replace(/`([^`\n]+)`/g, "<code>$1</code>");
     html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/^#{1,3}\s+(.+)$/gm, "<strong class=\"tmd-rich-heading\">$1</strong>");
+    html = html.replace(/^\s*[-*]\s+(.+)$/gm, "• $1");
     // بطاقات الروابط مع فحص الأمان لكل رابط
     if (window.AsoLinkCards && typeof window.AsoLinkCards.replaceLinksWithCards === "function") {
       html = window.AsoLinkCards.replaceLinksWithCards(html);
