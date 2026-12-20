@@ -311,6 +311,18 @@
 
       <section class="chat" id="chat" aria-live="polite">
         <div class="welcome" id="welcome">
+          <section class="pwa-welcome-promo" id="pwaInstallWelcome" aria-labelledby="pwaInstallWelcomeTitle">
+            <span class="pwa-welcome-promo__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 5.5h6M10 18.5h4M12 8v5m0 0 2-2m-2 2-2-2"/></svg></span>
+            <div class="pwa-welcome-promo__copy">
+              <strong id="pwaInstallWelcomeTitle">ثبّت آسو إي آي على هاتفك</strong>
+              <p>افتحه كتطبيق سريع من الشاشة الرئيسية، واستمر في المحادثة وتحليل الصور بدون البحث عن الموقع كل مرة.</p>
+            </div>
+            <div class="pwa-welcome-promo__actions">
+              <button class="pwa-welcome-promo__install" id="installWelcomeBtn" type="button">تثبيت التطبيق</button>
+              <button class="pwa-welcome-promo__dismiss" id="dismissInstallWelcomeBtn" type="button">ليس الآن</button>
+            </div>
+          </section>
+
           <div class="cosmic-logo cosmic-logo--hero" role="img" aria-label="شعار Aso AI — آسو إي آي">
             <div class="cosmic-halo"></div>
             <div class="cosmic-ring ring-1"></div>
@@ -1048,7 +1060,7 @@
   <svg width="0" height="0" class="aso-sprite" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="asoMarkGold" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4D2"/><stop offset=".42" stop-color="#E8C766"/><stop offset="1" stop-color="#A68230"/></linearGradient><radialGradient id="asoMarkPlate" cx=".32" cy=".22" r=".9"><stop offset="0" stop-color="#24211A"/><stop offset=".6" stop-color="#111110"/><stop offset="1" stop-color="#080808"/></radialGradient><symbol id="aso-mark-prism" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#asoMarkPlate)"/><circle cx="50" cy="50" r="47" fill="none" stroke="url(#asoMarkGold)" stroke-width="1.6" stroke-opacity=".85"/><circle cx="50" cy="50" r="33" fill="none" stroke="url(#asoMarkGold)" stroke-width=".8" stroke-opacity=".28"/><path d="M50 13 57.5 42.5 87 50 57.5 57.5 50 87 42.5 57.5 13 50 42.5 42.5Z" fill="url(#asoMarkGold)"/><path d="M50 27 61 39 73 50 61 61 50 73 39 61 27 50 39 39Z" fill="url(#asoMarkGold)" fill-opacity=".18"/><circle cx="50" cy="50" r="6.4" fill="#0B0B0B" stroke="url(#asoMarkGold)" stroke-width="1.1"/><circle cx="50" cy="50" r="2.2" fill="#FDF4D8"/><circle cx="81" cy="19" r="1.6" fill="#F3DDA4"/><circle cx="19" cy="27" r="1.1" fill="#E8C766" fill-opacity=".8"/></symbol></defs></svg>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <input type="file" id="imageInput" accept="image/*" hidden>
+  <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
   <input type="file" id="documentInput" accept=".pdf,.docx,.txt,.md,.js,.json,.html,.htm,.css,.py,.csv,.xml,.yaml,.yml,.log" hidden>
 
   <script>

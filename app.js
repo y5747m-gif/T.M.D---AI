@@ -1281,6 +1281,7 @@ let plusButton, plusMenu;
 let documentInput, imageInput;
 let addImageButton, analyzeDocumentButton, imageEditButton;
 let imagePreviewContainer, imagePreview, imageFileName, imageModeLabel, attachmentSize, removeImage;
+let imageSelectionVersion = 0;
 let historyList, newChat;
 let settingsBtn, modalBackdrop, modalClose;
 let themeSelect, modelSelect, modelName, floatBubbleToggle;
@@ -2189,46 +2190,64 @@ function closePlusMenu() {
 /* =========================================================
    11. IMAGE SELECTION & PREPARATION
    ========================================================= */
+const ALLOWED_ANALYSIS_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif"
+]);
+const MAX_ANALYSIS_IMAGE_BYTES = 12 * 1024 * 1024;
+const IMAGE_SCAN_PROMPT = [
+  "حلل الصورة الحالية المرفقة فقط، ولا تعتمد على أي صورة سابقة في المحادثة.",
+  "ركّز على التفاصيل المرئية المهمة: النصوص القابلة للقراءة، الأرقام، الوجوه أو الأشخاص دون تحديد هوية، العناصر الصغيرة، الألوان، المواضع والعلاقات بين العناصر.",
+  "افحص المشهد من العام إلى الدقيق، وميّز بوضوح بين ما تراه فعلًا وما تستنتجه.",
+  "إذا كان جزء من الصورة غير واضح أو النص صغيرًا، اذكر ذلك ولا تخمّن. رتّب النتيجة بعناوين قصيرة: المشهد، التفاصيل، النصوص، ثم ملاحظات الدقة."
+].join(" ");
+
 async function handleImageSelection(event) {
   const file = event.target.files?.[0];
+  const selectionVersion = ++imageSelectionVersion;
   if (!file) return;
 
-  if (!file.type.startsWith("image/")) {
-    showToast("الملف المحدد ليس صورة صالحة.");
+  const type = String(file.type || "").toLowerCase();
+  if (!ALLOWED_ANALYSIS_IMAGE_TYPES.has(type)) {
+    showToast("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP أو GIF.", "error");
+    return;
+  }
+  if (Number(file.size) > MAX_ANALYSIS_IMAGE_BYTES) {
+    showToast("حجم الصورة كبير جدًا. الحد الأقصى للتحليل هو 12MB.", "error");
     return;
   }
 
   try {
-    showToast("جاري تجهيز الصورة للتحليل...");
+    showToast("جاري تجهيز الصورة مع الحفاظ على تفاصيلها...");
     const dataURL = await prepareImage(file);
 
+    // اختيار جديد قد يبدأ قبل اكتمال ضغط اختيار سابق. لا تسمح للنتيجة
+    // القديمة بأن تستبدل الصورة التي اختارها المستخدم أخيرًا.
+    if (selectionVersion !== imageSelectionVersion) return;
+
     state.selectedImage = {
+      id: `image-${Date.now()}-${selectionVersion}`,
       file,
       dataURL,
       name: file.name,
-      type: file.type
+      type
     };
     state.selectedDocument = null;
 
     showImagePreview();
     updateImageMode();
-    showToast("تم إرفاق الصورة بنجاح.");
+    showToast("تم إرفاق الصورة — ماسح التفاصيل جاهز.");
   } catch (error) {
+    if (selectionVersion !== imageSelectionVersion) return;
     console.warn("Image selection error:", error);
-    showToast(error?.message || "تعذر قراءة الصورة.");
+    showToast(error?.message || "تعذر قراءة الصورة.", "error");
   }
 }
 
 async function prepareImage(file) {
   const MAX_DATA_URL_CHARS = 2600000;
-
-  if (file.type !== "image/gif" && file.size <= 1600000) {
-    const direct = await fileToDataURL(file);
-    if (String(direct).length <= MAX_DATA_URL_CHARS) {
-      return direct;
-    }
-  }
-
   const objectURL = URL.createObjectURL(file);
   try {
     const img = await new Promise((resolve, reject) => {
@@ -2240,7 +2259,20 @@ async function prepareImage(file) {
 
     const naturalWidth = img.naturalWidth || img.width;
     const naturalHeight = img.naturalHeight || img.height;
-    const maxSide = 2000;
+    const pixels = naturalWidth * naturalHeight;
+    if (!Number.isFinite(pixels) || naturalWidth < 1 || naturalHeight < 1 || pixels > 40_000_000) {
+      throw new Error("أبعاد الصورة كبيرة جدًا للتحليل الآمن.");
+    }
+
+    // Validate dimensions before accepting the original bytes. This blocks a
+    // highly-compressed image with unsafe dimensions from bypassing the scan.
+    if (file.type !== "image/gif" && file.size <= 1600000) {
+      const direct = await fileToDataURL(file);
+      if (String(direct).length <= MAX_DATA_URL_CHARS) return direct;
+    }
+
+    // 2400px keeps small text readable while staying below the API payload cap.
+    const maxSide = 2400;
     const scale = Math.min(1, maxSide / Math.max(naturalWidth, naturalHeight));
 
     const canvas = document.createElement("canvas");
@@ -2248,16 +2280,22 @@ async function prepareImage(file) {
     canvas.height = Math.max(1, Math.round(naturalHeight * scale));
 
     const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) throw new Error("تعذر تشغيل ماسح الصورة على هذا الجهاز.");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    let quality = 0.85;
+    let quality = 0.88;
     let dataURL = canvas.toDataURL("image/jpeg", quality);
 
     while (dataURL.length > MAX_DATA_URL_CHARS && quality > 0.45) {
-      quality -= 0.08;
+      quality -= 0.07;
       dataURL = canvas.toDataURL("image/jpeg", quality);
     }
 
+    if (dataURL.length > MAX_DATA_URL_CHARS) {
+      throw new Error("تعذر ضغط الصورة إلى حجم آمن. أرسل صورة أصغر.");
+    }
     return dataURL;
   } finally {
     URL.revokeObjectURL(objectURL);
@@ -2275,10 +2313,15 @@ function showImagePreview() {
 
 function updateImageMode() {
   if (!imageModeLabel) return;
-  imageModeLabel.textContent = state.imageMode === "edit" ? "تجهيز / تعديل الصورة" : "تحليل الصورة";
+  imageModeLabel.textContent = state.imageMode === "edit"
+    ? "تجهيز / تعديل الصورة"
+    : "ماسح التفاصيل • نصوص وعناصر وتركيز";
 }
 
 function resetAttachment() {
+  // Invalidate an image decode that is still in flight so it cannot reappear
+  // after the user removed it or switched to another attachment.
+  imageSelectionVersion += 1;
   state.selectedImage = null;
   state.selectedDocument = null;
   state.imageMode = "analyze";
@@ -2297,11 +2340,15 @@ function resetAttachment() {
    ========================================================= */
 async function handleDocumentSelection(event) {
   const file = event.target.files?.[0];
+  const selectionVersion = ++imageSelectionVersion;
   if (!file) return;
 
   try {
     showToast("جاري قراءة واستخراج نص الملف...");
     const text = await readDocument(file);
+
+    // A newer image/document selection owns the composer now.
+    if (selectionVersion !== imageSelectionVersion) return;
 
     if (!text.trim()) {
       throw new Error("لم يتم العثور على محتوى نصي داخل الملف.");
@@ -2331,9 +2378,10 @@ async function handleDocumentSelection(event) {
     input?.focus();
     updateComposerState();
   } catch (error) {
+    if (selectionVersion !== imageSelectionVersion) return;
     console.warn("Document error:", error);
     state.selectedDocument = null;
-    showToast(error?.message || "تعذر قراءة الملف.");
+    showToast(error?.message || "تعذر قراءة الملف.", "error");
   }
 }
 
@@ -2705,6 +2753,11 @@ async function sendMessage() {
 
   // Build User Message
   const activeSkillId = normalizeSkillId(state.skill);
+  // Snapshot the attachment before any UI cleanup. The request payload is
+  // built from this exact message, never by searching an older image in the
+  // conversation history.
+  const attachedImage = state.selectedImage ? { ...state.selectedImage } : null;
+  const attachedDoc = state.selectedDocument ? { ...state.selectedDocument } : null;
   const userMessage = {
     role: "user",
     content: text,
@@ -2712,14 +2765,15 @@ async function sendMessage() {
     skill: activeSkillId || undefined
   };
 
-  if (state.selectedImage) {
-    userMessage.image = state.selectedImage.dataURL;
-    userMessage.imageName = state.selectedImage.name;
+  if (attachedImage) {
+    userMessage.image = attachedImage.dataURL;
+    userMessage.imageName = attachedImage.name;
+    userMessage.imageId = attachedImage.id;
   }
 
-  if (state.selectedDocument) {
-    userMessage.fileName = state.selectedDocument.name;
-    userMessage.fileText = state.selectedDocument.text;
+  if (attachedDoc) {
+    userMessage.fileName = attachedDoc.name;
+    userMessage.fileText = attachedDoc.text;
   }
 
   state.messages.push(userMessage);
@@ -2734,11 +2788,15 @@ async function sendMessage() {
     delete input.dataset.tmdDailyMission;
   }
 
-  const attachedImage = state.selectedImage;
-  const attachedDoc = state.selectedDocument;
   resetAttachment();
 
-  const loadingId = addLoadingMessage();
+  const loadingId = addLoadingMessage(
+    attachedImage
+      ? "جاري فحص الصورة الحالية والتركيز على التفاصيل…"
+      : attachedDoc
+        ? "جاري قراءة المستند وترتيب أهم النقاط…"
+        : "جاري تجهيز إجابة واضحة…"
+  );
 
   try {
     // 1. SMART IDENTITY CHECK: If user asks about creator/developer/designer/formation
@@ -2765,7 +2823,8 @@ async function sendMessage() {
     const runDualCompetition = activeAiMode === "competition" && !hasImage && !hasDocument;
     const apiMessages = buildApiMessages({
       applyModes: !runDualCompetition,
-      ignoreAttachments: runDualCompetition
+      ignoreAttachments: runDualCompetition,
+      targetMessage: userMessage
     });
 
     if (runDualCompetition) {
@@ -2879,64 +2938,77 @@ async function sendMessage() {
   }
 }
 
+function buildImageScanPrompt(content) {
+  const requested = typeof content === "string" ? content.trim() : "";
+  return requested
+    ? `${IMAGE_SCAN_PROMPT}\n\nطلب المستخدم الإضافي:\n${requested}`
+    : IMAGE_SCAN_PROMPT;
+}
+
 function buildApiMessages(options = {}) {
   const applyModes = options.applyModes !== false;
   const ignoreAttachments = options.ignoreAttachments === true;
+  const targetMessage = options.targetMessage && typeof options.targetMessage === "object"
+    ? options.targetMessage
+    : null;
   const historyMessages = Array.isArray(state.messages) ? state.messages.slice(-16) : [];
 
-  const lastImageIndex = historyMessages.reduce((idx, msg, i) => msg?.image ? i : idx, -1);
-  const lastFileIndex = historyMessages.reduce((idx, msg, i) => msg?.fileText ? i : idx, -1);
-
-  if (!ignoreAttachments && lastImageIndex !== -1) {
-    const msg = historyMessages[lastImageIndex];
+  // Attachment routing is deliberately request-scoped. Looking for the last
+  // image anywhere in history caused a stale first image to win after a second
+  // image was selected. Only the message being sent may contribute an image or
+  // file to this request.
+  if (!ignoreAttachments && targetMessage?.image) {
+    const prompt = buildImageScanPrompt(targetMessage.content);
     return [
       {
         role: "user",
-        skill: normalizeSkillId(msg.skill) || undefined,
+        skill: normalizeSkillId(targetMessage.skill) || undefined,
         content: [
           {
             type: "text",
             text: applyModes
-              ? withModeInstruction(msg.content?.trim() || "حلل هذه الصورة وقدم النتيجة النهائية فقط.", msg.mode)
-              : (msg.content?.trim() || "حلل هذه الصورة وقدم النتيجة النهائية فقط.")
+              ? withModeInstruction(prompt, targetMessage.mode)
+              : prompt
           },
           {
             type: "image_url",
-            image_url: { url: msg.image }
+            image_url: { url: targetMessage.image }
           }
         ]
       }
     ];
   }
 
-  if (!ignoreAttachments && lastFileIndex !== -1) {
+  if (!ignoreAttachments && targetMessage?.fileText) {
+    const targetIndex = historyMessages.indexOf(targetMessage);
     const context = [];
-    for (let i = Math.max(0, lastFileIndex - 2); i < lastFileIndex; i++) {
+    const contextStart = targetIndex === -1 ? Math.max(0, historyMessages.length - 3) : Math.max(0, targetIndex - 2);
+    const contextEnd = targetIndex === -1 ? historyMessages.length - 1 : targetIndex;
+    for (let i = contextStart; i < contextEnd; i += 1) {
       const msg = historyMessages[i];
-      if (msg && (msg.role === "user" || msg.role === "assistant") && typeof msg.content === "string") {
+      if (msg && (msg.role === "user" || msg.role === "assistant") && typeof msg.content === "string" && !msg.image && !msg.fileText) {
         context.push({ role: msg.role, content: msg.content.slice(-1200) });
       }
     }
 
-    const fileMsg = historyMessages[lastFileIndex];
     const filePrompt = applyModes
-      ? withModeInstruction(fileMsg.content || "حلل الملف المرفق.", fileMsg.mode)
-      : (fileMsg.content || "حلل الملف المرفق.");
+      ? withModeInstruction(targetMessage.content || "حلل الملف المرفق.", targetMessage.mode)
+      : (targetMessage.content || "حلل الملف المرفق.");
     context.push({
       role: "user",
-      skill: normalizeSkillId(fileMsg.skill) || undefined,
+      skill: normalizeSkillId(targetMessage.skill) || undefined,
       content:
         `${filePrompt}\n\n` +
-        `اسم الملف: ${fileMsg.fileName || "file"}\n\n` +
+        `اسم الملف: ${targetMessage.fileName || "file"}\n\n` +
         `محتوى الملف:\n--- BEGIN FILE ---\n` +
-        `${truncateText(fileMsg.fileText || "", 12000)}\n` +
+        `${truncateText(targetMessage.fileText || "", 12000)}\n` +
         `--- END FILE ---`
     });
     return context;
   }
 
   return historyMessages
-    .filter(msg => msg && (msg.role === "user" || msg.role === "assistant") && typeof msg.content === "string" && msg.content.trim())
+    .filter(msg => msg && (msg.role === "user" || msg.role === "assistant") && typeof msg.content === "string" && msg.content.trim() && !msg.image && !msg.fileText)
     .map(msg => {
       const content = msg.content.slice(-2500);
       const out = {
@@ -3347,7 +3419,7 @@ function escapeHTML(str) {
    ========================================================= */
 let loadingCounter = 0;
 
-function addLoadingMessage() {
+function addLoadingMessage(label = "جاري تجهيز إجابة واضحة…") {
   const id = ++loadingCounter;
   const wrapper = document.createElement("div");
   wrapper.className = "message assistant loading-message";
@@ -3356,7 +3428,7 @@ function addLoadingMessage() {
     <div class="message-avatar is-bot">${botSparkHTML()}</div>
     <div class="message-content">
       <div class="message-text">
-        <span>جاري المعالجة والتفكير</span>
+        <span>${escapeHTML(label)}</span>
         <div class="typing-dots">
           <span></span><span></span><span></span>
         </div>

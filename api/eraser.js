@@ -19,6 +19,7 @@
    =========================================================================== */
 
 const crypto = require("crypto");
+const { applyCors } = require("./_cors");
 
 const PROVIDER_TIMEOUT_MS = Number(process.env.ERASER_TIMEOUT_MS || 60_000) || 60_000;
 const POLL_INTERVAL_MS = 1200;
@@ -421,12 +422,12 @@ async function callProvider(engine, keys, models, payload, deadlineAt) {
 /* ---------- handler ---------- */
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Eraser-Access-Code");
   res.setHeader("Cache-Control", "no-store");
+  if (applyCors(req, res, {
+    methods: "POST, OPTIONS",
+    headers: "Content-Type, X-Eraser-Access-Code"
+  })) return;
 
-  if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return json(res, 405, { ok: false, code: "METHOD_NOT_ALLOWED", error: "الطريقة غير مدعوم." });
 
   try {

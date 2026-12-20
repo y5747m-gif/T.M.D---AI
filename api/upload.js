@@ -1,7 +1,11 @@
+const crypto = require("crypto");
 const { put } = require("@vercel/blob");
 const { isOwner } = require("./_auth");
+const { applyCors } = require("./_cors");
+const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_DATA_URL_CHARS = Math.ceil((MAX_IMAGE_SIZE * 4) / 3) + 128;
 
 const ALLOWED_TYPES = {
   "image/jpeg": "jpg",
@@ -25,44 +29,41 @@ function json(res, status, data) {
 ======================================== */
 
 function parseImageDataUrl(dataUrl) {
+  const raw = String(dataUrl || "").trim();
+  if (!raw || raw.length > MAX_DATA_URL_CHARS) return null;
 
-  const match = String(dataUrl || "").match(
-    /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/i
+  const match = raw.match(
+    /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/i
   );
+  if (!match) return null;
 
-  if (!match) {
-    return null;
-  }
-
-  const contentType =
-    match[1].toLowerCase();
-
-  const base64 =
-    match[2];
-
-  if (!ALLOWED_TYPES[contentType]) {
+  const contentType = match[1].toLowerCase();
+  const base64 = match[2].replace(/\s+/g, "");
+  if (!ALLOWED_TYPES[contentType] || !base64 || base64.length % 4 === 1 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
     return null;
   }
 
   let buffer;
-
   try {
-    buffer = Buffer.from(
-      base64,
-      "base64"
-    );
+    buffer = Buffer.from(base64, "base64");
   } catch {
     return null;
   }
+  if (!buffer?.length || buffer.length > MAX_IMAGE_SIZE) return null;
 
-  if (!buffer || !buffer.length) {
-    return null;
-  }
+  // The declared MIME type is not trusted on its own. Reject content that
+  // does not carry the signature of the claimed raster format.
+  const signatures = {
+    "image/jpeg": buffer.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
+    "image/png": buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+    "image/gif": buffer.subarray(0, 4).toString("ascii") === "GIF8",
+    "image/webp": buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WEBP"
+  };
+  if (!signatures[contentType]) return null;
 
   return {
     contentType,
-    extension:
-      ALLOWED_TYPES[contentType],
+    extension: ALLOWED_TYPES[contentType],
     buffer
   };
 }
@@ -79,14 +80,10 @@ module.exports = async function handler(req, res) {
     "no-store"
   );
 
-  /* ----------------------------------------
-     OPTIONS
-  ---------------------------------------- */
-
-  if (req.method === "OPTIONS") {
-    return res.status(204).end();
-  }
-
+  if (applyCors(req, res, {
+    methods: "POST, OPTIONS",
+    headers: "Content-Type, Authorization"
+  })) return;
 
   /* ----------------------------------------
      METHOD
@@ -99,6 +96,19 @@ module.exports = async function handler(req, res) {
     });
   }
 
+
+  const rate = enforceRateLimit(req, {
+    name: "owner-upload",
+    limit: 30,
+    windowMs: 60 * 60 * 1000
+  });
+  if (!rate.ok) {
+    res.setHeader("Retry-After", String(rate.retryAfterSeconds));
+    return json(res, 429, {
+      ok: false,
+      error: "تم تجاوز حد رفع الصور. حاول لاحقًا."
+    });
+  }
 
   /* ----------------------------------------
      OWNER CHECK
@@ -138,6 +148,12 @@ module.exports = async function handler(req, res) {
 
     const type =
       String(body.type || "").toLowerCase();
+    if (type !== "logo" && type !== "background") {
+      return json(res, 400, {
+        ok: false,
+        error: "نوع الرفع غير مدعوم. استخدم logo أو background."
+      });
+    }
 
 
     /* ----------------------------------------
@@ -190,10 +206,7 @@ module.exports = async function handler(req, res) {
      * endpoint.
      */
 
-    const folder =
-      type === "logo"
-        ? "branding"
-        : "backgrounds";
+    const folder = type === "logo" ? "branding" : "backgrounds";
 
 
     /* ----------------------------------------
@@ -201,9 +214,7 @@ module.exports = async function handler(req, res) {
     ---------------------------------------- */
 
     const filename =
-      `${folder}/${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 9)}.${image.extension}`;
+      `${folder}/${Date.now()}-${crypto.randomBytes(12).toString("hex")}.${image.extension}`;
 
 
     /* ----------------------------------------
@@ -260,5 +271,12 @@ module.exports = async function handler(req, res) {
       error:
         "تعذر رفع الصورة."
     });
+  }
+};
+
+module.exports._test = {
+  parseImageDataUrl,
+  resetRateLimit() {
+    resetRateLimits();
   }
 };
