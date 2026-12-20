@@ -2149,15 +2149,15 @@ function updateModelUI() {
   if (!modelName) return;
 
   if (state.model === MODELS.vision) {
-    modelName.textContent = "Aso Vision 27B · آسو";
+    modelName.textContent = "Aso the Visionary · خبير الصور";
   } else if (state.model === MODELS.minimax) {
     modelName.textContent = state.minimaxBillingBlocked
-      ? "Aso Max Pro — MiniMax M3 (الرصيد منتهٍ — تحويل تلقائي إلى Groq)"
-      : "Aso Max Pro — MiniMax M3";
+      ? "Aso the Developer · الرصيد منتهٍ — تحويل تلقائي إلى Groq"
+      : "Aso the Developer · المطوّر";
   } else if (state.model === MODELS.fast) {
-    modelName.textContent = "Aso Fast 20B · آسو";
+    modelName.textContent = "Aso the Swift · السريع";
   } else {
-    modelName.textContent = "Aso Core 120B · آسو";
+    modelName.textContent = "Aso the Researcher · الباحث";
   }
 }
 
