@@ -62,7 +62,7 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   const logoLockupSvg = readRepoFile("images/logo-lockup.svg");
   assert.doesNotMatch(logoMarkSvg, /<text\b/i, "official mark must not contain a name or letters");
   assert.match(logoMarkSvg, /Prism-Star Mark/);
-  assert.match(indexHtml, /images\/logo-mark\.svg/);
+  assert.match(indexHtml, /class="premium-brand-lockup" src="\/images\/logo-lockup\.svg"/);
   assert.match(indexHtml, /id="aso-mark-prism"/);
   assert.match(logoLockupSvg, /Aso<tspan[^>]*>AI<\/tspan>/);
   assert.match(logoLockupSvg, /آسو إي آي/);

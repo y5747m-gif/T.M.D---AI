@@ -202,3 +202,16 @@
 .premium-brand .premium-brand-ar {
   line-height: 1.05;
 }
+
+/* Full logo lockup used in the landing page's top header. */
+.premium-brand .premium-brand-lockup {
+  display: block;
+  width: clamp(190px, 18vw, 250px);
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .premium-brand .premium-brand-lockup {
+    width: clamp(142px, 44vw, 190px);
+  }
+}
