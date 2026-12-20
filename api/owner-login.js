@@ -1,6 +1,7 @@
 "use strict";
 
 const { safeEqual, createOwnerToken } = require("./_auth");
+const { applyCors } = require("./_cors");
 const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
 
 /*
@@ -14,6 +15,7 @@ module.exports = async function ownerLoginHandler(req, res) {
   res.setHeader("Cache-Control", "private, no-store, max-age=0");
   res.setHeader("Pragma", "no-cache");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  if (applyCors(req, res, { methods: "POST, OPTIONS", headers: "Content-Type" })) return;
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");

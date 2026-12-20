@@ -2335,6 +2335,105 @@ select:focus-visible,
 }
 
 /* ---------- 9. Modals, settings and customizer ---------- */
+.pwa-welcome-promo {
+  width: min(100%, 820px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  margin: 0 auto 16px;
+  border: 1px solid rgba(232, 199, 102, 0.32);
+  border-radius: 18px;
+  color: var(--color-text);
+  background: linear-gradient(135deg, rgba(232, 199, 102, 0.12), rgba(0, 242, 254, 0.04)), var(--color-surface-soft);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  text-align: start;
+  animation: fade-up 260ms var(--ease-smooth) both;
+}
+
+.pwa-welcome-promo[hidden] {
+  display: none;
+}
+
+.pwa-welcome-promo__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid rgba(232, 199, 102, 0.38);
+  border-radius: 13px;
+  color: var(--color-primary);
+  background: rgba(232, 199, 102, 0.1);
+}
+
+.pwa-welcome-promo__icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.pwa-welcome-promo__copy {
+  min-width: 0;
+}
+
+.pwa-welcome-promo__copy strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.pwa-welcome-promo__copy p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  line-height: 1.65;
+}
+
+.pwa-welcome-promo__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pwa-welcome-promo__install,
+.pwa-welcome-promo__dismiss {
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font: 700 0.7rem/1 "Tajawal", sans-serif;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.pwa-welcome-promo__install {
+  border: 1px solid rgba(232, 199, 102, 0.55);
+  color: #17130a;
+  background: linear-gradient(135deg, #F5DEA0, #C9A227);
+  box-shadow: 0 7px 18px rgba(201, 162, 39, 0.2);
+}
+
+.pwa-welcome-promo__install:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #FFF1BD, #E8C766);
+}
+
+.pwa-welcome-promo__dismiss {
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+  background: transparent;
+}
+
+.pwa-welcome-promo__dismiss:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
+}
+
 .modal-backdrop,
 .pwa-install-sheet {
   position: fixed;
@@ -3688,6 +3787,21 @@ select:focus-visible,
  * roughly twice as cheap to composite.
  */
 @media (max-width: 720px) {
+  .pwa-welcome-promo {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .pwa-welcome-promo__actions {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+
+  .pwa-welcome-promo__install,
+  .pwa-welcome-promo__dismiss {
+    flex: 1 1 130px;
+  }
+
   .sidebar,
   .topbar,
   .model-selector-wrapper,

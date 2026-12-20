@@ -3,10 +3,11 @@
 /* ==========================================================
    Aso AI (آسو إي آي) — PWA installer + Service Worker registration
    - لا يتعامل مع مفاتيح API أو بيانات حساسة.
-   - زر التثبيت يظهر فقط عند توفر التثبيت المباشر أو تعليمات iOS.
+   - زر التثبيت يعرض التثبيت المباشر أو تعليمات الجهاز المناسبة عند الحاجة.
    ========================================================== */
 (function () {
   const INSTALL_FLAG = "tmd_pwa_installed";
+  const INSTALL_NOTICE_DISMISSED = "tmd_pwa_notice_dismissed";
   const SERVICE_WORKER_URL = "/service-worker.js";
 
   let deferredPrompt = null;
@@ -69,8 +70,17 @@
   function installButtons() {
     return [
       document.getElementById("installAppBtn"),
-      document.getElementById("installFromSettingsBtn")
+      document.getElementById("installFromSettingsBtn"),
+      document.getElementById("installWelcomeBtn")
     ].filter(Boolean);
+  }
+
+  function setWelcomeNoticeVisible(visible) {
+    const notice = document.getElementById("pwaInstallWelcome");
+    if (!notice) return;
+    const installed = isStandalone() || safeGet(INSTALL_FLAG) === "1";
+    const dismissed = safeGet(INSTALL_NOTICE_DISMISSED) === "1";
+    notice.hidden = !visible || installed || dismissed;
   }
 
   function setInstallUI(mode) {
@@ -83,13 +93,17 @@
       : "عرض تعليمات تثبيت Aso AI (آسو إي آي) على هذا الجهاز";
 
     installButtons().forEach((button) => {
-      button.hidden = !show;
-      button.setAttribute("aria-hidden", show ? "false" : "true");
+      const isWelcomeButton = button.id === "installWelcomeBtn";
+      const buttonVisible = show && (!isWelcomeButton || safeGet(INSTALL_NOTICE_DISMISSED) !== "1");
+      button.hidden = !buttonVisible;
+      button.setAttribute("aria-hidden", buttonVisible ? "false" : "true");
       button.title = title;
       const text = button.querySelector(".topbar-btn-text") || button;
       if (text && button.id === "installAppBtn") text.textContent = label;
       if (button.id === "installFromSettingsBtn") button.innerHTML = ICONS.download + `<span>${mode === "ios" ? "طريقة الإضافة" : "تثبيت التطبيق"}</span>`;
     });
+
+    setWelcomeNoticeVisible(show);
 
     const row = document.getElementById("installSettingRow");
     if (row) row.hidden = !show;
@@ -153,9 +167,18 @@
 
     const steps = sheet.querySelector(".pwa-install-steps");
     if (steps) {
-      steps.innerHTML = deviceInstructions().map((step) => `<li>${step}</li>`).join("");
+      steps.replaceChildren(...deviceInstructions().map((step) => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        return item;
+      }));
     }
     sheet.classList.remove("hidden");
+  }
+
+  function dismissWelcomeNotice() {
+    safeSet(INSTALL_NOTICE_DISMISSED, "1");
+    setWelcomeNoticeVisible(false);
   }
 
   async function runInstallPrompt() {
@@ -196,6 +219,12 @@
       button.dataset.pwaBound = "1";
       button.addEventListener("click", runInstallPrompt);
     });
+
+    const dismissButton = document.getElementById("dismissInstallWelcomeBtn");
+    if (dismissButton && dismissButton.dataset.pwaBound !== "1") {
+      dismissButton.dataset.pwaBound = "1";
+      dismissButton.addEventListener("click", dismissWelcomeNotice);
+    }
   }
 
   function registerServiceWorker() {
@@ -245,7 +274,9 @@
     } else if (isIOS()) {
       setInstallUI("ios");
     } else {
-      setInstallUI(deferredPrompt ? "prompt" : "hidden");
+      // Keep the welcome instruction visible even before Chrome emits
+      // beforeinstallprompt; the button then opens device-specific guidance.
+      setInstallUI(deferredPrompt ? "prompt" : "guide");
     }
   }
 

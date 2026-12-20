@@ -15,9 +15,14 @@ const GROQ_URL =
   "https://api.groq.com/openai/v1/chat/completions";
 
 
+const configuredVisionModel = String(process.env.GROQ_VISION_MODEL || "").trim();
 const VISION_MODEL =
-  process.env.GROQ_VISION_MODEL ||
-  "qwen/qwen3.8-27b";
+  /^qwen\/qwen3\.8-27b$/.test(configuredVisionModel)
+    ? configuredVisionModel
+    : "qwen/qwen3.8-27b";
+const MAX_IMAGE_DATA_URL_CHARS = 2700000;
+const MAX_PROMPT_CHARS = 2400;
+const IMAGE_DATA_URL_PATTERN = /^data:image\/(?:png|jpe?g|webp|gif);base64,([a-z0-9+/=\s]+)$/i;
 
 
 const { applyCors } = require("./_cors");
@@ -176,9 +181,9 @@ module.exports = async function handler(req, res) {
       typeof body.prompt === "string" &&
       body.prompt.trim()
 
-        ? body.prompt.trim()
+        ? body.prompt.trim().slice(0, MAX_PROMPT_CHARS)
 
-        : "حلل هذه الصورة بالتفصيل، واشرح العناصر والنصوص والمعلومات المهمة الموجودة فيها.";
+        : "حلل الصورة الحالية فقط من المشهد العام إلى التفاصيل الدقيقة. استخرج النصوص والأرقام القابلة للقراءة، صف العناصر والمواضع والألوان، واذكر ما هو غير واضح بدل التخمين.";
 
 
     /*
@@ -212,57 +217,43 @@ module.exports = async function handler(req, res) {
      * ========================================================
      */
 
-    if (
-      !image.startsWith(
-        "data:image/"
-      )
-    ) {
-
+    const imageMatch = image.match(IMAGE_DATA_URL_PATTERN);
+    if (!imageMatch) {
       return res
         .status(400)
         .json({
-
           ok: false,
-
-          error:
-            "صيغة الصورة غير صحيحة. يجب إرسال Data URL للصورة."
-
+          error: "صيغة الصورة غير صحيحة. استخدم PNG أو JPG أو WEBP أو GIF بصيغة Data URL."
         });
-
     }
 
-
-    /*
-     * ========================================================
-     * LIMIT IMAGE SIZE
-     * ========================================================
-     */
-
-    const approximateBytes =
-      Math.floor(
-        (
-          image.length *
-          3
-        ) / 4
-      );
-
-
-    if (
-      approximateBytes >
-      12 * 1024 * 1024
-    ) {
-
+    if (image.length > MAX_IMAGE_DATA_URL_CHARS) {
       return res
         .status(413)
         .json({
-
           ok: false,
-
-          error:
-            "حجم الصورة كبير جدًا. حاول إرسال صورة أصغر."
-
+          error: "حجم الصورة كبير جدًا. حاول إرسال صورة أصغر."
         });
+    }
 
+    const base64 = imageMatch[1].replace(/\s+/g, "");
+    if (!base64 || base64.length % 4 === 1 || !/^[a-z0-9+/]*={0,2}$/i.test(base64)) {
+      return res
+        .status(400)
+        .json({
+          ok: false,
+          error: "بيانات الصورة غير مكتملة أو غير صالحة."
+        });
+    }
+
+    const approximateBytes = Math.floor((base64.length * 3) / 4) - (base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0);
+    if (approximateBytes > 2 * 1024 * 1024) {
+      return res
+        .status(413)
+        .json({
+          ok: false,
+          error: "حجم الصورة كبير جدًا. حاول إرسال صورة أصغر."
+        });
     }
 
 
@@ -285,12 +276,12 @@ module.exports = async function handler(req, res) {
 
 تعليماتك:
 
-- حلل الصورة المرسلة فقط.
-- لا تدّعي رؤية شيء غير موجود في الصورة.
-- اذكر النصوص الظاهرة إذا كان من الممكن قراءتها.
-- صف العناصر المهمة بوضوح.
-- إذا طلب المستخدم استخراج معلومات من الصورة، حاول استخراجها بدقة.
-- إذا كانت الصورة غير واضحة، أخبر المستخدم بذلك.
+- حلل الصورة الحالية المرسلة فقط؛ لا تعتمد على صورة سابقة ولا تخلط بين المرفقات.
+- افحصها من المشهد العام إلى التفاصيل الدقيقة، وركّز على مركز الصورة وحوافها والتفاصيل الصغيرة والنصوص والأرقام والعلاقات المكانية.
+- اذكر النصوص الظاهرة إذا كان من الممكن قراءتها، ولا تخمّن النص غير الواضح.
+- صف العناصر المهمة بوضوح، وميّز ما تراه فعلًا عن أي استنتاج.
+- إذا طلب المستخدم استخراج معلومات من الصورة، حاول استخراجها بدقة ونظّمها في نقاط.
+- إذا كانت الصورة غير واضحة أو جزء منها خارج التركيز، أخبر المستخدم بذلك وحدد الجزء المتأثر.
 - أجب بالعربية إذا كان المستخدم يتحدث بالعربية.
           `.trim()
 

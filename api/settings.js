@@ -1,4 +1,5 @@
 const { isOwner } = require("./_auth");
+const { applyCors } = require("./_cors");
 
 const DEFAULT_SETTINGS = {
   siteName: "Aso AI (آسو إي آي)",
@@ -87,13 +88,10 @@ module.exports = async function handler(req, res) {
     "no-store"
   );
 
-  // ---------------------------------------------------
-  // OPTIONS
-  // ---------------------------------------------------
-
-  if (req.method === "OPTIONS") {
-    return res.status(204).end();
-  }
+  if (applyCors(req, res, {
+    methods: "GET, POST, OPTIONS",
+    headers: "Content-Type, Authorization"
+  })) return;
 
 
   // ---------------------------------------------------

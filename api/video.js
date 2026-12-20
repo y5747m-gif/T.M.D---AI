@@ -9,6 +9,7 @@
    =========================================================================== */
 
 const crypto = require("crypto");
+const { applyCors } = require("./_cors");
 
 /* Model IDs carry a release-date suffix that BytePlus rotates. A stale ID is a
    silent production failure, so both the model and the regional base URL can be
@@ -542,11 +543,11 @@ async function cancelTask(req, res, body, apiKey) {
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Seedance-Access-Code");
+  if (applyCors(req, res, {
+    methods: "POST, OPTIONS",
+    headers: "Content-Type, X-Seedance-Access-Code"
+  })) return;
 
-  if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return json(res, 405, { ok: false, code: "METHOD_NOT_ALLOWED", error: "استخدم POST." });
 
   try {

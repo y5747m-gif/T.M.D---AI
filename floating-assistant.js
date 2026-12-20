@@ -27,6 +27,14 @@
 
   const TEXT_MODEL = "openai/gpt-oss-120b";
   const VISION_MODEL = "qwen/qwen3.8-27b";
+  const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+  const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+  const IMAGE_SCAN_PROMPT = [
+    "حلل الصورة الحالية المرفقة فقط، ولا تعتمد على أي صورة سابقة في المحادثة.",
+    "ركّز على المشهد العام ثم التفاصيل المهمة، النصوص والأرقام القابلة للقراءة، العناصر الصغيرة، الألوان والمواضع والعلاقات بين العناصر.",
+    "ميّز بوضوح بين ما تراه فعلًا وما تستنتجه، وإذا كان شيء غير واضح فاذكر ذلك ولا تخمّن.",
+    "رتّب الرد بعناوين قصيرة: المشهد، التفاصيل، النصوص، وملاحظات الدقة."
+  ].join(" ");
   const MINIMAX_MODEL = "MiniMax-M3";
   const MAX_TURNS = 14;
   const REQUEST_TIMEOUT_MS = 45000;
@@ -183,6 +191,7 @@
   let initialLiveTimer = null;
   let liveWatchTimer = null;
   let liveThumbTimer = null;
+  let attachmentSelectionVersion = 0;
   let baselineSig = null;
   let prevTickSig = null;
 
@@ -845,12 +854,11 @@
   }
 
   async function prepareImage(file) {
-    if (!file || !String(file.type || "").startsWith("image/")) {
+    const type = String(file?.type || "").toLowerCase();
+    if (!file || !ALLOWED_IMAGE_TYPES.has(type)) {
       throw new Error("اختر صورة بصيغة JPG أو PNG أو WEBP أو GIF.");
     }
-    if (file.size > 12 * 1024 * 1024) throw new Error("حجم الصورة كبير جدًا. الحد الأقصى 12MB.");
-    const direct = await fileToDataURL(file);
-    if (direct.length <= MAX_IMAGE_DATA_URL_CHARS) return direct;
+    if (Number(file.size) > MAX_IMAGE_BYTES) throw new Error("حجم الصورة كبير جدًا. الحد الأقصى 12MB.");
 
     const url = URL.createObjectURL(file);
     try {
@@ -860,16 +868,33 @@
         node.onerror = () => reject(new Error("تعذّر فتح الصورة."));
         node.src = url;
       });
-      const maxSide = 1600;
-      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+      const width = image.naturalWidth || image.width;
+      const height = image.naturalHeight || image.height;
+      const pixels = width * height;
+      if (!Number.isFinite(pixels) || width < 1 || height < 1 || pixels > 40_000_000) {
+        throw new Error("أبعاد الصورة كبيرة جدًا للتحليل الآمن.");
+      }
+
+      // Keep readable text sharp while limiting the request payload.
+      if (type !== "image/gif" && file.size <= 1600000) {
+        const direct = await fileToDataURL(file);
+        if (direct.length <= MAX_IMAGE_DATA_URL_CHARS) return direct;
+      }
+
+      const maxSide = 2400;
+      const scale = Math.min(1, maxSide / Math.max(width, height));
       const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      canvas.getContext("2d", { alpha: false }).drawImage(image, 0, 0, canvas.width, canvas.height);
-      let quality = 0.82;
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) throw new Error("تعذّر تشغيل ماسح الصورة على هذا الجهاز.");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      let quality = 0.88;
       let output = canvas.toDataURL("image/jpeg", quality);
-      while (output.length > MAX_IMAGE_DATA_URL_CHARS && quality > 0.4) {
-        quality -= 0.08;
+      while (output.length > MAX_IMAGE_DATA_URL_CHARS && quality > 0.45) {
+        quality -= 0.07;
         output = canvas.toDataURL("image/jpeg", quality);
       }
       if (output.length > MAX_IMAGE_DATA_URL_CHARS) throw new Error("تعذّر ضغط الصورة إلى حجم مناسب.");
@@ -880,7 +905,8 @@
   }
 
   function showAttachment(dataUrl, name) {
-    if (!/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(String(dataUrl || ""))) {
+    const normalized = String(dataUrl || "");
+    if (normalized.length > MAX_IMAGE_DATA_URL_CHARS || !/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(normalized)) {
       pushError("لم تصل صورة صالحة من الهاتف.");
       return;
     }
@@ -894,6 +920,7 @@
   }
 
   function clearAttachment() {
+    attachmentSelectionVersion += 1;
     state.attachment = null;
     el.attachment.hidden = true;
     el.attachmentImage.removeAttribute("src");
@@ -903,11 +930,15 @@
   }
 
   async function handleImageFile(file) {
+    const selectionVersion = ++attachmentSelectionVersion;
     if (!file) return;
-    setStatus("جاري تجهيز الصورة…");
+    setStatus("جاري تجهيز الصورة مع الحفاظ على تفاصيلها…");
     try {
-      showAttachment(await prepareImage(file), file.name || "صورة مرفقة");
+      const dataUrl = await prepareImage(file);
+      if (selectionVersion !== attachmentSelectionVersion) return;
+      showAttachment(dataUrl, file.name || "صورة مرفقة");
     } catch (error) {
+      if (selectionVersion !== attachmentSelectionVersion) return;
       pushError(error?.message || "تعذّر تجهيز الصورة.");
     }
   }
@@ -1161,7 +1192,7 @@
           {
             role: "user",
             content: [
-              { type: "text", text: overridePrompt },
+              { type: "text", text: `${IMAGE_SCAN_PROMPT}\n\n${overridePrompt}` },
               { type: "image_url", image_url: { url: image } }
             ]
           }
@@ -1174,11 +1205,13 @@
         return {
           role: "user",
           content: [
-            { type: "text", text: message.content || "حلّل ما يظهر على شاشتي الآن." },
+            { type: "text", text: `${IMAGE_SCAN_PROMPT}\n\n${message.content || "حلّل هذه الصورة."}` },
             { type: "image_url", image_url: { url: image } }
           ]
         };
       }
+      // Image data belongs to the current request only. Never replay an old
+      // attachment from the floating assistant's persisted conversation.
       return { role: message.role === "error" ? "assistant" : message.role, content: message.content };
     });
     return [{ role: "system", content: sysPrompt }].concat(history);
@@ -1324,7 +1357,13 @@
     state.busy = true;
     state.abortReason = "";
     setSendBusy(true);
-    setStatus(image && state.sharing ? "يحلل البث المباشر لشاشتك…" : "يفكّر الآن…");
+    setStatus(
+      attachedImage
+        ? "يفحص الصورة الحالية ويركّز على التفاصيل…"
+        : image && state.sharing
+          ? "يحلل البث المباشر لشاشتك…"
+          : "يفكّر الآن…"
+    );
     const typing = addTyping();
     state.controller = new AbortController();
     const timeoutId = window.setTimeout(() => {
