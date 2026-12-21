@@ -84,7 +84,8 @@
     return [
       document.getElementById("installAppBtn"),
       document.getElementById("installFromSettingsBtn"),
-      document.getElementById("installWelcomeBtn")
+      document.getElementById("installWelcomeBtn"),
+      document.getElementById("installLandingBtn")
     ].filter(Boolean);
   }
 
@@ -231,6 +232,7 @@
           <button class="pwa-install-primary" type="button" data-pwa-action>${ICONS.download}<span data-pwa-action-label>تثبيت الآن</span></button>
           <button class="pwa-install-secondary" type="button" data-pwa-copy>${ICONS.link}<span>نسخ الرابط</span></button>
         </div>
+        <p class="pwa-install-apk" data-pwa-apk-wrap style="margin:12px 0 0;text-align:center;display:none"><a href="/TMD-AI.apk" download="TMD-AI.apk" data-pwa-apk-link style="color:#e8c766;font-size:13px;font-weight:700;text-decoration:none">أو تنزيل ملف أندرويد المباشر (TMD-AI.apk)</a></p>
         <p class="pwa-install-note">${ICONS.lock}<span>التثبيت مجاني وبدون حساب — لا يتم تخزين أي مفاتيح API داخل التطبيق.</span></p>
 
         <div class="pwa-success" data-pwa-success hidden>
@@ -331,6 +333,9 @@
     const copyBtn = sheetEl.querySelector("[data-pwa-copy]");
     if (copyBtn) copyBtn.hidden = action === "copy";
 
+    const apkWrap = sheetEl.querySelector("[data-pwa-apk-wrap]");
+    if (apkWrap) apkWrap.style.display = isAndroid() ? "block" : "none";
+
     renderSteps();
   }
 
@@ -368,33 +373,51 @@
      إجراءات حقيقية: تثبيت / مشاركة / نسخ
      ========================================================== */
 
+  // تشغيل نافذة التثبيت الأصلية فورًا داخل نقرة المستخدم (ضغطة واحدة).
+  // يُستهلك beforeinstallprompt مرة واحدة فقط في Chrome، لذا نحدّث الواجهة
+  // بعد النتيجة ونترك beforeinstallprompt التالي يعيد تسليح التثبيت المباشر.
+  async function runNativePrompt({ fromSheet = false } = {}) {
+    if (!deferredPrompt) {
+      if (fromSheet && sheetEl) renderSheet();
+      else openSheet();
+      return false;
+    }
+
+    const promptEvent = deferredPrompt;
+    deferredPrompt = null;
+
+    try {
+      // استدعاء prompt() متزامن دون await قبله لضمان بقاء صلاحية نقرة المستخدم.
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        markInstalled();
+        return true;
+      }
+
+      setInstallUI(isIOS() ? "ios" : "guide");
+      if (fromSheet && sheetEl && !sheetEl.hidden) {
+        renderSheet();
+        toast("يمكنك المتابعة من خطوات المتصفح بالأسفل أو نسخ الرابط.");
+      } else {
+        toast("لم يكتمل التثبيت — اضغط التثبيت لعرض خطوات سريعة للمتصفح.");
+      }
+      return false;
+    } catch (error) {
+      console.warn("PWA install prompt failed:", error?.message || error);
+      setInstallUI(isIOS() ? "ios" : "guide");
+      if (sheetEl && !sheetEl.hidden) renderSheet();
+      openSheet();
+      return false;
+    }
+  }
+
   async function handlePrimaryAction(event) {
     const button = event.currentTarget;
     const action = button.dataset.action || "copy";
 
-    if (action === "prompt" && deferredPrompt) {
-      const promptEvent = deferredPrompt;
-      deferredPrompt = null;
-      try {
-        promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          markInstalled();
-        } else {
-          toast("يمكنك التثبيت في أي وقت لاحقًا من هذه الرسالة.");
-          setInstallUI(isIOS() ? "ios" : "prompt");
-          renderSheet();
-        }
-      } catch (error) {
-        console.warn("PWA install prompt failed:", error?.message || error);
-        renderSheet();
-        const fallback = sheetEl && sheetEl.querySelector("[data-pwa-action]");
-        if (fallback) {
-          fallback.dataset.action = navigator.share ? "share" : "copy";
-          const label = sheetEl.querySelector("[data-pwa-action-label]");
-          if (label) label.textContent = actionLabel(fallback.dataset.action);
-        }
-      }
+    if (action === "prompt") {
+      await runNativePrompt({ fromSheet: true });
       return;
     }
 
@@ -497,12 +520,23 @@
   }
 
   function runInstallPrompt() {
-    openSheet();
+    if (isStandalone() || safeGet(INSTALL_FLAG) === "1") {
+      toast("Aso AI (آسو إي آي) مثبت بالفعل على جهازك.");
+      return;
+    }
+    // ضغطة واحدة للتثبيت الأصلي عند توفر beforeinstallprompt؛ وإلا نعرض
+    // الإرشادات المخصصة للجهاز مباشرة (مثل iPhone عبر Safari).
+    if (deferredPrompt) {
+      void runNativePrompt({ fromSheet: false });
+    } else {
+      openSheet();
+    }
   }
 
-  /* واجهة عامة صغيرة تتيح لأي صفحة (مثل assistant.html) فتح رسالة التثبيت فعليًا */
+  /* واجهة عامة صغيرة تتيح لأي صفحة (مثل assistant.html) التثبيت فعليًا */
   window.TMDAI_PWA = {
-    open: openSheet,
+    open: runInstallPrompt,
+    openGuide: openSheet,
     isInstalled: () => isStandalone() || safeGet(INSTALL_FLAG) === "1"
   };
 

@@ -79,7 +79,7 @@ test("Skills Hub UI + shared catalog are wired into index.html and the PWA shell
   assert.match(indexHtml, /hub: "\/skills-hub\.js"/);
   assert.match(appJs, /function ensureSkillsHub\(\)/);
   assert.match(appJs, /AsoLazySkills/);
-  assert.match(indexHtml, /<link rel="stylesheet" href="\/skills-hub\.css">/);
+  assert.match(indexHtml, /<link rel="stylesheet" href="\/skills-hub\.css"[^>]*>/);
   assert.match(indexHtml, /data-open-skills-hub/);
 
   assert.match(hubJs, /window\.AsoSkillsHub/);

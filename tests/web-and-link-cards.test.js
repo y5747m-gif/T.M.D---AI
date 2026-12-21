@@ -218,7 +218,7 @@ test("web search and link cards are wired into the frontend and the chat API", (
   const assistantHtml = readRepoFile("assistant.html");
 
   // أصول بطاقات الروابط محمّلة قبل المستهلكين
-  assert.match(indexHtml, /<link rel="stylesheet" href="\/link-cards\.css">/);
+  assert.match(indexHtml, /<link rel="stylesheet" href="\/link-cards\.css"[^>]*>/);
   assert.match(indexHtml, /<script defer src="\/link-cards\.js"><\/script>/);
   assert.match(assistantHtml, /link-cards\.js/);
   assert.match(sw, /"\/link-cards\.js"/);

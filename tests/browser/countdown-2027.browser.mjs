@@ -1,8 +1,8 @@
 /* Runtime smoke test for the 2027 prologue.
 
-   Loads the real index.html + app.js + countdown-2027.js in jsdom, clicks the
-   automatic counter, and checks that the cinematic overlay takes over, builds its 19-node
-   timeline, and releases the app when skipped. Canvas rasterisation is stubbed;
+   Loads the real index.html + app.js + countdown-2027.js in jsdom, confirms it
+   does NOT open on load, clicks the explicit replay button, and checks that the
+   cinematic overlay takes over, builds its 19-node timeline, and releases the app when skipped. Canvas rasterisation is stubbed;
    everything else runs the shipped code paths.
 
    Run with: npm run test:browser:countdown
@@ -106,14 +106,9 @@ window.matchMedia = window.matchMedia || ((query) => ({
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// jsdom يبني الـ DOM ويحمّل السكربتات المؤجلة بشكل غير متزامن (قد يتأخر
-// DOMContentLoaded ~ثانية)، لذا نستطلع فتح المقدمة تلقائيًا حتى 3 ثوانٍ بدل
-// انتظار ثابت قصير كان يسبق الفتح الحقيقي ويقلب الفحوصات الأربعة الأولى.
-for (let i = 0; i < 60; i += 1) {
-  const probe = document.getElementById("countdownExperience");
-  if (probe && !probe.hidden) break;
-  await wait(50);
-}
+// لا يفتح العدّ التنازلي تلقائيًا على أول زيارة (فتح فوري للموقع)؛ ننتظر إقلاع
+// التطبيق ثم نفتحه عمدًا عبر زر الرحلة في صفحة الهبوط.
+await wait(700);
 
 const overlay = document.getElementById("countdownExperience");
 const app = document.getElementById("appContainer");
@@ -122,7 +117,16 @@ const replay = document.getElementById("replayCountdownBtn");
 const nodes = document.getElementById("countdownNodes");
 const year = document.getElementById("countdownYear");
 
-check("countdown opens automatically on first visit", overlay.hidden === false);
+check("countdown does not force itself open on first visit", overlay.hidden === true);
+check("page is immediately usable on first visit", app.inert === false);
+
+document.getElementById("landingReplay")?.click();
+for (let i = 0; i < 60; i += 1) {
+  if (overlay && !overlay.hidden) break;
+  await wait(50);
+}
+
+check("countdown opens on explicit replay click", overlay.hidden === false);
 check("countdown starts in journey phase", overlay.dataset.phase === "journey");
 check("year is in the 2009–2027 range", Number(year.textContent) >= 2009 && Number(year.textContent) <= 2027);
 check("timeline has one node per year", nodes.children.length === 19);

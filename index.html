@@ -48,19 +48,52 @@
 
   <!-- قارئ DOCX (mammoth) يُحمَّل عند الطلب فقط من app.js عند فتح ملف Word —
        لا نحمّله في كل زيارة لتخفيف حجم الصفحة. -->
-  <link rel="stylesheet" href="/style.css">
+  <!-- أنماط حرجة مدمجة (~1KB) ليبدأ الرسم فورًا بلا انتظار ملفات CSS الكبيرة،
+       وتُحمَّل ملفات الواجهة الكاملة بجانبها دون حجب أول ظهور. -->
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;color:#f5f3ef}
+    body{font-family:Tajawal,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.65;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+    button,input,textarea,select{font:inherit}
+    button{border:0}
+    img,svg{max-width:100%}
+    [hidden],.hidden{display:none!important}
+    .user-bg-layer,.bg-dim-overlay,.stars-canvas,.cosmos-nebula,.gold-stardust{position:fixed;inset:0;pointer-events:none}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .skip-link{position:fixed;top:-100px;right:16px;z-index:100000;padding:10px 16px;color:#0A0A0A;background:#C9A227;font-weight:700;text-decoration:none;border-radius:12px}
+    .skip-link:focus{top:0}
+    .tmd-boot-loader{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:900;direction:ltr;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 18px 9px;border-radius:999px;background:rgba(14,14,16,.88);border:1px solid rgba(232,199,102,.3);box-shadow:0 8px 28px rgba(0,0,0,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:1;transition:opacity .24s ease}
+    .tmd-boot-loader.is-done{opacity:0}
+    .tmd-boot-loader__icons{display:flex;align-items:center;gap:14px}
+    .tmd-boot-ico{position:relative;width:24px;height:24px;display:block}
+    .tmd-boot-ico svg{position:absolute;inset:0;width:24px;height:24px;display:block}
+    .tmd-boot-ico__base{color:rgba(232,199,102,.28)}
+    .tmd-boot-ico__fill{color:#e8c766;clip-path:inset(82% 0 0 0)}
+    .tmd-boot-loader__track{width:100%;height:3px;border-radius:99px;background:rgba(232,199,102,.16);overflow:hidden}
+    .tmd-boot-loader__bar{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#d9aa4a,#f3d18b);transform:scaleX(.18);transform-origin:left center}
+    @media (prefers-reduced-motion:reduce){.tmd-boot-loader{transition:none}}
+  </style>
+  <link rel="stylesheet" href="/landing-premium.css">
+  <link rel="stylesheet" href="/brand-logo.css">
+  <link rel="stylesheet" href="/style.css" media="print" onload="this.media='all';window.__tmdBootProgress&&window.__tmdBootProgress(88)">
   <!-- أنماط المودالات/الأقسام غير الظاهرة عند أول رسم، مدمجة في ملف واحد
        (bundle-modals.css مولَّد من seedance/eraser/dedication/experience عبر
        npm run build:css) وتُحمَّل بلا حجب الرسم الأول. -->
   <link rel="stylesheet" href="/bundle-modals.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/floating-assistant.css">
-  <link rel="stylesheet" href="/countdown-2027.css">
-  <link rel="stylesheet" href="/year-countdown.css">
-  <link rel="stylesheet" href="/landing-premium.css">
-  <link rel="stylesheet" href="/skills-hub.css">
-  <link rel="stylesheet" href="/link-cards.css">
-  <link rel="stylesheet" href="/brand-logo.css">
-  <link rel="stylesheet" href="/idle-shutter.css">
+  <link rel="stylesheet" href="/floating-assistant.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/countdown-2027.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/year-countdown.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/skills-hub.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/link-cards.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/idle-shutter.css" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/countdown-2027.css">
+    <link rel="stylesheet" href="/skills-hub.css">
+    <link rel="stylesheet" href="/link-cards.css">
+    <link rel="stylesheet" href="/idle-shutter.css">
+    <link rel="stylesheet" href="/floating-assistant.css">
+  </noscript>
 
   <script>
     (function () {
@@ -120,6 +153,77 @@
   </script>
 </head>
 <body data-theme="dark">
+  <div class="tmd-boot-loader" id="tmdBootLoader" aria-hidden="true">
+    <div class="tmd-boot-loader__icons">
+      <span class="tmd-boot-ico"><svg class="tmd-boot-ico__base" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1Z"/></svg><svg class="tmd-boot-ico__fill" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1Z"/></svg></span>
+      <span class="tmd-boot-ico"><svg class="tmd-boot-ico__base" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="15" rx="3.5" fill="currentColor"/><path fill="currentColor" d="M6 16.5h4.5L6 21.5Z"/></svg><svg class="tmd-boot-ico__fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="15" rx="3.5" fill="currentColor"/><path fill="currentColor" d="M6 16.5h4.5L6 21.5Z"/></svg></span>
+      <span class="tmd-boot-ico"><svg class="tmd-boot-ico__base" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4.5 13.5H11L10 22l9.5-12H13l.5-8Z"/></svg><svg class="tmd-boot-ico__fill" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4.5 13.5H11L10 22l9.5-12H13l.5-8Z"/></svg></span>
+    </div>
+    <div class="tmd-boot-loader__track"><span class="tmd-boot-loader__bar" id="tmdBootBar"></span></div>
+  </div>
+  <script>
+    (function () {
+      try {
+        var root = document.getElementById("tmdBootLoader");
+        var bar = document.getElementById("tmdBootBar");
+        if (!root || !bar) return;
+        var fills = root.querySelectorAll(".tmd-boot-ico__fill");
+        var startedAt = Date.now();
+        var shown = 18, animFrom = 18, target = 18, animStart = Date.now(), rafId = 0, closing = false, removed = false;
+        var raf = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+        function paint(v) {
+          shown = Math.max(0, Math.min(100, v));
+          var clip = "inset(" + (100 - shown).toFixed(2) + "% 0 0 0)";
+          for (var i = 0; i < fills.length; i++) fills[i].style.clipPath = clip;
+          bar.style.transform = "scaleX(" + (shown / 100).toFixed(3) + ")";
+        }
+        function frame() {
+          rafId = 0;
+          if (removed) return;
+          var t = Math.min(1, (Date.now() - animStart) / 380);
+          var ease = 1 - Math.pow(1 - t, 3);
+          paint(animFrom + (target - animFrom) * ease);
+          if (t < 1) rafId = raf(frame);
+        }
+        function tweenTo(value) {
+          if (removed) return;
+          animFrom = shown;
+          target = Math.max(shown, Math.min(100, value));
+          animStart = Date.now();
+          if (!rafId) rafId = raf(frame);
+        }
+        function remove() {
+          if (removed) return;
+          removed = true;
+          window.clearTimeout(closeSoon.timer);
+          if (rafId) { window.cancelAnimationFrame && window.cancelAnimationFrame(rafId); rafId = 0; }
+          if (root.parentNode) root.parentNode.removeChild(root);
+        }
+        function closeSoon() {
+          if (closing || removed) return;
+          window.clearTimeout(closeSoon.timer);
+          closeSoon.timer = window.setTimeout(function () {
+            if (closing || removed) return;
+            closing = true;
+            tweenTo(100);
+            window.setTimeout(function () {
+              if (removed) return;
+              root.classList.add("is-done");
+              window.setTimeout(remove, 280);
+            }, 320);
+          }, Math.max(0, 650 - (Date.now() - startedAt)));
+        }
+        paint(18);
+        window.__tmdBootProgress = function (pct, done) {
+          var next = Number(pct);
+          if (isFinite(next) && next > shown) tweenTo(next);
+          if (done) closeSoon();
+        };
+        window.setTimeout(function () { tweenTo(36); }, 110);
+        window.setTimeout(remove, 2800);
+      } catch (_) {}
+    })();
+  </script>
   <a class="skip-link" href="#mainContent">تخطي إلى المحتوى الرئيسي</a>
 
   <noscript>
@@ -157,6 +261,7 @@
           <p class="premium-description">تعرّف على آسو إي آي — مساعدك الذكي للمحادثة، البحث، التحليل والإبداع في مكان واحد.</p>
           <p class="premium-secondary">أفكار أكبر. خطوات أبسط. إمكانيات بلا حدود.</p>
           <div class="premium-actions"><button class="premium-button" type="button" data-open-app>ابدأ المحادثة <span>←</span></button><a class="premium-outline" href="#experience">اكتشف التجربة <span>↙</span></a></div>
+          <div><button type="button" class="premium-install-chip" id="installLandingBtn" title="تثبيت Aso AI (آسو إي آي) على جهازك"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14"/></svg><span>تثبيت الموقع كتطبيق</span></button></div>
           <div class="premium-trust"><div><span class="premium-trust-icon">✦</span><p><strong>ذكاء متقدم</strong><small>لأفكار أوضح</small></p></div><div><span class="premium-trust-icon">◇</span><p><strong>تجربة عربية</strong><small>بكل سلاسة</small></p></div><div><span class="premium-trust-icon">✧</span><p><strong>أدوات متنوعة</strong><small>في مكان واحد</small></p></div></div>
         </section>
         <section class="premium-chat" id="experience" aria-label="معاينة محادثة آسو">
@@ -166,7 +271,7 @@
         </section>
       </div>
       <section class="premium-features" id="features" aria-label="مميزات آسو"><div><span>✧</span><strong>تفكير يفهم السياق</strong><small>إجابات أقرب لما تحتاجه</small></div><div><span>◇</span><strong>مساحة لأفكارك</strong><small>تجربة مصممة لك</small></div><div><span>⌁</span><strong>إبداع بلا حدود</strong><small>من الفكرة إلى الإنجاز</small></div></section>
-      <footer class="premium-footer"><span>ASO AI ©</span><span>صُنع بشغف للأفكار الكبيرة ✦</span><button type="button" id="landingReplay">رحلة 2009 — 2027 ↗</button></footer>
+      <footer class="premium-footer"><span>ASO AI ©</span><span>صُنع بشغف للأفكار الكبيرة ✦</span><button type="button" id="landingReplay">رحلة 2009 — 2027 ↗</button><a href="/assistant.html" style="color:#bda777;text-decoration:none">تطبيق أندرويد</a></footer>
     </main>
   </div>
 
@@ -1068,23 +1173,8 @@
   <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
   <input type="file" id="documentInput" accept=".pdf,.docx,.txt,.md,.js,.json,.html,.htm,.css,.py,.csv,.xml,.yaml,.yml,.log" hidden>
 
-  <script>
-    // Non-blocking PDF.js warm-up. A classic script with a dynamic import()
-    // never delays DOMContentLoaded, so a slow or blocked CDN can no longer
-    // leave the whole page frozen before the app boots.
-    import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.5.136/pdf.min.mjs")
-      .then((pdfjs) => {
-        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.5.136/pdf.worker.min.mjs";
-        window.pdfjsLib = pdfjs;
-        window.pdfjsReady = Promise.resolve(pdfjs);
-      })
-      .catch((error) => {
-        console.warn("PDF.js initialization failed:", error);
-        window.pdfjsReady = Promise.reject(error);
-        window.pdfjsReady.catch(() => { /* app.js imports PDF.js on demand instead. */ });
-      });
-  </script>
-  <!-- All scripts deferred in boot order: the letter lock, app.js, then the studios. -->
+  <!-- قارئ PDF.js لا يُحمَّل عند فتح الصفحة إطلاقًا؛ app.js يستورده عند الطلب فقط عند رفع ملف PDF. -->
+  <!-- All scripts deferred in boot order: landing, letter lock, app.js, then features. -->
   <!-- الاستوديوهات الثقيلة (ممحاة الصور وفيديو Seedance) ومركز المهارات
        (كتالوج 149 مهارة + الواجهة) تُحمَّل عند أول استخدام فقط لتخفيف
        حجم الإقلاع — المُحمِّل في app.js يقرأ المسارات من هنا. -->
