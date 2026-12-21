@@ -13,9 +13,13 @@ on:
       - 'images/aura-bubble-logo.svg'
       - '.github/workflows/android-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: android-app
@@ -55,12 +59,21 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: aso-ai-apk
           ANDROID_KEY_ALIAS: asoai
           ANDROID_KEY_PASSWORD: aso-ai-apk
-      - name: Rename APK
+      - name: Place APK at the direct-download path
         run: cp app/build/outputs/apk/release/app-release.apk ../TMD-AI.apk
-      - name: Upload installable APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: TMD-AI-Android-APK
-          path: TMD-AI.apk
-          if-no-files-found: error
-          retention-days: 30
+      # يُحفظ الملف داخل المستودع نفسه ليُقدَّم من نطاق الموقع مباشرةً
+      # (بدون تحويل الزائر إلى صفحة GitHub Actions أو طلب تسجيل دخول).
+      # على فروع العمل غير main فقط حتى لا نكتب مباشرةً في الفرع الرئيسي.
+      - name: Commit APK for same-origin downloads
+        if: github.ref_name != 'main'
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add TMD-AI.apk
+          if git diff --cached --quiet; then
+            echo "TMD-AI.apk is already up to date."
+            exit 0
+          fi
+          git commit -m "build: publish direct-download Android APK [skip ci]"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
