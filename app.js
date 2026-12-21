@@ -1414,6 +1414,11 @@ function bootApp() {
     const bgManager = new UserBackgroundManager(starfield);
     window.TMD_BgManager = bgManager;
   });
+
+  // Interface is wired and interactive: tell the light inline loader to finish.
+  if (typeof window.__tmdBootProgress === "function") {
+    try { window.__tmdBootProgress(100, true); } catch (_) { /* Optional loader. */ }
+  }
 }
 
 if (document.readyState === "loading") {
@@ -3657,26 +3662,21 @@ function exportCurrentChat() {
    ========================================================= */
 
 function setupLampEntrance() {
-  let seen = false;
-  try { seen = sessionStorage.getItem("aso_2027_intro_seen") === "1"; } catch (_) { /* Optional storage. */ }
-  if (seen) return;
+  // فتح الموقع فورًا بلا مقدمة إجبارية تمنع التصفح 14 ثانية: تُفتح صفحة الهبوط
+  // والتطبيق مباشرةً، ويبقى عرض 2009–2027 متاحًا بضغطة من زر الإعادة فقط.
   try { sessionStorage.setItem("aso_2027_intro_seen", "1"); } catch (_) { /* Optional storage. */ }
-  // app.js can boot while deferred scripts are still executing. Let the
-  // countdown bundle register before attempting the first start.
-  if (window.AsoCountdown2027) beginCountdownPrologue();
-  else window.setTimeout(beginCountdownPrologue, 0);
+  releaseWelcomeOverlay();
 }
 
 function setupCountdownReplay() {
   const replay = document.getElementById("replayCountdownBtn");
   if (!replay) return;
   replay.addEventListener("click", () => {
-    const countdown = window.AsoCountdown2027;
-    if (!countdown || typeof countdown.start !== "function") {
-      if (typeof showToast === "function") showToast("عرض 2027 غير متاح حاليًا.");
-      return;
+    if (window.AsoCountdown2027 && typeof window.AsoCountdown2027.start === "function") {
+      beginCountdownPrologue();
+    } else if (typeof showToast === "function") {
+      showToast("عرض 2027 غير متاح حاليًا.");
     }
-    countdown.start({ replay: true });
   });
 }
 

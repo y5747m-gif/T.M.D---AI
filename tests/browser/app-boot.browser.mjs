@@ -204,10 +204,17 @@ const input = doc.getElementById("input");
 check("app reports itself as booted", window.__TMD_APP_BOOTED__ === true);
 check("no boot step failed", !errors.some((error) => error.includes("boot step")), errors.filter((e) => e.includes("boot step")).join(" | "));
 check("no unexpected runtime error", errors.length === 0, errors.map((e) => e.split("\n")[0]).join(" | "));
-check("welcome overlay is shown on first visit", intro && intro.hidden === false);
-check("app container starts inert", doc.getElementById("appContainer")?.inert === true);
+check("welcome overlay is NOT forced on first visit (instant open)", intro && intro.hidden === true);
+check("app container is not made inert on first visit", doc.getElementById("appContainer")?.inert === false);
+check("landing is immediately visible on first visit", doc.getElementById("premiumLanding")?.hidden === false);
+check("inline loading pill cleans itself up after boot", !doc.getElementById("tmdBootLoader") || doc.getElementById("tmdBootLoader").classList.contains("is-done"));
 
-// The welcome screen must never trap the user.
+// The optional journey still opens explicitly via the landing replay button
+// and never traps the visitor when skipped.
+doc.getElementById("landingReplay")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+await sleep(150);
+check("clicking landing replay opens the prologue on demand", intro?.hidden === false);
+check("prologue makes surfaces inert only while it runs", doc.getElementById("appContainer")?.inert === true);
 doc.getElementById("countdownSkip")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
 await sleep(1400);
 check("clicking skip releases the welcome overlay", intro?.hidden === true);

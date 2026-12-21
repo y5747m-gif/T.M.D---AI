@@ -96,9 +96,9 @@ const ANDROID_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 
 const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
-/* ---- Scenario A: Android + native prompt → real install + success state ---- */
+/* ---- Scenario A: Android + native prompt → 1-tap install + success state ---- */
 {
-  console.log("\nA. Android: the sheet drives the real install prompt");
+  console.log("\nA. Android: 1-tap install calls the native prompt immediately");
   const { window, document } = boot({ userAgent: ANDROID_UA });
 
   const installBtn = document.getElementById("installAppBtn");
@@ -109,12 +109,30 @@ const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
   installBtn.click();
   await sleep(30);
 
+  check("one click calls the native install prompt without an intermediate sheet", calls.prompted === 1, `prompted=${calls.prompted}`);
+  check("landing install button is bound too", document.getElementById("installLandingBtn") !== null);
+  check("the install is persisted", window.localStorage.getItem("tmd_pwa_installed") === "1");
+  check("install buttons disappear once installed", installBtn.hidden === true);
+
+  window.close();
+}
+
+/* ---- Scenario A2: guide sheet also drives the real prompt + success state ---- */
+{
+  console.log("\nA2. Guide sheet primary CTA still drives the real prompt");
+  const { window, document } = boot({ userAgent: ANDROID_UA });
+
+  const calls = fireBeforeInstallPrompt(window);
+  window.TMDAI_PWA.openGuide();
+  await sleep(20);
+
   const sheet = document.getElementById("pwaInstallSheet");
-  check("clicking install opens the sheet (not just a toast)", sheet && sheet.hidden === false);
+  check("opening the guide shows the sheet", sheet && sheet.hidden === false);
   check("the sheet shows a device hero mockup", Boolean(sheet.querySelector(".pwa-phone__icon img")));
   check("the sheet badges the platform", sheet.querySelector("[data-pwa-platform-badge]")?.textContent.includes("Android"));
   check("the sheet renders 3 interactive steps", sheet.querySelectorAll(".pwa-step").length === 3);
   check("the primary action is a real install CTA", sheet.querySelector("[data-pwa-action-label]")?.textContent === "تثبيت الآن");
+  check("Android guide offers the direct local APK too", sheet.querySelector("[data-pwa-apk-wrap]")?.style.display === "block");
 
   const firstToggle = sheet.querySelector(".pwa-step__toggle");
   firstToggle.click();
@@ -124,15 +142,31 @@ const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
   sheet.querySelector("[data-pwa-action]").click();
   await sleep(30);
 
-  check("the primary action calls the deferred prompt for real", calls.prompted === 1, `prompted=${calls.prompted}`);
+  check("the sheet primary action calls the deferred prompt for real", calls.prompted === 1, `prompted=${calls.prompted}`);
   const success = sheet.querySelector("[data-pwa-success]");
   check("an accepted install flips the sheet to its success state", success && success.hidden === false);
   check("the success state celebrates in Arabic", success.querySelector("h3")?.textContent.includes("تم التثبيت بنجاح"));
   check("the install is persisted", window.localStorage.getItem("tmd_pwa_installed") === "1");
-  check("install buttons disappear once installed", installBtn.hidden === true);
 
   success.querySelector(".pwa-success__done").click();
   check("the success button closes the sheet", sheet.hidden === true);
+
+  window.close();
+}
+
+/* ---- Scenario A3: landing hero chip installs in one tap ---- */
+{
+  console.log("\nA3. Landing hero install chip: visible on landing, 1-tap native install");
+  const { window, document } = boot({ userAgent: ANDROID_UA });
+  const chip = document.getElementById("installLandingBtn");
+  check("landing hero chip is visible on landing from boot", chip && chip.hidden === false);
+
+  const calls = fireBeforeInstallPrompt(window);
+  chip.click();
+  await sleep(30);
+
+  check("clicking landing chip calls native install prompt in one tap", calls.prompted === 1, `prompted=${calls.prompted}`);
+  check("landing chip hides after install", chip.hidden === true);
 
   window.close();
 }
@@ -216,6 +250,9 @@ const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
   window.HTMLElement.prototype.scrollIntoView = () => {};
   window.eval(pwaSource);
 
+  const apkBtn = document.getElementById("downloadApkBtn");
+  check("assistant.html APK button downloads /TMD-AI.apk directly", apkBtn?.getAttribute("href") === "/TMD-AI.apk" && apkBtn.getAttribute("download") === "TMD-AI.apk");
+  check("assistant.html never links to the site's GitHub", !readFileSync(resolve(root, "assistant.html"), "utf8").includes("github.com"));
   check("pwa.js exposes a public installer hook", typeof window.TMDAI_PWA?.open === "function");
   check("assistant.html has no stray #installAppBtn to click", document.getElementById("installAppBtn") === null);
 

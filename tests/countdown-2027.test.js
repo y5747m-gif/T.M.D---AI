@@ -18,7 +18,7 @@ test("2027 prologue ships a complete, code-only cinematic sequence", () => {
   const countdownCss = readRepoFile("countdown-2027.css");
   const logo = readRepoFile("images/logo-2027.svg");
 
-  assert.match(indexHtml, /<link rel="stylesheet" href="\/countdown-2027\.css">/);
+  assert.match(indexHtml, /<link rel="stylesheet" href="\/countdown-2027\.css"[^>]*>/);
   assert.match(indexHtml, /<script defer src="\/countdown-2027\.js"><\/script>/);
   assert.match(indexHtml, /<section class="countdown-experience" id="countdownExperience"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*tabindex="-1"[^>]*hidden>/);
 
@@ -66,7 +66,7 @@ test("2027 prologue assets are part of the service-worker shell", () => {
   assert.match(serviceWorker, /countdown-2027\.css/);
   assert.match(serviceWorker, /countdown-2027\.js/);
   assert.match(serviceWorker, /images\/logo-2027\.svg/);
-  assert.match(serviceWorker, /aso-ai-cache-v2027-charcoal-gold-r8/);
+  assert.match(serviceWorker, /aso-ai-cache-v2027-charcoal-gold-r9/);
   assert.match(serviceWorker, /year-countdown\.css/);
   assert.match(serviceWorker, /year-countdown\.js/);
 });
