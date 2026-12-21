@@ -15,7 +15,8 @@
     "test:browser:boot": "node tests/browser/app-boot.browser.mjs",
     "test:browser:countdown": "NODE_PATH=${NODE_PATH:-../node_modules} node tests/browser/countdown-2027.browser.mjs",
     "test:browser:skills": "NODE_PATH=${NODE_PATH:-../node_modules} node tests/browser/skills-hub.browser.mjs",
-    "test:browser:all": "node tests/browser/smoke.browser.mjs && node tests/browser/app-boot.browser.mjs && node tests/browser/eraser-studio.browser.mjs && node tests/browser/skills-hub.browser.mjs && node tests/browser/idle-shutter.browser.mjs",
+    "test:browser:pwa": "node tests/browser/pwa-installer.browser.mjs",
+    "test:browser:all": "node tests/browser/smoke.browser.mjs && node tests/browser/app-boot.browser.mjs && node tests/browser/eraser-studio.browser.mjs && node tests/browser/skills-hub.browser.mjs && node tests/browser/idle-shutter.browser.mjs && node tests/browser/pwa-installer.browser.mjs",
     "test:browser:idle-shutter": "NODE_PATH=${NODE_PATH:-../node_modules} node tests/browser/idle-shutter.browser.mjs"
   },
   "devDependencies": {

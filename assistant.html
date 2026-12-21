@@ -520,9 +520,12 @@
       });
 
       document.getElementById("installPwaDirectBtn")?.addEventListener("click", () => {
+        if (window.TMDAI_PWA && typeof window.TMDAI_PWA.open === "function") {
+          window.TMDAI_PWA.open();
+          return;
+        }
         const pwaBtn = document.getElementById("installAppBtn");
         if (pwaBtn) pwaBtn.click();
-        else alert("من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» لينزل التطبيق على هاتفك فورًا.");
       });
 
       document.querySelectorAll(".phone-app-icon[data-sample]").forEach((card) => {

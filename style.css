@@ -2349,7 +2349,25 @@ select:focus-visible,
   background: linear-gradient(135deg, rgba(232, 199, 102, 0.12), rgba(0, 242, 254, 0.04)), var(--color-surface-soft);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   text-align: start;
+  position: relative;
+  overflow: hidden;
   animation: fade-up 260ms var(--ease-smooth) both;
+}
+
+/* لمعة ذهبية متحركة تعبر الواجهة لجذب الانتباه للتثبيت */
+.pwa-welcome-promo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(232, 199, 102, 0.16) 48%, rgba(255, 241, 189, 0.1) 52%, transparent 70%);
+  transform: translateX(-120%);
+  animation: pwa-promo-shimmer 5.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes pwa-promo-shimmer {
+  0%, 62% { transform: translateX(-120%); }
+  86%, 100% { transform: translateX(120%); }
 }
 
 .pwa-welcome-promo[hidden] {
@@ -2366,6 +2384,12 @@ select:focus-visible,
   border-radius: 13px;
   color: var(--color-primary);
   background: rgba(232, 199, 102, 0.1);
+  animation: pwa-icon-float 3.6s ease-in-out infinite;
+}
+
+@keyframes pwa-icon-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 .pwa-welcome-promo__icon svg {
@@ -2392,6 +2416,27 @@ select:focus-visible,
   line-height: 1.65;
 }
 
+.pwa-welcome-promo__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pwa-welcome-promo__tags li {
+  padding: 3px 9px;
+  border: 1px solid rgba(232, 199, 102, 0.28);
+  border-radius: 999px;
+  color: var(--color-secondary);
+  background: rgba(232, 199, 102, 0.08);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 .pwa-welcome-promo__actions {
   display: flex;
   align-items: center;
@@ -2411,10 +2456,26 @@ select:focus-visible,
 }
 
 .pwa-welcome-promo__install {
+  position: relative;
+  overflow: hidden;
   border: 1px solid rgba(232, 199, 102, 0.55);
   color: #17130a;
   background: linear-gradient(135deg, #F5DEA0, #C9A227);
   box-shadow: 0 7px 18px rgba(201, 162, 39, 0.2);
+}
+
+.pwa-welcome-promo__install::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.45) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 500ms ease;
+  pointer-events: none;
+}
+
+.pwa-welcome-promo__install:hover::after {
+  transform: translateX(130%);
 }
 
 .pwa-welcome-promo__install:hover {
@@ -3194,14 +3255,20 @@ select:focus-visible,
 
 .pwa-install-card {
   position: relative;
-  padding: 24px;
-  overflow: visible;
+  padding: 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.pwa-sheet-open {
+  overflow: hidden;
 }
 
 .pwa-install-close {
   position: absolute;
   inset-inline-end: 12px;
   inset-block-start: 12px;
+  z-index: 3;
   width: 38px;
   height: 38px;
   display: grid;
@@ -3212,6 +3279,13 @@ select:focus-visible,
   color: var(--color-muted);
   background: transparent;
   cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.pwa-install-close:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
 }
 
 .pwa-install-close svg {
@@ -3219,22 +3293,121 @@ select:focus-visible,
   height: 18px;
 }
 
-.pwa-install-icon {
-  width: 52px;
-  height: 52px;
+/* ---------- بطاقة التثبيت: واجهة الهاتف + المزايا ---------- */
+.pwa-hero {
   display: grid;
-  place-items: center;
-  padding: 13px;
-  margin-bottom: 12px;
-  border: 1px solid rgba(201, 162, 39, 0.2);
-  border-radius: 16px;
-  color: var(--color-primary);
-  background: rgba(201, 162, 39, 0.08);
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
 }
 
-.pwa-install-icon svg {
+.pwa-phone {
+  position: relative;
+  width: 108px;
+  height: 176px;
+  margin-inline-start: 4px;
+  border: 2px solid rgba(232, 199, 102, 0.4);
+  border-radius: 22px;
+  background: #0c0c0c;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 34px rgba(201, 162, 39, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: pwa-phone-float 4.2s ease-in-out infinite;
+}
+
+@keyframes pwa-phone-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+
+.pwa-phone__wallpaper {
+  position: absolute;
+  inset: 5px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 24% 18%, rgba(232, 199, 102, 0.32), transparent 46%),
+    radial-gradient(circle at 82% 82%, rgba(201, 162, 39, 0.22), transparent 52%),
+    linear-gradient(165deg, #17130a 10%, #0a0a0a 55%, #141006 100%);
+  overflow: hidden;
+}
+
+.pwa-phone__icon {
+  position: absolute;
+  inset-block-start: 52px;
+  inset-inline-start: 50%;
+  width: 54px;
+  height: 54px;
+  transform: translateX(-50%);
+  border-radius: 15px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F5DEA0, #C9A227);
+  box-shadow: 0 10px 22px rgba(201, 162, 39, 0.4), 0 0 0 1px rgba(255, 241, 189, 0.35);
+  animation: pwa-icon-pulse 2.8s ease-in-out infinite;
+}
+
+.pwa-phone__icon img,
+.pwa-phone__icon svg {
   width: 100%;
   height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+@keyframes pwa-icon-pulse {
+  0%, 100% { box-shadow: 0 10px 22px rgba(201, 162, 39, 0.4), 0 0 0 1px rgba(255, 241, 189, 0.35); }
+  50% { box-shadow: 0 12px 28px rgba(201, 162, 39, 0.55), 0 0 0 4px rgba(232, 199, 102, 0.22); }
+}
+
+.pwa-phone__home-bar {
+  position: absolute;
+  inset-block-end: 9px;
+  inset-inline: 26px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.pwa-phone__spark {
+  position: absolute;
+  color: var(--color-secondary);
+  opacity: 0.85;
+  animation: pwa-spark-twinkle 2.4s ease-in-out infinite;
+}
+
+.pwa-phone__spark svg { width: 11px; height: 11px; display: block; }
+.pwa-phone__spark--1 { inset-block-start: 16px; inset-inline-start: 14px; animation-delay: 0.2s; }
+.pwa-phone__spark--2 { inset-block-start: 30px; inset-inline-end: 12px; animation-delay: 0.9s; }
+.pwa-phone__spark--3 { inset-block-end: 34px; inset-inline-start: 18px; animation-delay: 1.5s; }
+
+@keyframes pwa-spark-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.15) rotate(18deg); }
+}
+
+.pwa-hero__copy {
+  min-width: 0;
+}
+
+.pwa-platform-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  margin-bottom: 9px;
+  border: 1px solid rgba(232, 199, 102, 0.4);
+  border-radius: 999px;
+  color: var(--color-secondary);
+  background: rgba(232, 199, 102, 0.09);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.pwa-platform-badge svg {
+  width: 14px;
+  height: 14px;
 }
 
 .pwa-install-card h2 {
@@ -3243,19 +3416,383 @@ select:focus-visible,
   font-weight: 700;
 }
 
-.pwa-install-lead,
-.pwa-install-steps {
+.pwa-install-lead {
+  margin: 0 0 10px;
   color: var(--color-muted);
   font-size: 0.8rem;
   line-height: 1.9;
 }
 
-.pwa-install-steps {
-  margin: 8px 20px 18px 0;
+.pwa-feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.pwa-install-ok {
+.pwa-feature-chips li {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* ---------- شريط التقدم ---------- */
+.pwa-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pwa-progress__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.pwa-progress__bar {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #C9A227, #F5DEA0);
+  box-shadow: 0 0 12px rgba(232, 199, 102, 0.45);
+  transition: width 320ms var(--ease-smooth);
+}
+
+.pwa-progress__label {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- الخطوات التفاعلية ---------- */
+.pwa-install-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.pwa-install-steps.is-pulsing .pwa-step {
+  animation: pwa-step-pulse 700ms var(--ease-smooth) both;
+}
+
+.pwa-install-steps.is-pulsing .pwa-step:nth-child(2) { animation-delay: 120ms; }
+.pwa-install-steps.is-pulsing .pwa-step:nth-child(3) { animation-delay: 240ms; }
+
+@keyframes pwa-step-pulse {
+  0% { transform: translateX(6px); }
+  40% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+
+.pwa-step {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px;
+  background: var(--color-surface-soft);
+  transition: border-color var(--transition-fast), background var(--transition-fast), opacity var(--transition-fast);
+}
+
+.pwa-step.is-done {
+  border-color: rgba(46, 125, 91, 0.55);
+  background: rgba(46, 125, 91, 0.1);
+  opacity: 0.82;
+}
+
+.pwa-step__toggle {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 50%;
+  color: transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.pwa-step__toggle:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.pwa-step__tick {
+  display: grid;
+  place-items: center;
+  transform: scale(0.5);
+  opacity: 0;
+  transition: all 220ms var(--ease-smooth);
+}
+
+.pwa-step__tick svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pwa-step.is-done .pwa-step__toggle {
+  border-color: var(--color-success);
+  color: #fff;
+  background: var(--color-success);
+}
+
+.pwa-step.is-done .pwa-step__tick {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.pwa-step__icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  border: 1px solid rgba(201, 162, 39, 0.24);
+  border-radius: 10px;
+  color: var(--color-primary);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.pwa-step__icon svg {
   width: 100%;
+  height: 100%;
+}
+
+.pwa-step__body {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.pwa-step__body strong {
+  color: var(--color-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.pwa-step__body span {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  line-height: 1.7;
+}
+
+.pwa-step.is-done .pwa-step__body strong {
+  text-decoration: line-through;
+  text-decoration-color: rgba(46, 125, 91, 0.7);
+}
+
+/* ---------- إجراءات التثبيت ---------- */
+.pwa-install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pwa-install-primary,
+.pwa-install-secondary {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 13px;
+  font: 800 0.82rem/1 "Tajawal", sans-serif;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pwa-install-primary svg,
+.pwa-install-secondary svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pwa-install-primary {
+  flex: 1 1 200px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(232, 199, 102, 0.55);
+  color: #17130a;
+  background: linear-gradient(135deg, #F5DEA0, #C9A227);
+  box-shadow: 0 10px 26px rgba(201, 162, 39, 0.3);
+}
+
+.pwa-install-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.45) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 500ms ease;
+  pointer-events: none;
+}
+
+.pwa-install-primary:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #FFF1BD, #E8C766);
+  box-shadow: 0 14px 32px rgba(201, 162, 39, 0.4);
+}
+
+.pwa-install-primary:hover::after {
+  transform: translateX(130%);
+}
+
+.pwa-install-primary:active {
+  transform: translateY(0);
+}
+
+.pwa-install-secondary {
+  flex: 0 1 auto;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.pwa-install-secondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.pwa-install-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--color-subtle);
+  font-size: 0.66rem;
+  line-height: 1.8;
+}
+
+.pwa-install-note svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--color-primary);
+}
+
+/* ---------- حالة النجاح ---------- */
+.pwa-success {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 28px 22px;
+  border-radius: var(--radius-modal);
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(201, 162, 39, 0.16), transparent 55%),
+    var(--color-bg-secondary);
+  animation: fade-in 220ms ease both;
+}
+
+.pwa-success[hidden] {
+  display: none;
+}
+
+.pwa-success__ring {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 8px;
+}
+
+.pwa-success__ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.pwa-success__ring-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 5;
+}
+
+.pwa-success__ring-value {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 195;
+  stroke-dashoffset: 195;
+  animation: pwa-ring-fill 650ms var(--ease-smooth) 80ms forwards;
+}
+
+@keyframes pwa-ring-fill {
+  to { stroke-dashoffset: 0; }
+}
+
+.pwa-success__check {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 42;
+  stroke-dashoffset: 42;
+  transform: rotate(90deg);
+  transform-origin: center;
+  animation: pwa-check-draw 380ms var(--ease-smooth) 520ms forwards;
+}
+
+@keyframes pwa-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.pwa-success__spark {
+  position: absolute;
+  color: var(--color-secondary);
+  animation: pwa-spark-twinkle 1.9s ease-in-out infinite;
+}
+
+.pwa-success__spark svg { width: 14px; height: 14px; display: block; }
+.pwa-success__spark--1 { inset-block-start: -2px; inset-inline-start: -6px; animation-delay: 0.3s; }
+.pwa-success__spark--2 { inset-block-start: 8px; inset-inline-end: -8px; animation-delay: 0.8s; }
+.pwa-success__spark--3 { inset-block-end: 0; inset-inline-start: -10px; animation-delay: 1.3s; }
+
+.pwa-success h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.pwa-success p {
+  margin: 0 0 12px;
+  max-width: 320px;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.9;
+}
+
+.pwa-success__done {
+  min-width: 180px;
 }
 
 .keyboard-adjust .composer-wrap {
@@ -3780,6 +4317,21 @@ select:focus-visible,
   background: var(--color-bg-secondary);
 }
 
+:root[data-theme="light"] .pwa-success {
+  background:
+    radial-gradient(circle at 50% 22%, rgba(138, 109, 31, 0.14), transparent 55%),
+    var(--color-bg-secondary);
+}
+
+:root[data-theme="light"] .pwa-step {
+  background: #FBFAF7;
+}
+
+:root[data-theme="light"] .pwa-phone {
+  border-color: rgba(138, 109, 31, 0.45);
+  background: #141210;
+}
+
 /*
  * Mobile performance: full-screen backdrop blur(20px) over the animated
  * starfield is extremely expensive on low-end GPUs and makes the page lag
@@ -3800,6 +4352,30 @@ select:focus-visible,
   .pwa-welcome-promo__install,
   .pwa-welcome-promo__dismiss {
     flex: 1 1 130px;
+  }
+
+  .pwa-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .pwa-phone {
+    margin-inline: auto;
+  }
+
+  .pwa-platform-badge {
+    margin-inline: auto;
+  }
+
+  .pwa-feature-chips {
+    justify-content: center;
+  }
+
+  .pwa-install-primary,
+  .pwa-install-secondary {
+    flex: 1 1 100%;
   }
 
   .sidebar,
@@ -4952,8 +5528,23 @@ select:focus-visible,
   #appContainer .message,
   #appContainer .send-button,
   #appContainer .topbar::after,
-  .gold-sparkle-burst span {
+  .gold-sparkle-burst span,
+  .pwa-welcome-promo,
+  .pwa-welcome-promo::after,
+  .pwa-welcome-promo__icon,
+  .pwa-phone,
+  .pwa-phone__icon,
+  .pwa-phone__spark,
+  .pwa-install-primary::after,
+  .pwa-success,
+  .pwa-success__spark {
     animation: none !important;
+  }
+
+  .pwa-success__ring-value,
+  .pwa-success__check {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }
 
