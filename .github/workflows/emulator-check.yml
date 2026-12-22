@@ -9,7 +9,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -31,10 +31,15 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           img="system-images;android-${{ matrix.api }};${{ matrix.image }};x86_64"
           yes | sdkmanager --install emulator platform-tools "$img" > /tmp/sdk.log 2>&1 || { tail -5 /tmp/sdk.log; exit 1; }
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n phone -k "$img" -d pixel_6 --force
           nohup emulator -avd phone -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none > /tmp/emulator.log 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          sleep 10
+          for i in $(seq 1 100); do
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "booted after $((i*3))s"; sleep 10; exit 0; }
+            pgrep -f 'qemu-system|emulator64|/emulator ' > /dev/null || { echo "::error title=emulator::$(tail -c 900 /tmp/emulator.log | tr '\n' ' ')"; exit 1; }
+            sleep 3
+          done
+          echo "::error title=emulator boot timeout::$(tail -c 900 /tmp/emulator.log | tr '\n' ' ')"; exit 1
       - name: Run the checks
         run: |
           mkdir -p out && git show c9c16ba:TMD-AI.apk > /tmp/old.apk
@@ -42,9 +47,10 @@ jobs:
           OUT="$GITHUB_WORKSPACE/out" ROOT="$GITHUB_WORKSPACE" timeout 1500 node run.mjs || true
       - name: Send the results back
         if: always()
+        timeout-minutes: 5
         run: |
           mkdir -p out && cp /tmp/emulator.log out/emulator.log 2>/dev/null || true
-          cd out && adb logcat -d -t 6000 > logcat.txt 2>/dev/null || true
+          cd out && timeout 30 adb logcat -d -t 6000 > logcat.txt 2>/dev/null || true
           entries='[]'
           while read -r f; do
             sha=$(base64 -w0 "$f" | jq -Rs '{encoding:"base64",content:.}' | gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha)
