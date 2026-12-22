@@ -118,12 +118,14 @@ final class ScreenReader {
             AccessibilityService service, List<AccessibilityWindowInfo> windows) {
         AccessibilityWindowInfo topApp = null;
         for (AccessibilityWindowInfo window : windows) {
+            // نوافذ النظام (شريط الحالة والفقاعة) لا تهم إلا إذا كانت هي المفتوحة، مثل الإشعارات.
+            boolean app = window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION;
+            boolean openSystem = window.getType() == AccessibilityWindowInfo.TYPE_SYSTEM && window.isFocused();
+            if (!app && !openSystem || window.isInPictureInPictureMode()) continue;
             AccessibilityNodeInfo root = window.getRoot();
             if (root == null || isOwnPackage(service, root)) continue;
-            if (window.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue;
-            if (window.isInPictureInPictureMode()) continue;
             if (window.isFocused()) return window;
-            if (topApp == null && window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION) topApp = window;
+            if (topApp == null) topApp = window;
         }
         return topApp;
     }

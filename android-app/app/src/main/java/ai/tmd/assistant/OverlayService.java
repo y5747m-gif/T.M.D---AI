@@ -349,9 +349,7 @@ public class OverlayService extends Service {
         ViewTreeObserver.OnGlobalLayoutListener fit = () -> {
             Rect visible = new Rect();
             frame.getWindowVisibleDisplayFrame(visible);
-            int[] position = new int[2];
-            frame.getLocationOnScreen(position);
-            int covered = expanded ? Math.max(0, position[1] + frame.getHeight() - visible.bottom) : 0;
+            int covered = expanded ? Math.max(0, frame.getHeight() - visible.height()) : 0;
             if (covered != frame.getPaddingBottom()) frame.setPadding(0, 0, 0, covered);
         };
         // الشريط ينتقل بين نافذتين (انظر placeOverlay)، ولكل نافذة مراقب تخطيط جديد.
@@ -1027,6 +1025,8 @@ public class OverlayService extends Service {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         if (expanded && overlay != null && params != null) applyOverlaySize(true);
+        // screen.height في الصفحة قد يتأخر عن مقاس النافذة الجديد، فيُحسب ارتفاع المحادثة خطأ.
+        callJs("window.tmdAndroidScreenChanged&&window.tmdAndroidScreenChanged(" + newConfig.screenHeightDp + ")");
     }
 
     @Override

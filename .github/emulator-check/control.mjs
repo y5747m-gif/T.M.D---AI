@@ -64,7 +64,7 @@ export async function controlChecks({ phase, tapElement }) {
       () => ({ action: "open_app", app: "Settings", package: "com.android.settings" }),
       (p) => ({ action: "tap", id: window.__pick(p, /Search/) }),
       (p) => ({ say: "يكتب في البحث", action: "type", id: window.__pick(p, /field/), text: "dark theme", enter: true }),
-      () => ({ action: "back" }), () => ({ action: "back" }), () => ({ action: "scroll", direction: "down" }),
+      () => ({ action: "back" }), () => ({ action: "scroll", direction: "down" }),
       (p) => ({ action: "tap", id: window.__pick(p, /item "Display/) }),
       (p) => window.__pick(p, /Dark theme/) ? ({ action: "tap", id: window.__pick(p, /switch.*Dark theme|Dark theme.*(on|off)$/) || window.__pick(p, /switch/) || window.__pick(p, /Dark theme/) }) : ({ action: "scroll", direction: "down" }),
       (p) => ({ action: "done", message: "تم." })`, { shots: [3, 4, 8] });
@@ -87,12 +87,12 @@ export async function controlChecks({ phase, tapElement }) {
   await phase("contact: fill a form and save", async () => {
     const decide = `(p) => { const pick = (re) => window.__pick(p, re);
       if (/Not read yet/.test(p)) return { action: "open_app", app: "Contacts" };
-      if (pick(/field.*First name.*contains/)) return pick(/field.*Phone.*contains/) ? { action: "tap", id: pick(/Save/) } : { action: "type", id: pick(/field.*Phone/), text: "01012345678" };
+      if (pick(/field.*First name.*contains/)) return pick(/field.*Phone.*contains/) ? { action: "tap", id: pick(/Save/i) } : { action: "type", id: pick(/field.*Phone/), text: "01012345678" };
       if (pick(/field.*First name/)) return { action: "type", id: pick(/field.*First name/), text: "كريم" };
       if (/01012345678|010 1234 5678|0101 234 5678/.test(window.__screen(p))) return { action: "done", message: "أضفت كريم." };
-      if (pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/)) return { action: "tap", id: pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/) };
+      if (pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/i)) return { action: "tap", id: pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/i) };
       if (pick(/tooltip/)) return { action: "tap", id: pick(/tooltip/) };
-      return { action: "tap", id: pick(/Create contact|Create new contact|Add contact/) }; }`;
+      return { action: "tap", id: pick(/Create contact|Create new contact|Add contact/i) }; }`;
     await task("contact", "ضيف كريم في جهات الاتصال", decide, { shots: [4, 6, 7] });
     const saved = shTry("content query --uri content://com.android.contacts/data/phones --projection display_name:data1"); expect("contact saved", /كريم/.test(saved), saved);
   });

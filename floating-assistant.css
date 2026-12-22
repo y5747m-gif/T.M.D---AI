@@ -1363,14 +1363,14 @@ html:has(.tmd-assistant-page.tmd-android-overlay) {
   display: none !important;
 }
 
-/* داخل نافذة الفقاعة تعني dvh ارتفاع الشريط نفسه لا ارتفاع الهاتف، فلا تُقاس بها
+/* داخل نافذة الفقاعة تعني vh ارتفاع الشريط نفسه لا ارتفاع الهاتف، فلا تُقاس بها
    مساحة الرسائل. floating-assistant.js يضبط --tmd-chat-max من ارتفاع الشاشة الفعلي،
    وعند ضيق النافذة (لوحة المفاتيح مثلًا) تنكمش الرسائل وحدها وتبقى بقية الأجزاء. */
 .tmd-assistant-page.tmd-android-overlay .tmd-mini {
   inset-inline: 0;
   inset-block-end: 0;
   width: 100%;
-  max-height: 100dvh;
+  max-height: 100vh;
   padding: 6px 10px 10px;
 }
 

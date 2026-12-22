@@ -510,8 +510,9 @@
    * شاشة الهاتف. لا يدخل ارتفاع النافذة الحالي في الحساب إطلاقًا: كان القياس القديم
    * يقرأ شريطًا مقصوصًا داخل النافذة ثم يطلب نافذة بحجمه، فتنكمش ولا تكبر أبدًا.
    */
+  let phoneHeight = 0;
   function measureDockHeight() {
-    const phone = Number(window.screen && window.screen.height) || 760;
+    const phone = phoneHeight || Number(window.screen && window.screen.height) || 760;
     const short = phone < SHORT_SCREEN_DP;
     win.classList.toggle("is-short-screen", short);
     if (win.style.setProperty) win.style.setProperty("--tmd-facts-max", Math.floor(phone * 0.3) + "px");
@@ -561,6 +562,12 @@
       syncAndroidDockHeight();
     });
   }
+
+  /* تدوير الهاتف أو تغيير مقاس الشاشة: أندرويد يرسل الارتفاع الجديد */
+  window.tmdAndroidScreenChanged = (heightDp) => {
+    phoneHeight = Number(heightDp) || 0;
+    scheduleAndroidDockSync();
+  };
 
   /* آخر رسالة تبقى ظاهرة عندما يتغيّر ارتفاع اللوحة، إلا إذا صعد المستخدم ليقرأ ما قبلها */
   let followLatest = true;

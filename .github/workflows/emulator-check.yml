@@ -14,12 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0 }
-          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0 }
-          - { api: 35, image: google_apis, gpu: guest, real: 0 }
+          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0, n: a }
+          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0, n: a }
+          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0, n: b }
+          - { api: 34, image: google_apis, gpu: guest, real: 0, n: a }
+          - { api: 34, image: google_apis, gpu: guest, real: 0, n: b }
     env:
       GH_TOKEN: ${{ github.token }}
-      API: ${{ matrix.api }}-${{ matrix.gpu }}
+      API: ${{ matrix.api }}-${{ matrix.gpu }}-${{ matrix.n }}
       REAL_MODEL: ${{ matrix.real }}
     steps:
       - uses: actions/checkout@v4
@@ -73,7 +75,8 @@ jobs:
         timeout-minutes: 5
         run: |
           mkdir -p out && cp /tmp/emulator.log out/emulator.log 2>/dev/null || true
-          cd out && grep -a -E "ai\.tmd|AndroidRuntime|DEBUG  |libc  |chromium|AsoOverlay|AsoPhone|cr_|AccessibilityManagerS|beginning of|WebView" /tmp/logcat-all.txt | grep -a -v "PackageManager\|avc:" | tail -n 9000 > logcat.txt || true
+          cd out && grep -a -E "ai\.tmd|AndroidRuntime|DEBUG  |libc  |chromium|AsoOverlay|AsoPhone|cr_|AccessibilityManagerS|beginning of|WebView|Choreographer|ANR" /tmp/logcat-all.txt | grep -a -v "PackageManager\|avc:" | tail -n 9000 > logcat.txt || true
+          (timeout 20 adb root; sleep 4; mkdir -p anr; timeout 60 adb pull /data/anr anr/ ) > /dev/null 2>&1 || true
           entries='[]'
           while read -r f; do
             sha=$(base64 -w0 "$f" | jq -Rs '{encoding:"base64",content:.}' | gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha)
