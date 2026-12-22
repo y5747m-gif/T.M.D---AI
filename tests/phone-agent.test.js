@@ -175,6 +175,10 @@ test("model replies are read even when wrapped in text or broken by newlines", (
   assert.deepEqual(parseStep('أكيد:\n```json\n{"action":"tap","id":"3","say":"يفتح"}\n```').step, { action: "tap", say: "يفتح", id: 3 });
   assert.equal(parseStep('{"action":"type","id":1,"text":"سطر\nثان"}').step.text, "سطر\nثان");
   assert.ok(parseStep('{"action":"tap"}').error);
+  assert.equal(parseStep('{"done":"الوضع الداكن مفعّل"}').step.message, "الوضع الداكن مفعّل");
+  assert.equal(parseStep('{"say":"يفتح","tap":7}').step.id, 7);
+  assert.equal(parseStep('{"type":"tap","id":7}').step.action, "tap");
+  assert.match(parseStep('{"say":"تمام"}').error, /missing/);
 });
 
 test("a button named by its text is found, unless the name is ambiguous", async () => {

@@ -616,7 +616,7 @@
      التحكم في الهاتف (نسخة التحكم من تطبيق أندرويد)
      phone-agent.js يقرر الخطوات، والجسر ينفذها، وهنا الشريط والموافقة والإيقاف.
   ========================================================== */
-  const PHONE_STEP_TIMEOUT_MS = 20000;
+  const PHONE_STEP_TIMEOUT_MS = 45000;
   const PHONE_CONFIRM_TIMEOUT_MS = 120000;
   const phoneReplies = new Map();
   let phoneRequestCount = 0;
