@@ -239,13 +239,15 @@ Rules:
   function isRisky(element, screen) {
     if (!element) return false;
     const label = oneLine(element.text);
-    /* النصوص الطويلة صفوف محتوى (محادثة، خبر) لا أزرار؛ والزر بلا نص يُعرف من اسمه البرمجي */
-    if (label) return label.length <= 32 && RISKY_WORDS.test(normalize(label));
+    /* الصفوف الطويلة محتوى (محادثة، خبر) لا أزرار؛ والزر بلا نص يُعرف من اسمه البرمجي */
+    if (label) return label.length <= (element.kind === "button" ? 80 : 32) && RISKY_WORDS.test(normalize(label));
     if (element.res) return RISKY_WORDS.test(normalize(element.res).replace(/_/g, " "));
     /* زر مجهول تمامًا بجوار نص مكتوب: الأغلب أنه زر الإرسال */
     return element.kind !== "field" && elementsOf(screen).some((item) => item.kind === "field" && item.value);
   }
 
+  /* رابط كامل في شريط العنوان قد يحمل نصًا من الشاشة إلى موقع آخر، فيراه المستخدم قبل فتحه */
+  const LINK = /:\/\/|\bwww\.|[\w-]\.[a-z]{2,}\/\S/i;
   const isSafeEnter = (target) => Boolean(target) && SAFE_ENTER.test(normalize(`${oneLine(target.text)} ${target.res || ""}`));
 
   function confirmationFor(step, screen) {
@@ -253,10 +255,15 @@ Rules:
     const label = target ? oneLine(target.text) || oneLine(target.res) : "";
     const pressesRisky = (step.action === "tap" || step.action === "long_press") && isRisky(target, screen);
     const submitsText = step.action === "type" && step.enter && !isSafeEnter(target);
-    if (!step.confirm && !pressesRisky && !submitsText) return null;
+    const opensLink = step.action === "type" && step.enter && LINK.test(step.text);
+    if (!step.confirm && !pressesRisky && !submitsText && !opensLink) return null;
 
     let question = typeof step.confirm === "string" ? step.confirm : "";
-    if (!question) question = submitsText ? "أكتب هذا النص وأضغط إدخال؟" : `أضغط «${label || "هذا الزر"}»؟`;
+    if (!question) {
+      question = opensLink ? "أفتح هذا الرابط؟"
+        : submitsText ? "أكتب هذا النص وأضغط إدخال؟"
+          : `أضغط «${label || "هذا الزر"}»؟`;
+    }
 
     /* حقائق من الشاشة نفسها، حتى يوافق المستخدم على ما سيحدث فعلًا لا على وصف النموذج */
     const facts = screen ? [`التطبيق: ${oneLine(screen.app) || screen.package || "غير معروف"}`] : [];

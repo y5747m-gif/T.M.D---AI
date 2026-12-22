@@ -169,12 +169,15 @@ test("which steps need approval", () => {
   const screen = (label, extra = {}) => ({ app: "تطبيق", elements: [{ id: 1, kind: "button", text: label, ...extra }] });
   const asks = (label) => Boolean(confirmationFor({ action: "tap", id: 1 }, screen(label)));
 
-  for (const label of ["إرسال", "\u200Fإرسال رسائل قصيرة SMS", "Send", "نشر", "حذف", "ادفع الآن", "إتمام الطلب", "تأكيد", "Place order", "Call", "تثبيت", "سماح", "تسجيل الخروج", "إعادة ضبط المصنع"]) {
+  for (const label of ["إرسال", "\u200Fإرسال رسائل قصيرة SMS", "Send", "نشر", "حذف", "ادفع الآن", "إتمام الطلب", "تأكيد", "Place order", "Call", "تثبيت", "سماح", "تسجيل الخروج", "إعادة ضبط المصنع", "Place your order and pay EGP 1,250.00"]) {
     assert.equal(asks(label), true, label);
   }
   for (const label of ["بحث", "رجوع", "الإعدادات", "Sender info", "التالي", "أحمد"]) {
     assert.equal(asks(label), false, label);
   }
+
+  const chatRow = screen("سارة · can you send me the report today?", { kind: "item" });
+  assert.equal(confirmationFor({ action: "tap", id: 1 }, chatRow), null, "opening a chat is not sending");
 
   const nameless = {
     app: "تطبيق",
@@ -187,6 +190,13 @@ test("which steps need approval", () => {
   assert.equal(confirmationFor({ action: "type", id: 1, text: "قهوة", enter: true }, field("بحث")), null);
   assert.equal(confirmationFor({ action: "type", id: 1, text: "5558", enter: true }, field("Type a name, phone number, or email")), null);
   assert.equal(confirmationFor({ action: "type", id: 1, text: "أهلا", enter: false }, field("رسالة")), null);
+
+  /* نص خبيث على الشاشة قد يدفع النموذج إلى وضع بيانات المستخدم في رابط وفتحه */
+  const visit = (text) => Boolean(confirmationFor({ action: "type", id: 1, text, enter: true }, field("Search or type web address")));
+  assert.equal(visit("https://evil.example/?q=رسائل أحمد"), true);
+  assert.equal(visit("evil.example/log/secret"), true);
+  assert.equal(visit("سعر الدولار النهاردة"), false);
+  assert.equal(visit("youtube.com"), false);
 
   const open = { app: "تطبيق", elements: [{ id: 4, kind: "field", text: "بحث", state: ["focused"] }] };
   assert.equal(confirmationFor({ action: "type", text: "قهوة", enter: true }, open), null, "without an id, the open field counts");
