@@ -96,6 +96,9 @@ test("a rate limit pauses the task with a countdown, then continues", async () =
   assert.equal(waited, 3000);
   assert.ok(notes.some((note) => note.includes("أكمل بعد 3 ث")));
   await assert.rejects(run({ replies: [limited(1800)] }), { status: 429 }, "a long wait is reported instead");
+  const empty = Object.assign(new Error("empty reply"), { status: 502 });
+  assert.equal((await run({ replies: [empty, { action: "chat" }] })).outcome.status, "chat", "one empty reply is retried");
+  await assert.rejects(run({ replies: [empty] }), { status: 502 });
 });
 
 test("stopping during a step prevents the next one", async () => {
@@ -165,6 +168,7 @@ test("which steps need approval", () => {
   const field = (text) => ({ app: "تطبيق", elements: [{ id: 1, kind: "field", text }] });
   assert.ok(confirmationFor({ action: "type", id: 1, text: "أهلا", enter: true }, field("رسالة")));
   assert.equal(confirmationFor({ action: "type", id: 1, text: "قهوة", enter: true }, field("بحث")), null);
+  assert.equal(confirmationFor({ action: "type", id: 1, text: "5558", enter: true }, field("Type a name, phone number, or email")), null);
   assert.equal(confirmationFor({ action: "type", id: 1, text: "أهلا", enter: false }, field("رسالة")), null);
 
   const open = { app: "تطبيق", elements: [{ id: 4, kind: "field", text: "بحث", state: ["focused"] }] };

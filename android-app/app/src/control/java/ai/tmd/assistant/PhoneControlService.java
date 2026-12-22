@@ -104,8 +104,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
         JSONObject result = new JSONObject();
         try {
             if (!isUnlocked()) return result.put("ok", false).put("fatal", "locked");
-            boolean looking = "look".equals(request.optString("action"));
-            String before = looking || current == null ? "" : current.fingerprint();
+            ScreenReader before = "look".equals(request.optString("action")) ? null : current;
             String failure = "";
             try {
                 perform(request, before);
@@ -115,7 +114,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
                 failure = "The phone rejected this step (" + error.getClass().getSimpleName() + ").";
             }
             current = readSettledScreen(before);
-            boolean changed = !current.fingerprint().equals(before);
+            boolean changed = before == null || !current.fingerprint().equals(before.fingerprint());
             if (changed) unresponsiveTap = "";
             return result.put("ok", failure.isEmpty())
                     .put("message", failure)
@@ -134,7 +133,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
         return power.isInteractive() && !lock.isKeyguardLocked();
     }
 
-    private void perform(JSONObject request, String before) throws StepFailed {
+    private void perform(JSONObject request, ScreenReader before) throws StepFailed {
         String action = request.optString("action");
         switch (action) {
             case "look":
@@ -201,7 +200,8 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
      * لقطتان متتاليتان متطابقتان تعنيان أن الشاشة استقرت. وإذا لم تتغير بعد الخطوة ننتظر
      * أطول قليلًا، لأن فتح صفحة جديدة قد يتأخر عن الضغطة نفسها.
      */
-    private ScreenReader readSettledScreen(String before) {
+    private ScreenReader readSettledScreen(ScreenReader before) {
+        String contentBefore = before == null ? "" : before.content();
         long started = SystemClock.uptimeMillis();
         String last = freshScreen().fingerprint();
         while (true) {
@@ -210,7 +210,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
             String seen = now.fingerprint();
             long waited = SystemClock.uptimeMillis() - started;
             boolean settled = !now.isEmpty() && seen.equals(last);
-            boolean reacted = !seen.equals(before) || waited >= REACTION_MS;
+            boolean reacted = !now.content().equals(contentBefore) || waited >= REACTION_MS;
             // شاشة فارغة تعني تطبيقًا ما زال يحمّل، ولا تفيد النموذج في شيء.
             if ((settled && reacted) || waited >= (now.isEmpty() ? APP_START_MAX_MS : SETTLE_MAX_MS)) return now;
             last = seen;
@@ -339,11 +339,12 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
         }
     }
 
-    private void scroll(AccessibilityNodeInfo node, String direction, String before) throws StepFailed {
+    private void scroll(AccessibilityNodeInfo node, String direction, ScreenReader before) throws StepFailed {
         AccessibilityNodeInfo area = node != null && node.isScrollable() ? node
                 : current == null ? null : current.mainScrollArea();
         // بعض الشاشات تقبل أمر التمرير ولا تتحرك، فتأتي بعده سحبة حقيقية.
-        if (scrollByCommand(area, direction) && !readSettledScreen(before).fingerprint().equals(before)) return;
+        if (scrollByCommand(area, direction) && before != null
+                && !readSettledScreen(before).content().equals(before.content())) return;
         swipe(area, direction);
     }
 

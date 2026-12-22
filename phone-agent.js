@@ -210,7 +210,8 @@ Rules:
     ].join("|") + ")(?!\\p{L})",
     "u"
   );
-  const SEARCH_WORDS = /بحث|ابحث|search|find|url|address|عنوان الويب/;
+  /* حقول لا يُرسل فيها زر الإدخال شيئًا: بحث، عنوان موقع، أو اختيار مستلم */
+  const SAFE_ENTER = /بحث|ابحث|search|find|url|address|عنوان الويب|رقم الهاتف|المستلم|جهه اتصال|phone number|email|recipient/;
 
   const elementsOf = (screen) => (screen && screen.elements) || [];
 
@@ -242,7 +243,7 @@ Rules:
     const label = target ? oneLine(target.text) || oneLine(target.res) : "";
     const pressesRisky = (step.action === "tap" || step.action === "long_press") && isRisky(target, screen);
     const submitsText = step.action === "type" && step.enter &&
-      !SEARCH_WORDS.test(normalize(`${label} ${target ? target.res || "" : ""}`));
+      !SAFE_ENTER.test(normalize(`${label} ${target ? target.res || "" : ""}`));
     if (!step.confirm && !pressesRisky && !submitsText) return null;
 
     let question = typeof step.confirm === "string" ? step.confirm : "";
@@ -332,8 +333,8 @@ Rules:
             }
             continue;
           }
-          /* انقطاع عابر في الشبكة: محاولة واحدة إضافية */
-          if (attempt === 0 && !(error && error.status)) {
+          /* انقطاع عابر في الشبكة أو رد فارغ من المزوّد: محاولة واحدة إضافية */
+          if (attempt === 0 && !(error && error.status < 500)) {
             await pause(900);
             checkStopped();
             continue;

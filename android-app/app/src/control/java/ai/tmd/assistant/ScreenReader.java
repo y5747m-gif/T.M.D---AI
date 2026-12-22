@@ -79,6 +79,11 @@ final class ScreenReader {
         return packageName + keyboard + elements;
     }
 
+    /** المحتوى بلا حالة التركيز: الضغط ينقل التركيز فورًا، والصفحة الجديدة تصل بعده بلحظات. */
+    String content() {
+        return fingerprint().replace(",\"state\":[\"focused\"]", "").replace(",\"focused\"", "");
+    }
+
     JSONObject toJson() throws JSONException {
         return new JSONObject()
                 .put("app", appLabel())
