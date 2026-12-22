@@ -14,10 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, image: google_apis }
+          - { api: 34, image: google_apis, gpu: guest }
+          - { api: 34, image: google_apis, gpu: lavapipe }
+          - { api: 34, image: google_apis, gpu: swangle_indirect }
+          - { api: 33, image: google_apis, gpu: swiftshader_indirect }
+          - { api: 30, image: google_apis, gpu: swiftshader_indirect }
     env:
       GH_TOKEN: ${{ github.token }}
-      API: ${{ matrix.api }}
+      API: ${{ matrix.api }}-${{ matrix.gpu }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -33,7 +37,7 @@ jobs:
           yes | sdkmanager --install emulator platform-tools "$img" > /tmp/sdk.log 2>&1 || { tail -5 /tmp/sdk.log; exit 1; }
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n phone -k "$img" -d pixel_6 --force
-          nohup emulator -avd phone -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none > /tmp/emulator.log 2>&1 &
+          nohup bash -c 'emulator -avd phone -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back none -memory 4096; echo "EMULATOR EXIT $?"' > /tmp/emulator.log 2>&1 &
           for i in $(seq 1 100); do
             [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "booted after $((i*3))s"; sleep 10; exit 0; }
             pgrep -f 'qemu-system|emulator64|/emulator ' > /dev/null || { echo "::error title=emulator::$(tail -c 900 /tmp/emulator.log | tr '\n' ' ')"; exit 1; }
