@@ -73,6 +73,23 @@ test("the send button needs approval even when the model does not ask for it", a
   assert.ok(approved.confirms[0].facts.some((fact) => fact.includes("أنا في الطريق")), "the card must show the text on the screen");
 });
 
+test("one message needs one approval: Enter is not pressed in a message field", async () => {
+  const text = "أنا في الطريق";
+  const empty = { ...CHAT, elements: [{ id: 1, kind: "field", text: "رسالة" }, { id: 2, kind: "button", text: "إرسال" }] };
+  const typing = { action: "type", id: 1, text, enter: true };
+  const sent = await run({
+    replies: [{ action: "look" }, typing, { action: "tap", id: 2 }, { action: "done", message: "أرسلتها." }],
+    results: [on(empty), on(CHAT), on(empty)]
+  });
+  assert.deepEqual(sent.requests[1], { action: "type", text, enter: false, id: 1 });
+  assert.match(sent.prompts[2], /Enter was not pressed/);
+  assert.equal(sent.confirms.length, 1);
+
+  const again = await run({ replies: [{ action: "look" }, typing, { action: "done", message: "تم." }], results: [on(CHAT)] });
+  assert.equal(again.confirms.length, 1, "the text is already there, so Enter would submit it");
+  assert.equal(again.requests[1].enter, true);
+});
+
 test("an element that is not on the screen is rejected before it reaches the phone", async () => {
   const { outcome, requests, prompts } = await run({
     replies: [{ action: "look" }, { action: "tap", id: 9 }, { action: "tap", id: 2 }, { action: "done", message: "فتحتها." }]

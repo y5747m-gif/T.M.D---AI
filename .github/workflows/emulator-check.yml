@@ -14,13 +14,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0, n: a }
+          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0, n: a }
+          - { api: 35, image: google_apis, gpu: guest, real: 0, n: a }
           - { api: 34, image: google_apis, gpu: swangle_indirect, real: 1, n: real }
     env:
       GH_TOKEN: ${{ github.token }}
       API: ${{ matrix.api }}-${{ matrix.gpu }}-${{ matrix.n }}
       REAL_MODEL: ${{ matrix.real }}
       ONLY_REAL: ${{ matrix.real }}
-      MODEL: openai/gpt-oss-20b
+      MODEL: openai/gpt-oss-120b
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

@@ -238,12 +238,13 @@ Rules:
     return element.kind !== "field" && elementsOf(screen).some((item) => item.kind === "field" && item.value);
   }
 
+  const isSafeEnter = (target) => Boolean(target) && SAFE_ENTER.test(normalize(`${oneLine(target.text)} ${target.res || ""}`));
+
   function confirmationFor(step, screen) {
     const target = targetOf(step, screen);
     const label = target ? oneLine(target.text) || oneLine(target.res) : "";
     const pressesRisky = (step.action === "tap" || step.action === "long_press") && isRisky(target, screen);
-    const submitsText = step.action === "type" && step.enter &&
-      !SAFE_ENTER.test(normalize(`${label} ${target ? target.res || "" : ""}`));
+    const submitsText = step.action === "type" && step.enter && !isSafeEnter(target);
     if (!step.confirm && !pressesRisky && !submitsText) return null;
 
     let question = typeof step.confirm === "string" ? step.confirm : "";
@@ -289,7 +290,8 @@ Rules:
     if (step.action === "type") line += ` ${quote(clip(step.text, 160))}${step.enter ? " and enter" : ""}`;
     if (step.action === "scroll") line += ` ${step.direction}`;
     if (!result.ok) return `${line} -> failed: ${clip(oneLine(result.message) || "unknown reason", 900)}`;
-    return `${line} -> ${result.changed === false ? "no visible change" : "ok"}`;
+    line += ` -> ${result.changed === false ? "no visible change" : "ok"}`;
+    return step.enterSkipped ? `${line} (Enter was not pressed: tap the send button to submit)` : line;
   }
 
   /* ============ تنفيذ المهمة ============ */
@@ -385,6 +387,13 @@ Rules:
         continue;
       }
 
+      /* «إدخال» في حقل رسالة قد يرسلها. نكتب النص فقط، فتأتي موافقة واحدة عند زر الإرسال؛
+         وإذا كان النص مكتوبًا من قبل وطلب النموذج «إدخال» مرة أخرى، نسأل المستخدم ثم نضغطه. */
+      if (step.action === "type" && step.enter && !isSafeEnter(target) && !(target && target.value === step.text)) {
+        step.enter = false;
+        step.enterSkipped = true;
+      }
+
       const confirmation = confirmationFor(step, screen);
       if (confirmation) {
         const approved = await ui.confirm(confirmation);
@@ -393,7 +402,7 @@ Rules:
       }
 
       ui.step(stepLabel(step, target));
-      const { say, confirm, label, ...request } = step;
+      const { say, confirm, label, enterSkipped, ...request } = step;
       if (target) request.id = target.id;
       const result = await device(request);
       checkStopped();
