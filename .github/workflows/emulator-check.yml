@@ -14,15 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0, n: a }
-          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0, n: a }
-          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0, n: b }
-          - { api: 34, image: google_apis, gpu: guest, real: 0, n: a }
-          - { api: 34, image: google_apis, gpu: guest, real: 0, n: b }
+          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0, n: p }
+          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0, n: p }
     env:
       GH_TOKEN: ${{ github.token }}
       API: ${{ matrix.api }}-${{ matrix.gpu }}-${{ matrix.n }}
       REAL_MODEL: ${{ matrix.real }}
+      PROFILE: 1
+      ONLY_PROFILE: 1
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

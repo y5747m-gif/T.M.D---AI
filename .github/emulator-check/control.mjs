@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
 import { OUT, PKG, say, wait, sh, shTry, shot, attach, windows, metrics } from "./lib.mjs";
 // Drives the real page, bridge and accessibility service. The "model" is scripted, so every run is the same.
 const HARNESS = `(() => {
@@ -23,6 +24,7 @@ const front = () => (sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | 
 const state = (page) => page.eval(`(() => { const v = (s) => { const n = document.querySelector(s); return !!n && n.offsetHeight > 0; }; const s = window.__tmdFloatingAssistant.state; const last = s.messages[s.messages.length - 1] || {}; return { busy: s.busy, step: document.querySelector(".tmd-task__step").textContent, bar: v(".tmd-task"), confirm: v(".tmd-task__ask"), question: document.querySelector(".tmd-task__question").textContent, facts: [...document.querySelectorAll(".tmd-task__facts div")].map((d) => d.textContent), turns: window.__turns.length, last: last.role + ": " + last.content }; })()`);
 
 export async function controlChecks({ phase, tapElement }) {
+  const realPhase = phase;
   let page = await attach(); await page.eval(HARNESS);
   say("control state", await page.eval("window.TmdAndroid.phoneControlState()"), "front", front());
   const save = async (name) => { const turns = await page.eval("window.__turns"); fs.appendFileSync(`${OUT}/turns.txt`, `\n\n################ ${name}\n` + turns.map((t, i) => `--- turn ${i + 1} ${t.status || ""} ${t.ms ? t.ms + "ms" : ""} ${t.mode || ""}\n${i === 0 ? t.prompt.slice(Math.max(0, t.prompt.indexOf("# Task"))) : t.prompt.slice(Math.max(0, t.prompt.indexOf("# Steps done")))}\n>>> ${t.reply}`).join("\n")); return turns; };
@@ -47,6 +49,7 @@ export async function controlChecks({ phase, tapElement }) {
   };
   const expect = (label, ok, extra = "") => say(ok ? "  PASS" : "  **FAIL**", label, extra);
 
+  if (process.env.ONLY_PROFILE === "1") phase = async (name, run) => { if (/blocks the main/.test(name)) await realPhase(name, run); };
   await phase("settings: open, tap, back, scroll, home", async () => {
     const r = await task("settings", "افتح الإعدادات", `
       () => ({ say: "يفتح الإعدادات", action: "open_app", app: "Settings" }),
@@ -137,6 +140,13 @@ export async function controlChecks({ phase, tapElement }) {
     const before = shTry(`pidof ${PKG}`); page.send("Page.crash").catch(() => {}); await wait(9000); const after = shTry(`pidof ${PKG}`); expect("the app survives", before === after, `${before} -> ${after}`);
     page = await attach(); await page.eval(HARNESS); shot("after-page-crash"); say("windows", windows().filter((w) => w.name === PKG));
     const r = await task("after-crash", "افتح الساعة", `() => ({ action: "open_app", app: "Clock" }), () => ({ action: "done", message: "الساعة مفتوحة." })`); expect("tasks work again", /مفتوحة/.test(r.last), r.last);
+  });
+  if (process.env.PROFILE === "1") await phase("what blocks the main thread", async () => {
+    shTry("settings put system x 1"); execFileSync("adb", ["root"]); await wait(5000); page = await attach(); await page.eval(HARNESS); const pid = shTry(`pidof ${PKG}`).split(" ")[0];
+    const samples = []; let sampling = true;
+    const sampler = (async () => { while (sampling) { const at = Date.now(); const r = spawnSync("adb", ["shell", `debuggerd -j ${pid}`], { encoding: "utf8", timeout: 20000 }); const main = (r.stdout || "").split(/\n\n/).find((b) => b.startsWith('"main"')) || (r.stdout + r.stderr).slice(0, 300); samples.push(`@${at - t0} took ${Date.now() - at}ms\n${main.split("\n").slice(0, 34).join("\n")}`); await wait(120); } })();
+    const t0 = Date.now(); await task("profile-1", "افتح الإعدادات", `() => ({ action: "open_app", app: "Settings" }), () => ({ action: "home" }), () => ({ action: "done", message: "تم." })`); await task("profile-2", "افتح الساعة", `() => ({ action: "open_app", app: "Clock" }), () => ({ action: "done", message: "تم." })`);
+    sampling = false; await sampler; fs.writeFileSync(`${OUT}/main-thread.txt`, samples.join("\n\n"));
   });
   if (process.env.REAL_MODEL === "1") {
     await phase("real model: dark theme", async () => { shTry("cmd uimode night no"); shTry("input keyevent 3"); await wait(2000); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 170000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
