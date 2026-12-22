@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { OUT, PKG, say, wait, sh, shTry, shot, attach, windows, metrics } from "./lib.mjs";
 // Drives the real page, bridge and accessibility service. The "model" is scripted, so every run is the same.
 const HARNESS = `(() => {
@@ -143,9 +143,9 @@ export async function controlChecks({ phase, tapElement }) {
   });
   if (process.env.PROFILE === "1") await phase("what blocks the main thread", async () => {
     shTry("settings put system x 1"); execFileSync("adb", ["root"]); await wait(5000); page = await attach(); await page.eval(HARNESS); const pid = shTry(`pidof ${PKG}`).split(" ")[0];
-    const samples = []; let sampling = true;
-    const sampler = (async () => { while (sampling) { const at = Date.now(); const r = spawnSync("adb", ["shell", `debuggerd -j ${pid}`], { encoding: "utf8", timeout: 20000 }); const main = (r.stdout || "").split(/\n\n/).find((b) => b.startsWith('"main"')) || (r.stdout + r.stderr).slice(0, 300); samples.push(`@${at - t0} took ${Date.now() - at}ms\n${main.split("\n").slice(0, 34).join("\n")}`); await wait(120); } })();
-    const t0 = Date.now(); await task("profile-1", "افتح الإعدادات", `() => ({ action: "open_app", app: "Settings" }), () => ({ action: "home" }), () => ({ action: "done", message: "تم." })`); await task("profile-2", "افتح الساعة", `() => ({ action: "open_app", app: "Clock" }), () => ({ action: "done", message: "تم." })`);
+    const samples = [], t0 = Date.now(); let sampling = true; const stack = () => new Promise((ok) => execFile("adb", ["shell", `debuggerd -j ${pid}`], { encoding: "utf8", timeout: 20000, maxBuffer: 9e6 }, (e, out, err) => ok((out || "") + (err || ""))));
+    const sampler = (async () => { while (sampling) { const at = Date.now(), text = await stack(); const main = text.split(/\n\n/).find((b) => b.includes('"main"')) || text.slice(0, 300); samples.push(`@${at - t0} took ${Date.now() - at}ms\n${main.split("\n").slice(0, 36).join("\n")}`); await wait(100); } })();
+    await task("profile-1", "افتح الإعدادات", `() => ({ action: "open_app", app: "Settings" }), () => ({ action: "home" }), () => ({ action: "done", message: "تم." })`); await task("profile-2", "افتح الساعة", `() => ({ action: "open_app", app: "Clock" }), () => ({ action: "done", message: "تم." })`);
     sampling = false; await sampler; fs.writeFileSync(`${OUT}/main-thread.txt`, samples.join("\n\n"));
   });
   if (process.env.REAL_MODEL === "1") {
