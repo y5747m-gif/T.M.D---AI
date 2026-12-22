@@ -38,7 +38,8 @@ await phase("new app installs over the old one", async () => {
   shTry("settings put system font_scale 1.0"); say("page errors", page.consoleLines); page.close(); small.close(); big.close();
 });
 
-await phase("consent sheet", async () => {
+await wait(process.env.ONLY_REAL === "1" ? 45000 : 5000);
+for (let attempt = 1; attempt <= 3 && !/PhoneControlService/.test(shTry("settings get secure enabled_accessibility_services")); attempt += 1) await phase("consent sheet", async () => {
   install(`${ROOT}/TMD-AI-Control.apk`); await wait(1500); shTry(`appops set ${PKG} SYSTEM_ALERT_WINDOW allow`); shTry(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
   const page = await launch(); await wait(1000); say("control state before", await page.eval("window.TmdAndroid.phoneControlState()"));
   await page.eval("window.tmdAndroidOpenDock(); 1"); await wait(1500); shot("control-off");
