@@ -30,10 +30,11 @@ export async function attach() {
   throw new Error("the WebView never became reachable");
 }
 async function connect(url) {
-  const ws = new WebSocket(url, { perMessageDeflate: false }); let n = 0; const open = new Map(); const consoleLines = [];
+  const ws = new WebSocket(url, { perMessageDeflate: false }); let n = 0; const open = new Map(), failures = new Map(); const consoleLines = [];
   await new Promise((ok, no) => { ws.once("open", ok); ws.once("error", no); });
   ws.on("message", (m) => { const d = JSON.parse(m); if (d.id && open.has(d.id)) { open.get(d.id)(d); open.delete(d.id); } if (d.method === "Runtime.exceptionThrown") consoleLines.push("EXCEPTION " + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text)); if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") consoleLines.push("console.error " + d.params.args.map((x) => x.value || x.description).join(" ")); });
-  const send = (method, params = {}) => new Promise((ok) => { n += 1; open.set(n, ok); ws.send(JSON.stringify({ id: n, method, params })); });
+  ws.on("close", (code) => { say("devtools connection closed", code); for (const no of failures.values()) no(new Error("devtools connection closed")); failures.clear(); });
+  const send = (method, params = {}) => new Promise((ok, no) => { n += 1; const id = n; const timer = setTimeout(() => no(new Error("no answer to " + method + " " + String(params.expression).slice(0, 80))), 90000); const done = (fn) => (v) => { clearTimeout(timer); failures.delete(id); fn(v); }; open.set(id, done(ok)); failures.set(id, done(no)); if (ws.readyState !== 1) return no(new Error("devtools connection is not open")); ws.send(JSON.stringify({ id, method, params })); });
   await send("Runtime.enable");
   return { consoleLines, close: () => ws.close(), async eval(code) { const r = await send("Runtime.evaluate", { expression: code, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text); return r.result?.result?.value; } };
 }

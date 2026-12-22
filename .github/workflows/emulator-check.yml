@@ -44,7 +44,8 @@ jobs:
         run: |
           mkdir -p out && git show c9c16ba:TMD-AI.apk > /tmp/old.apk
           cd .github/emulator-check && npm init -y > /dev/null && npm i ws > /dev/null 2>&1
-          OUT="$GITHUB_WORKSPACE/out" ROOT="$GITHUB_WORKSPACE" timeout 1500 node run.mjs || true
+          OUT="$GITHUB_WORKSPACE/out" ROOT="$GITHUB_WORKSPACE" timeout 1500 node run.mjs > "$GITHUB_WORKSPACE/out/driver.txt" 2>&1; echo "driver exit $?" >> "$GITHUB_WORKSPACE/out/driver.txt"
+          (adb devices; pgrep -af qemu | cut -c1-200; free -m; df -h / | tail -1; sudo dmesg | tail -15) >> "$GITHUB_WORKSPACE/out/driver.txt" 2>&1 || true
       - name: Send the results back
         if: always()
         timeout-minutes: 5
