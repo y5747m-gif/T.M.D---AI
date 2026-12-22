@@ -33,7 +33,7 @@ Actions and their fields:
 - scroll: "direction" down|up|left|right, "id" of a scroll area (optional)
 - back, home, recents, notifications
 - wait: the screen is empty or still loading
-- ask: "question", when only the user can answer, several people or items match, or the user must do a part themself
+- ask: "question" for what only the user knows (which person, which text), or a part the user must do themself. Never about the screen: read it with look
 - done: "message" with the result for the user
 
 Rules:
@@ -66,7 +66,7 @@ Rules:
 
   /* ============ ما يصل إلى النموذج ============ */
   function describeScreen(screen) {
-    if (!screen) return "Not read yet.";
+    if (!screen) return "Not read yet. Start with open_app for the app this task needs, look to read what is open now, or chat.";
     const elements = screen.elements || [];
     const app = oneLine(screen.app) || "unknown";
     const lines = [`App: ${app}${screen.package ? ` (${screen.package})` : ""}`];

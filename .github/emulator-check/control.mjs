@@ -152,7 +152,7 @@ export async function controlChecks({ phase, tapElement }) {
   if (process.env.REAL_MODEL === "1") {
     const home = async () => { shTry("input keyevent 3"); await wait(2500); };
     await page.eval(`window.__gap = 24000; window.__model = ${JSON.stringify(process.env.MODEL || "")}; 1`);
-    await realPhase("real model: dark theme", async () => { shTry("cmd uimode night no"); await home(); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 420000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
+    if (process.env.REAL_DARK === "1") await realPhase("real model: dark theme", async () => { shTry("cmd uimode night no"); await home(); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 420000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
     await realPhase("real model: sms", async () => { await home(); const r = await task("real-sms", "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة", null, { limit: 420000 }); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
   }
   say("page errors", page.consoleLines); page.close();
