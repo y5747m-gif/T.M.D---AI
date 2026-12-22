@@ -36,7 +36,7 @@ async function connect(url) {
   ws.on("close", (code) => { say("devtools connection closed", code); for (const no of failures.values()) no(new Error("devtools connection closed")); failures.clear(); });
   const send = (method, params = {}) => new Promise((ok, no) => { n += 1; const id = n; const timer = setTimeout(() => no(new Error("no answer to " + method + " " + String(params.expression).slice(0, 80))), 90000); const done = (fn) => (v) => { clearTimeout(timer); failures.delete(id); fn(v); }; open.set(id, done(ok)); failures.set(id, done(no)); if (ws.readyState !== 1) return no(new Error("devtools connection is not open")); ws.send(JSON.stringify({ id, method, params })); });
   await send("Runtime.enable");
-  return { consoleLines, close: () => ws.close(), async eval(code) { const r = await send("Runtime.evaluate", { expression: code, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text); return r.result?.result?.value; } };
+  return { consoleLines, send, close: () => ws.close(), async eval(code) { const r = await send("Runtime.evaluate", { expression: code, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text); return r.result?.result?.value; } };
 }
 export const install = (file) => say("install", file.split("/").pop(), adb("install", "-r", file).split("\n").pop());
 export async function launch() { sh(`am start -n ${PKG}/.MainActivity`); await wait(2500); return attach(); }

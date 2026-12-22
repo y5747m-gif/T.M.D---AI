@@ -18,6 +18,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
 import android.hardware.input.InputManager;
@@ -39,9 +40,11 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -306,6 +309,7 @@ public class OverlayService extends Service {
         // 2) نافذة الفقاعة العائمة وشريط الكتابة السفلي الشفاف
         overlay = new FrameLayout(this);
         overlay.setBackgroundColor(Color.TRANSPARENT);
+        keepAboveKeyboard(overlay);
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
 
@@ -337,7 +341,58 @@ public class OverlayService extends Service {
         applyOverlaySize(false);
     }
 
+    /**
+     * عند ظهور لوحة المفاتيح يقصّ أندرويد النافذة فوقها ويترك محتواها بطوله الكامل، فيختفي مكان
+     * الكتابة. نقصّر الصفحة بمقدار الجزء المقصوص ليبقى أسفلها ظاهرًا.
+     */
+    private void keepAboveKeyboard(FrameLayout frame) {
+        ViewTreeObserver.OnGlobalLayoutListener fit = () -> {
+            Rect visible = new Rect();
+            frame.getWindowVisibleDisplayFrame(visible);
+            int[] position = new int[2];
+            frame.getLocationOnScreen(position);
+            int covered = expanded ? Math.max(0, position[1] + frame.getHeight() - visible.bottom) : 0;
+            if (covered != frame.getPaddingBottom()) frame.setPadding(0, 0, 0, covered);
+        };
+        // الشريط ينتقل بين نافذتين (انظر placeOverlay)، ولكل نافذة مراقب تخطيط جديد.
+        frame.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View view) {
+                view.getViewTreeObserver().addOnGlobalLayoutListener(fit);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View view) {
+                view.getViewTreeObserver().removeOnGlobalLayoutListener(fit);
+            }
+        });
+    }
+
+    private void removeOverlay() {
+        if (overlay != null) {
+            try { overlayHost.removeView(overlay); } catch (RuntimeException ignored) { }
+            overlay = null;
+            overlayHost = null;
+        }
+        if (web != null) {
+            web.destroy();
+            web = null;
+        }
+        webLoaded = false;
+        taskRunning = false;
+        taskStrip = false;
+    }
+
     private class LocalAssistantWebClient extends WebViewClient {
+        /** إذا أغلق النظام صفحة الفقاعة (نقص ذاكرة مثلًا) نبنيها من جديد بدل أن يتوقف التطبيق كله. */
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            Log.w("AsoOverlay", "page process gone, crashed: " + detail.didCrash());
+            removeOverlay();
+            showOverlay();
+            return true;
+        }
+
         @Override
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
@@ -962,15 +1017,7 @@ public class OverlayService extends Service {
             try { windowManager.removeView(edgeGlowView); } catch (IllegalArgumentException ignored) { }
             edgeGlowView = null;
         }
-        if (overlay != null) {
-            try { overlayHost.removeView(overlay); } catch (RuntimeException ignored) { }
-            overlay = null;
-            overlayHost = null;
-        }
-        if (web != null) {
-            web.destroy();
-            web = null;
-        }
+        removeOverlay();
         instance = null;
         super.onDestroy();
     }

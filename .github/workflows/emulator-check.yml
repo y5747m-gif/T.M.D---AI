@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, image: google_apis, gpu: guest, real: 0 }
+          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0 }
           - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0 }
           - { api: 35, image: google_apis, gpu: guest, real: 0 }
     env:

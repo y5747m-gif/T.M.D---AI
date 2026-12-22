@@ -264,7 +264,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
             boolean front = now.packageName().equals(opening) || !now.packageName().equals(previous);
             if (front && !now.isEmpty()) return;
         }
-        throw new StepFailed("The app did not come to the front. Go home and open it by tapping its icon.");
+        // لم يتغير شيء: ربما كان مفتوحًا أصلًا. الشاشة التي تصل إلى النموذج تكفي ليقرر.
     }
 
     private static int matchScore(String wanted, String wantedPackage, String label, String packageName) {

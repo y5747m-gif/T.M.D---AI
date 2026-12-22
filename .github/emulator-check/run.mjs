@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { OUT, ROOT, PKG, say, wait, adb, sh, shTry, shot, attach, install, launch, windows, metrics } from "./lib.mjs";
-const phase = async (name, run) => { say(`\n##### ${name}`); try { await run(); } catch (e) { say("PHASE FAILED", name, String(e && e.stack || e).slice(0, 900)); try { shot("failed-" + name.replace(/\W+/g, "-")); } catch { /* no screen */ } } };
+const phase = async (name, run) => { say(`\n##### ${name} (pid ${shTry(`pidof ${PKG}`)})`); try { await run(); } catch (e) { say("PHASE FAILED", name, String(e && e.stack || e).slice(0, 900)); try { shot("failed-" + name.replace(/\W+/g, "-")); } catch { /* no screen */ } } };
 const REPLY = "أهلًا بيك! دي نقطة البداية اللي أنصحك بيها:\n\n1. رتّب المهام حسب الأولوية.\n2. ابدأ بالأصعب وانت مركز.\n3. خد راحة كل ٤٥ دقيقة.\n\nلو حابب أعمل لك جدول كامل للأسبوع قولي مواعيدك وأنا أظبطه معاك خطوة بخطوة.";
 const stubChat = (page) => page.eval(`window.__realFetch = window.__realFetch || window.fetch.bind(window); window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, reply: ${JSON.stringify(REPLY)} }) }); 1`);
+const pid = () => shTry(`pidof ${PKG}`);
 const report = async (page, label) => { say(label, "page:", await metrics(page)); say(label, "windows:", windows()); };
 const tapElement = async (page, selector) => { const r = await page.eval(`(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [(b.left + b.width / 2) * devicePixelRatio, (b.top + b.height / 2) * devicePixelRatio]; })()`); const w = windows().filter((x) => x.frame && x.name === PKG).sort((a, b) => (a.frame[3] - a.frame[1]) - (b.frame[3] - b.frame[1]))[0]; const x = Math.round(w.frame[0] + r[0]), y = Math.round(w.frame[1] + r[1]); sh(`input tap ${x} ${y}`); return [x, y]; };
 
@@ -26,13 +27,13 @@ await phase("new app installs over the old one", async () => {
   await report(page, "empty"); shot("new-empty");
   await page.eval(`window.__tmdFloatingAssistant.ask("ساعدني أنظم يومي")`); await wait(3500); await report(page, "one answer"); shot("new-one");
   await page.eval(`window.__tmdFloatingAssistant.ask("طيب ابدأ منين النهاردة؟")`); await wait(3500); await report(page, "two answers"); shot("new-two");
-  say("tap input", await tapElement(page, ".tmd-mini__input")); await wait(2500); await report(page, "keyboard"); shot("new-keyboard");
-  sh("input text hello"); await wait(800); shot("new-typing"); say("typed", await page.eval("document.querySelector('.tmd-mini__input').value"));
-  sh("input keyevent 4"); await wait(1500); await report(page, "after back"); shot("new-after-back");
-  shTry("settings put system accelerometer_rotation 0"); shTry("settings put system user_rotation 1"); await wait(3000); await report(page, "landscape"); shot("new-landscape");
-  shTry("settings put system user_rotation 0"); await wait(3000); await report(page, "portrait again"); shot("new-portrait-again");
+  say("tap input", await tapElement(page, ".tmd-mini__input")); await wait(6000); await report(page, "keyboard"); shot("new-keyboard");
+  sh("input text hello"); await wait(3000); await report(page, "typing"); shot("new-typing"); say("typed", await page.eval("document.querySelector('.tmd-mini__input').value"));
+  sh("input keyevent 4"); await wait(4000); await report(page, "after back"); shot("new-after-back");
+  shTry("settings put system accelerometer_rotation 0"); shTry("settings put system user_rotation 1"); await wait(8000); await report(page, "landscape"); shot("new-landscape"); await tapElement(page, ".tmd-mini__input"); await wait(6000); await report(page, "landscape keyboard"); shot("new-landscape-keyboard"); sh("input keyevent 4"); await wait(3000);
+  shTry("settings put system user_rotation 0"); await wait(8000); await report(page, "portrait again"); shot("new-portrait-again");
   shTry("wm size 720x1280"); shTry("wm density 320"); await wait(4000); const small = await attach(); await small.eval("window.tmdAndroidOpenDock(); 1"); await wait(1500); await report(small, "small phone"); shot("new-small");
-  await tapElement(small, ".tmd-mini__input"); await wait(2500); await report(small, "small keyboard"); shot("new-small-keyboard");
+  await tapElement(small, ".tmd-mini__input"); await wait(6000); await report(small, "small keyboard"); shot("new-small-keyboard");
   shTry("wm size reset"); shTry("wm density reset"); shTry("settings put system font_scale 1.3"); await wait(4000); const big = await attach(); await big.eval("window.tmdAndroidOpenDock(); 1"); await wait(1500); await report(big, "large font"); shot("new-large-font");
   shTry("settings put system font_scale 1.0"); say("page errors", page.consoleLines); page.close(); small.close(); big.close();
 });

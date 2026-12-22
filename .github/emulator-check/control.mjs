@@ -23,11 +23,13 @@ const front = () => (sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | 
 const state = (page) => page.eval(`(() => { const v = (s) => { const n = document.querySelector(s); return !!n && n.offsetHeight > 0; }; const s = window.__tmdFloatingAssistant.state; const last = s.messages[s.messages.length - 1] || {}; return { busy: s.busy, step: document.querySelector(".tmd-task__step").textContent, bar: v(".tmd-task"), confirm: v(".tmd-task__ask"), question: document.querySelector(".tmd-task__question").textContent, facts: [...document.querySelectorAll(".tmd-task__facts div")].map((d) => d.textContent), turns: window.__turns.length, last: last.role + ": " + last.content }; })()`);
 
 export async function controlChecks({ phase, tapElement }) {
-  const page = await attach(); await page.eval(HARNESS);
+  let page = await attach(); await page.eval(HARNESS);
   say("control state", await page.eval("window.TmdAndroid.phoneControlState()"), "front", front());
   const save = async (name) => { const turns = await page.eval("window.__turns"); fs.appendFileSync(`${OUT}/turns.txt`, `\n\n################ ${name}\n` + turns.map((t, i) => `--- turn ${i + 1} ${t.status || ""} ${t.ms ? t.ms + "ms" : ""} ${t.mode || ""}\n${i === 0 ? t.prompt.slice(Math.max(0, t.prompt.indexOf("# Task"))) : t.prompt.slice(Math.max(0, t.prompt.indexOf("# Steps done")))}\n>>> ${t.reply}`).join("\n")); return turns; };
   // Runs one task to its end; onTick can press the real buttons.
   const task = async (name, text, script, { approve = true, limit = 90000, onTick, shots = [] } = {}) => {
+    for (const app of ["com.android.settings", "com.google.android.settings.intelligence", "com.google.android.deskclock"]) if (script) shTry(`am force-stop ${app}`);
+    if (script && !/sms/.test(name)) { shTry("input keyevent 3"); await wait(1500); }
     say(`> ${text}`);
     await page.eval(`window.__script = ${script ? `[${script}]` : "null"}; window.__turns = []; window.__hold = null; window.__done = false; document.querySelector(".tmd-task__step").textContent = ""; window.__tmdFloatingAssistant.ask(${JSON.stringify(text)}).then(() => { window.__done = true; }); 1`);
     const started = Date.now(); let lastStep = "", confirms = 0, seen = new Set(), finished = false;
@@ -62,9 +64,10 @@ export async function controlChecks({ phase, tapElement }) {
       () => ({ action: "open_app", app: "Settings", package: "com.android.settings" }),
       (p) => ({ action: "tap", id: window.__pick(p, /Search/) }),
       (p) => ({ say: "يكتب في البحث", action: "type", id: window.__pick(p, /field/), text: "dark theme", enter: true }),
-      (p) => ({ action: "tap", id: window.__pick(p.replace(/^\\[\\d+\\] field.*$/gm, ""), /dark theme/i) }),
-      (p) => ({ action: "tap", id: window.__pick(p, /(switch|item|checkbox).*dark theme/i) || window.__pick(p, /dark theme/i) }),
-      () => ({ action: "done", message: "تم." })`, { shots: [3, 4] });
+      () => ({ action: "back" }), () => ({ action: "back" }), () => ({ action: "scroll", direction: "down" }),
+      (p) => ({ action: "tap", id: window.__pick(p, /item "Display/) }),
+      (p) => window.__pick(p, /Dark theme/) ? ({ action: "tap", id: window.__pick(p, /switch.*Dark theme|Dark theme.*(on|off)$/) || window.__pick(p, /switch/) || window.__pick(p, /Dark theme/) }) : ({ action: "scroll", direction: "down" }),
+      (p) => ({ action: "done", message: "تم." })`, { shots: [3, 4, 8] });
     expect("dark theme is on", /yes/.test(shTry("cmd uimode night")), shTry("cmd uimode night")); expect("no approval for a search", r.confirms === 0); shTry("cmd uimode night no"); await wait(1500);
   });
   await phase("launcher: swipe, long press, recents", async () => {
@@ -117,12 +120,12 @@ export async function controlChecks({ phase, tapElement }) {
   await phase("question in the middle of a task, inside Settings", async () => {
     let answered = false; const r = await task("ask", "شغّل الواي فاي", `() => ({ action: "open_app", app: "Settings" }), () => ({ action: "ask", question: "تقصد أنهي شبكة؟" }), () => ({ action: "done", message: "تم." })`, { limit: 60000, onTick: async (s, pg) => {
       if (answered || !/أنهي/.test(s.last)) return; answered = true; await wait(3000); say("windows", windows().filter((w) => w.name === PKG)); shot("ask-question");
-      await tapElement(pg, ".tmd-mini__input"); await wait(3000); say("page with keyboard", await metrics(pg)); say("windows", windows()); shot("ask-keyboard"); sh("input text home"); await wait(1200); shot("ask-typed"); await tapElement(pg, ".tmd-mini__send"); } });
+      await tapElement(pg, ".tmd-mini__input"); await wait(6000); say("page with keyboard", await metrics(pg)); say("windows", windows()); shot("ask-keyboard"); sh("input text home"); await wait(3000); shot("ask-typed"); await tapElement(pg, ".tmd-mini__send"); } });
     expect("answer reached the task", /they answered "home"/.test(r.turns[r.turns.length - 1].prompt), r.last);
   });
   await phase("permission dialog", async () => {
     shTry("pm revoke com.google.android.youtube android.permission.POST_NOTIFICATIONS"); shTry("pm clear com.google.android.youtube");
-    const r = await task("permission", "افتح يوتيوب", `() => ({ action: "open_app", app: "YouTube" }), (p) => window.__pick(p, /Allow/) ? { action: "tap", id: window.__pick(p, /Allow/) } : { action: "done", message: "مفيش نافذة إذن." }, () => ({ action: "done", message: "تم." })`, { approve: false, limit: 60000 }); say("asked", r.confirms, r.last);
+    const r = await task("permission", "افتح يوتيوب", `() => ({ action: "open_app", app: "YouTube" }), () => ({ action: "wait" }), (p) => window.__pick(p, /Allow/) ? { action: "tap", id: window.__pick(p, /Allow/) } : { action: "done", message: "مفيش نافذة إذن." }, () => ({ action: "done", message: "تم." })`, { approve: false, limit: 60000 }); say("asked", r.confirms, r.last);
   });
   await phase("service switched off during a task", async () => {
     let off = false; const services = shTry("settings get secure enabled_accessibility_services");
@@ -130,6 +133,11 @@ export async function controlChecks({ phase, tapElement }) {
     expect("says the service is off", /خدمة التحكم متوقفة/.test(r.last), r.last); shTry(`settings put secure enabled_accessibility_services ${services}`); await wait(3000); say("state again", await page.eval("window.TmdAndroid.phoneControlState()"));
   });
   await phase("what other apps look like to the model", async () => { for (const [name, app] of [["chrome", "Chrome"], ["youtube", "YouTube"], ["clock", "Clock"], ["maps", "Maps"], ["missing", "واتساب"]]) await task("app-" + name, "افتح " + app, `() => ({ action: "open_app", app: ${JSON.stringify(app)} }), () => ({ action: "done", message: "تم." })`, { limit: 40000 }); });
+  await phase("the page process dies", async () => {
+    const before = shTry(`pidof ${PKG}`); page.send("Page.crash").catch(() => {}); await wait(9000); const after = shTry(`pidof ${PKG}`); expect("the app survives", before === after, `${before} -> ${after}`);
+    page = await attach(); await page.eval(HARNESS); shot("after-page-crash"); say("windows", windows().filter((w) => w.name === PKG));
+    const r = await task("after-crash", "افتح الساعة", `() => ({ action: "open_app", app: "Clock" }), () => ({ action: "done", message: "الساعة مفتوحة." })`); expect("tasks work again", /مفتوحة/.test(r.last), r.last);
+  });
   if (process.env.REAL_MODEL === "1") {
     await phase("real model: dark theme", async () => { shTry("cmd uimode night no"); shTry("input keyevent 3"); await wait(2000); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 170000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
     await phase("real model: sms", async () => { shTry("input keyevent 3"); await wait(2000); const text = "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة"; const r = await task("real-sms", text, null, { limit: 200000 }); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
