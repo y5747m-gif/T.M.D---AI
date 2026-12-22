@@ -3,7 +3,7 @@ name: Emulator check
 on:
   push:
     branches: ['arena/**']
-    paths: ['.github/emulator-check/**', '.github/workflows/emulator-check.yml']
+    paths: ['.github/emulator-check/**', '.github/workflows/emulator-check.yml', 'phone-agent.js', 'floating-assistant.js', 'floating-assistant.css', 'android-app/**']
 permissions:
   contents: write
 jobs:
