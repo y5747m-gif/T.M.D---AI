@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     public static final String ACTION_VOICE = "ai.tmd.assistant.VOICE_INPUT";
     public static final String ACTION_MANAGE = "ai.tmd.assistant.MANAGE";
     public static final String ACTION_CONTROL_SETUP = "ai.tmd.assistant.CONTROL_SETUP";
+    public static final String ACTION_LOCATION = "ai.tmd.assistant.LOCATION";
 
     private static final int OVERLAY_REQUEST = 100;
     private static final int CAPTURE_REQUEST = 101;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
     private static final int IMAGE_REQUEST = 103;
     private static final int VOICE_REQUEST = 104;
     private static final int MICROPHONE_REQUEST = 105;
+    private static final int LOCATION_REQUEST = 106;
 
     private String pendingAction;
     private boolean controlSheetShown;
@@ -85,6 +87,8 @@ public class MainActivity extends Activity {
             showGlassSheet(true);
         } else if (ACTION_CONTROL_SETUP.equals(action)) {
             showControlSheet();
+        } else if (ACTION_LOCATION.equals(action)) {
+            requestLocationPermission();
         } else {
             // التشغيل الفوري: إن كانت الصلاحية ممنوحة تنزل الفقاعة مباشرة فوق النظام بلا نافذة معتمة
             if (hasOverlayPermission()) {
@@ -133,6 +137,11 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == NOTIFICATIONS_REQUEST) {
             continuePendingAction();
+        } else if (requestCode == LOCATION_REQUEST) {
+            boolean granted = results.length > 0;
+            for (int r : results) granted = granted && r == PackageManager.PERMISSION_GRANTED;
+            OverlayService.notifyLocationPermission(granted && hasLocationPermission());
+            dismissSilently();
         } else if (requestCode == MICROPHONE_REQUEST) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
                 launchVoiceRecognizer();
@@ -163,7 +172,7 @@ public class MainActivity extends Activity {
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{topColor, bottomColor});
         glassBg.setCornerRadius(dp(28));
-        glassBg.setStroke(dp(1), 0x6600F2FE);
+        glassBg.setStroke(dp(1), 0x66E8C766);
         card.setBackground(glassBg);
         return card;
     }
@@ -190,7 +199,7 @@ public class MainActivity extends Activity {
     private void showControlSheet() {
         controlSheetShown = true;
         // شبه معتمة: نص الموافقة يجب أن يُقرأ مهما كان التطبيق المفتوح خلفه.
-        LinearLayout card = glassCard(0xFA0D142B, 0xFA080B1A);
+        LinearLayout card = glassCard(0xFA171410, 0xFA100E0B);
 
         TextView title = new TextView(this);
         title.setText("السماح لآسو بالتحكم في الهاتف");
@@ -208,8 +217,8 @@ public class MainActivity extends Activity {
 
         Button agree = styledButton(
                 "موافق، افتح تسهيل الاستخدام",
-                new int[]{0xFF00D2FF, 0xFF6366F1, 0xFFEC4899},
-                Color.WHITE);
+                new int[]{0xFFF0D695, 0xFFE8C766, 0xFFC9A227},
+                0xFF211A08);
         agree.setOnClickListener(v -> {
             enablingControl = true;
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
@@ -221,8 +230,8 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Button restricted = styledButton(
                     "ظهرت رسالة «الإعداد محظور»؟",
-                    new int[]{0x4400F2FE, 0x44A855F7},
-                    0xFFEAF6FF);
+                    new int[]{0x44E8C766, 0x44C9A227},
+                    0xFFFFF3D6);
             restricted.setOnClickListener(v -> startActivity(new Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName()))));
@@ -230,7 +239,7 @@ public class MainActivity extends Activity {
             card.addView(paragraph("يفتح هذا الزر معلومات التطبيق: اضغط ⋮ ثم «السماح بالإعدادات المحظورة» (أو «المقيّدة»)، ثم ارجع وشغّل المفتاح."));
         }
 
-        Button later = styledButton("ليس الآن", new int[]{0x22FFFFFF, 0x22FFFFFF}, 0xFFD2E0FF);
+        Button later = styledButton("ليس الآن", new int[]{0x22FFFFFF, 0x22FFFFFF}, 0xFFF0E6CC);
         later.setOnClickListener(v -> returnToDock());
         card.addView(later, buttonLayout());
 
@@ -246,14 +255,14 @@ public class MainActivity extends Activity {
         view.setText(text);
         view.setTextSize(13.5f);
         view.setLineSpacing(0, 1.15f);
-        view.setTextColor(0xFFD2E0FF);
+        view.setTextColor(0xFFF0E6CC);
         view.setPadding(dp(4), dp(6), dp(4), dp(8));
         return view;
     }
 
     private void showGlassSheet(boolean manageMode) {
         controlSheetShown = false;
-        LinearLayout card = glassCard(0xD80D142B, 0xE2080B1A);
+        LinearLayout card = glassCard(0xD8171410, 0xE2100E0B);
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_app_logo);
@@ -262,7 +271,7 @@ public class MainActivity extends Activity {
         card.addView(logo, logoParams);
 
         TextView title = new TextView(this);
-        title.setText("فقاعة AURA الذكية");
+        title.setText("فقاعة Aso AI الذكية");
         title.setTextSize(21);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.WHITE);
@@ -273,7 +282,7 @@ public class MainActivity extends Activity {
         credit.setText("ياسين عمرو");
         credit.setTextSize(13f);
         credit.setTypeface(Typeface.DEFAULT_BOLD);
-        credit.setTextColor(0xFF7EF9FF);
+        credit.setTextColor(0xFFE8C766);
         credit.setGravity(Gravity.CENTER);
         credit.setPadding(dp(8), dp(4), dp(8), dp(2));
         card.addView(credit);
@@ -283,15 +292,15 @@ public class MainActivity extends Activity {
                 ? "فقاعة عائمة بشفافية كاملة على وجه النظام، مع إضاءة ملونة لحدود الشاشة وبث مباشر للشاشة."
                 : "امنح إذن «الظهور فوق التطبيقات» مرة واحدة فقط لتستقر الفقاعة الذكية على شاشة هاتفك فوراً.");
         subtitle.setTextSize(13.5f);
-        subtitle.setTextColor(0xFFD2E0FF);
+        subtitle.setTextColor(0xFFF0E6CC);
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(dp(6), dp(8), dp(6), dp(16));
         card.addView(subtitle);
 
         Button primaryBtn = styledButton(
                 hasOverlayPermission() ? "فتح شريط الشات والإضاءة الآن" : "تفعيل الفقاعة فوق النظام",
-                new int[]{0xFF00D2FF, 0xFF6366F1, 0xFFEC4899},
-                Color.WHITE);
+                new int[]{0xFFF0D695, 0xFFE8C766, 0xFFC9A227},
+                0xFF211A08);
         primaryBtn.setOnClickListener(v -> {
             if (!hasOverlayPermission()) {
                 openOverlayPermissionScreen();
@@ -304,8 +313,8 @@ public class MainActivity extends Activity {
 
         Button liveBtn = styledButton(
                 "بدء بث مباشر للشاشة مع الذكاء الاصطناعي",
-                new int[]{0x4400F2FE, 0x44A855F7},
-                0xFFEAF6FF);
+                new int[]{0x44E8C766, 0x44C9A227},
+                0xFFFFF3D6);
         liveBtn.setOnClickListener(v -> {
             pendingAction = ACTION_SHARE;
             requestCapture();
@@ -391,11 +400,41 @@ public class MainActivity extends Activity {
         launchVoiceRecognizer();
     }
 
+    private boolean hasLocationPermission() {
+        return Build.VERSION.SDK_INT < 23
+                || (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED);
+    }
+
+    /** إذن الموقع لا يُطلب إلا بعد ضغط المستخدم زر «الموقع» في فقاعة Aso AI صراحةً. */
+    private void requestLocationPermission() {
+        overlayShownForPermission();
+        if (hasLocationPermission()) {
+            OverlayService.notifyLocationPermission(true);
+            dismissSilently();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 23) {
+            requestPermissions(new String[]{
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_REQUEST);
+        } else {
+            OverlayService.notifyLocationPermission(true);
+            dismissSilently();
+        }
+    }
+
+    private void overlayShownForPermission() {
+        if (hasOverlayPermission()) {
+            startAssistantService(OverlayService.ACTION_SHOW, RESULT_CANCELED, null);
+        }
+    }
+
     private void launchVoiceRecognizer() {
         Intent voice = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA")
-                .putExtra(RecognizerIntent.EXTRA_PROMPT, "تحدّث إلى فقاعة AURA الذكية");
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, "تحدّث إلى Aso AI");
         try {
             startActivityForResult(voice, VOICE_REQUEST);
         } catch (Exception error) {

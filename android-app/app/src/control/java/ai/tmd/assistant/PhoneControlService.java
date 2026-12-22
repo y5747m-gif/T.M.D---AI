@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit;
  * رسائل الخطأ هنا بالإنجليزية لأنها موجهة إلى النموذج ليختار خطوة بديلة.
  */
 public class PhoneControlService extends AccessibilityService implements PhoneControl.Handler {
-    private static final long SETTLE_STEP_MS = 280;
+    private static final long SETTLE_STEP_MS = 200;
     private static final long REACTION_MS = 2500;
     private static final long SETTLE_MAX_MS = 5000;
     private static final long APP_START_MAX_MS = 8000;
@@ -92,6 +92,15 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
 
     @Override
     public void handle(JSONObject request, PhoneControl.Reply reply) {
+        HandlerThread current = thread;
+        if (worker == null || current == null || !current.isAlive()) {
+            JSONObject failed = new JSONObject();
+            try {
+                failed.put("ok", false).put("fatal", "silent").put("message", "Phone control is stopping.");
+            } catch (JSONException ignored) { }
+            reply.send(failed);
+            return;
+        }
         worker.post(() -> reply.send(run(request)));
     }
 
@@ -164,6 +173,12 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
                 return;
             case "recents":
                 global(GLOBAL_ACTION_RECENTS);
+                return;
+            case "split_screen":
+                // قائمة التطبيقات المفتوحة: منها يظهر خيار «تقسيم الشاشة» في كثير من الأجهزة،
+                // فيضغطه النموذج إن ظهر عنصره على الشاشة، ثم يفتح التطبيق الثاني.
+                global(GLOBAL_ACTION_RECENTS);
+                SystemClock.sleep(800);
                 return;
             case "notifications":
                 global(GLOBAL_ACTION_NOTIFICATIONS);

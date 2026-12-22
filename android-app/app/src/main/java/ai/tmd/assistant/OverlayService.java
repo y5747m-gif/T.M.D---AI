@@ -1,5 +1,7 @@
 package ai.tmd.assistant;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -45,6 +47,7 @@ import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -63,7 +66,7 @@ import java.nio.ByteBuffer;
 import java.util.Locale;
 
 /**
- * خدمة الفقاعة العائمة فوق النظام (AURA System Bubble):
+ * خدمة الفقاعة العائمة فوق النظام (Aso AI System Bubble — تحكم + شات + بث مباشر):
  * 1) نافذة إضاءة محيطة بحدود الشاشة بالكامل (AmbientEdgeGlowView) غير قابلة للمس.
  * 2) نافذة الفقاعة / شريط الكتابة السفلي الشفاف، بحيث تبقى بقية شاشة الهاتف مرئية وقابلة للمس.
  * 3) بث مباشر للشاشة مع الذكاء الاصطناعي عبر MediaProjection + نطق عربي أصلي عبر TextToSpeech.
@@ -78,9 +81,16 @@ public class OverlayService extends Service {
 
     private static final String PREFS_NAME = "tmd_bubble_prefs";
     private static final String PREF_BUBBLE_ACTIVE = "bubble_active";
+    private static final String PREF_BUBBLE_X = "bubble_x_px_from_right";
+    private static final String PREF_BUBBLE_Y = "bubble_y_px_from_bottom";
+    private static final String PREF_LOCATION_WANTED = "location_wanted";
     private static final String CHANNEL = "tmd_assistant";
     private static final int NOTIFICATION_ID = 7;
-    private static final int COMPACT_DP = 76;
+    /** فقاعة Aso AI المصغرة: 56dp دائرية — لا تحجب محتوى الشات ولا الشاشة. */
+    private static final int COMPACT_DP = 56;
+    private static final int COMPACT_EDGE_MARGIN_DP = 8;
+    /** بعد السكون على الطرف الأيمن تنكمش الفقاعة لنصفها (نصفها خارج الشاشة). */
+    private static final long HALF_COLLAPSE_DELAY_MS = 3500L;
     private static final int DEFAULT_DOCK_DP = 168;
     private static final int MIN_DOCK_DP = 124;
     private static final int MIN_TASK_BAR_DP = 56;
@@ -103,8 +113,11 @@ public class OverlayService extends Service {
     private boolean webLoaded;
     private boolean pendingOpenDock;
     private int dockHeightDp = DEFAULT_DOCK_DP;
+    /* إحداثيات الفقاعة المصغرة: X مسافة من الطرف الأيمن، Y مسافة من الأسفل (مع Gravity.END|BOTTOM). */
     private int compactX;
     private int compactY;
+    private final Handler collapseHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingHalfCollapse;
 
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
@@ -320,7 +333,15 @@ public class OverlayService extends Service {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSupportZoom(false);
         web.setWebViewClient(new LocalAssistantWebClient());
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                // لا يُمنح الموقع للصفحة إلا بعد تفعيل واضح من المستخدم (زر «الموقع»/إذن النظام)
+                boolean wanted = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .getBoolean(PREF_LOCATION_WANTED, false);
+                callback.invoke(origin, wanted, false);
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "TmdAndroid");
         web.loadUrl("https://t-m-d-ai.vercel.app/__tmd-local/assistant.html?android=1");
         overlay.addView(web, new FrameLayout.LayoutParams(
@@ -336,8 +357,17 @@ public class OverlayService extends Service {
                         | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
                 PixelFormat.TRANSLUCENT);
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
-        compactX = dp(10);
-        compactY = dp(88);
+        DisplayMetrics initialDisplay = Resources.getSystem().getDisplayMetrics();
+        SharedPreferences bubblePrefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (bubblePrefs.contains(PREF_BUBBLE_X) && bubblePrefs.contains(PREF_BUBBLE_Y)) {
+            compactX = bubblePrefs.getInt(PREF_BUBBLE_X, dp(COMPACT_EDGE_MARGIN_DP));
+            compactY = bubblePrefs.getInt(PREF_BUBBLE_Y, centeredCompactY(initialDisplay));
+        } else {
+            // الافتراضي: ملتصقة بالطرف الأيمن وعموديًا في المنتصف
+            compactX = dp(COMPACT_EDGE_MARGIN_DP);
+            compactY = centeredCompactY(initialDisplay);
+        }
+        clampCompactToScreen(initialDisplay);
         applyOverlaySize(false);
     }
 
@@ -430,6 +460,8 @@ public class OverlayService extends Service {
                 || "floating-assistant.css".equals(file)
                 || "floating-assistant.js".equals(file)
                 || "phone-agent.js".equals(file)
+                || "command-engine.js".equals(file)
+                || "aso-bubble-icon.svg".equals(file)
                 || "aura-bubble-logo.svg".equals(file))) {
             return null;
         }
@@ -442,6 +474,58 @@ public class OverlayService extends Service {
         } catch (IOException ignored) {
             return null;
         }
+    }
+
+    /** مسافة من الأسفل تجعل الفقاعة (56dp) في منتصف الشاشة عموديًا. */
+    private int centeredCompactY(DisplayMetrics display) {
+        return Math.max(dp(24), (display.heightPixels - dp(COMPACT_DP)) / 2);
+    }
+
+    private void clampCompactToScreen(DisplayMetrics display) {
+        int half = dp(COMPACT_DP) / 2;
+        compactX = Math.max(-half, Math.min(display.widthPixels - dp(COMPACT_DP), compactX));
+        compactY = Math.max(dp(24), Math.min(Math.max(dp(24), display.heightPixels - dp(COMPACT_DP + 24)), compactY));
+    }
+
+    private void persistBubblePosition() {
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                .putInt(PREF_BUBBLE_X, compactX)
+                .putInt(PREF_BUBBLE_Y, compactY)
+                .apply();
+    }
+
+    private void cancelHalfCollapse() {
+        if (pendingHalfCollapse != null) {
+            collapseHandler.removeCallbacks(pendingHalfCollapse);
+            pendingHalfCollapse = null;
+        }
+    }
+
+    /** على الطرف الأيمن وبعد السكون: نصف الفقاعة فقط يظهر. أي سحبة تلغيها moveCompactBubble. */
+    private void scheduleHalfCollapse() {
+        cancelHalfCollapse();
+        pendingHalfCollapse = () -> {
+            pendingHalfCollapse = null;
+            if (expanded || overlay == null || params == null) return;
+            int from = compactX;
+            int to = -dp(COMPACT_DP) / 2;
+            if (from == to) return;
+            ValueAnimator collapse = ValueAnimator.ofInt(from, to);
+            collapse.setDuration(230);
+            collapse.setInterpolator(new DecelerateInterpolator());
+            collapse.addUpdateListener(anim -> {
+                if (expanded || overlay == null || params == null) return;
+                compactX = (int) anim.getAnimatedValue();
+                params.x = compactX;
+                try { windowManager.updateViewLayout(overlay, params); }
+                catch (IllegalArgumentException ignored) { }
+            });
+            collapse.addListener(new AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(Animator animation) { persistBubblePosition(); }
+            });
+            collapse.start();
+        };
+        collapseHandler.postDelayed(pendingHalfCollapse, HALF_COLLAPSE_DELAY_MS);
     }
 
     private void setExpanded(boolean shouldExpand) {
@@ -552,8 +636,9 @@ public class OverlayService extends Service {
 
     private void moveCompactBubble(float dx, float dy) {
         if (expanded || overlay == null || params == null) return;
+        cancelHalfCollapse();
         DisplayMetrics display = Resources.getSystem().getDisplayMetrics();
-        compactX = Math.max(0, Math.min(display.widthPixels - dp(COMPACT_DP), compactX - Math.round(dx)));
+        compactX = Math.max(-dp(COMPACT_DP) / 2, Math.min(display.widthPixels - dp(COMPACT_DP), compactX - Math.round(dx)));
         compactY = Math.max(dp(24), Math.min(display.heightPixels - dp(COMPACT_DP + 24), compactY - Math.round(dy)));
         params.x = compactX;
         params.y = compactY;
@@ -563,9 +648,13 @@ public class OverlayService extends Service {
 
     private void snapCompactBubbleToEdge() {
         if (expanded || overlay == null || params == null) return;
+        cancelHalfCollapse();
         DisplayMetrics display = Resources.getSystem().getDisplayMetrics();
-        int maxRightOffset = Math.max(0, display.widthPixels - dp(COMPACT_DP) - dp(8));
-        int targetX = (compactX > display.widthPixels / 2 - dp(COMPACT_DP) / 2) ? maxRightOffset : dp(8);
+        // compactX مسافة من اليمين: كبيرة = جهة اليسار، صغيرة = جهة اليمين
+        int leftEdgeX = Math.max(0, display.widthPixels - dp(COMPACT_DP) - dp(COMPACT_EDGE_MARGIN_DP));
+        int rightEdgeX = dp(COMPACT_EDGE_MARGIN_DP);
+        boolean toRight = compactX <= display.widthPixels / 2 - dp(COMPACT_DP) / 2;
+        int targetX = toRight ? rightEdgeX : leftEdgeX;
         ValueAnimator snap = ValueAnimator.ofInt(compactX, targetX);
         snap.setDuration(230);
         snap.setInterpolator(new DecelerateInterpolator());
@@ -575,6 +664,12 @@ public class OverlayService extends Service {
             params.x = compactX;
             try { windowManager.updateViewLayout(overlay, params); }
             catch (IllegalArgumentException ignored) { }
+        });
+        snap.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) {
+                persistBubblePosition();
+                if (toRight && !expanded) scheduleHalfCollapse();
+            }
         });
         snap.start();
     }
@@ -609,7 +704,7 @@ public class OverlayService extends Service {
             captureThread.start();
             reader.setOnImageAvailableListener(this::onImage, new Handler(captureThread.getLooper()));
             virtualDisplay = projection.createVirtualDisplay(
-                    "AURA Live Screen", width, height, dm.densityDpi,
+                    "Aso AI Live Screen", width, height, dm.densityDpi,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                     reader.getSurface(), null, null);
             callJs("window.tmdAndroidScreenShareStarted&&window.tmdAndroidScreenShareStarted()");
@@ -808,6 +903,20 @@ public class OverlayService extends Service {
                         + JSONObject.quote(message == null ? "تعذّر التعرف على الصوت." : message) + ")");
     }
 
+    /** نتيجة إذن موقع النظام: تُحفظ الموافقة وتُبلَّغ الصفحة لتفعيل/إلغاء الموقع. */
+    public static void notifyLocationPermission(boolean granted) {
+        if (instance != null) {
+            instance.getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(PREF_LOCATION_WANTED, granted).apply();
+        }
+        if (instance != null) {
+            instance.callJs("window.tmdAndroidLocationPermission&&window.tmdAndroidLocationPermission(" + granted + ")");
+        } else {
+            // الخدمة غير عاملة بعد: تُحفظ الموافقة ليقرأها WebChromeClient عند الطلب
+            // (instance null هنا تعني أن التطبيق لم يبدأ الفقاعة، فلا صفحة لتحديثها)
+        }
+    }
+
     public static void notifyPermissionError(String message) {
         if (instance != null) instance.callJs(
                 "window.tmdAndroidVoiceError&&window.tmdAndroidVoiceError("
@@ -858,6 +967,16 @@ public class OverlayService extends Service {
         public void startVoiceInput() {
             Intent intent = new Intent(OverlayService.this, MainActivity.class)
                     .setAction(MainActivity.ACTION_VOICE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+        }
+
+        @JavascriptInterface
+        public void requestLocationPermission() {
+            Intent intent = new Intent(OverlayService.this, MainActivity.class)
+                    .setAction(MainActivity.ACTION_LOCATION)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                             | Intent.FLAG_ACTIVITY_SINGLE_TOP
                             | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -1002,6 +1121,8 @@ public class OverlayService extends Service {
 
     @Override
     public void onDestroy() {
+        cancelHalfCollapse();
+        if (overlay != null) persistBubblePosition();
         releaseCapture(true);
         if (tts != null) {
             try {
@@ -1025,6 +1146,10 @@ public class OverlayService extends Service {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         if (expanded && overlay != null && params != null) applyOverlaySize(true);
+        else if (overlay != null && params != null) {
+            clampCompactToScreen(Resources.getSystem().getDisplayMetrics());
+            applyOverlaySize(false);
+        }
         // screen.height في الصفحة قد يتأخر عن مقاس النافذة الجديد، فيُحسب ارتفاع المحادثة خطأ.
         callJs("window.tmdAndroidScreenChanged&&window.tmdAndroidScreenChanged(" + newConfig.screenHeightDp + ")");
     }

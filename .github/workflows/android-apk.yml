@@ -11,6 +11,8 @@ on:
       - 'floating-assistant.js'
       - 'floating-assistant.css'
       - 'phone-agent.js'
+      - 'command-engine.js'
+      - 'images/aso-bubble-icon.svg'
       - 'images/aura-bubble-logo.svg'
       - '.github/workflows/android-apk.yml'
 
@@ -64,6 +66,8 @@ jobs:
         run: |
           cp app/build/outputs/apk/standard/release/app-standard-release.apk ../TMD-AI.apk
           cp app/build/outputs/apk/control/release/app-control-release.apk ../TMD-AI-Control.apk
+      # النسخة الكاملة (control: تحكم + شات + بث مباشر) هي التنزيل الأساسي من الموقع،
+      # والنسخة العادية (شات + بث مباشر) رابط ثانوي. الملفان بنفس التوقيع والمعرّف.
       # يُحفظ الملف داخل المستودع نفسه ليُقدَّم من نطاق الموقع مباشرةً
       # (بدون تحويل الزائر إلى صفحة GitHub Actions أو طلب تسجيل دخول).
       # على فروع العمل غير main فقط حتى لا نكتب مباشرةً في الفرع الرئيسي.

@@ -1,5 +1,5 @@
 /* ==========================================================
-   AURA Floating Bubble AI — Transparent OS Overlay Experience
+   Aso AI Floating Bubble — Control + Chat + Live Screen (56dp circular bubble)
    • فقاعة بلورية عائمة بشعار طيفي جديد كليًا
    • إضاءة محيطة ملونة حول حدود الشاشة بالكامل عند الضغط
    • شريط محادثة زجاجي شفاف في أسفل الشاشة دون حجب الخلفية
@@ -168,14 +168,20 @@
 }
 
 /* ==========================================================
-   2. الفقاعة البلورية العائمة (Floating System Bubble)
+   2. فقاعة Aso AI العائمة — 56dp دائرية كاملة على الطرف الأيمن
+   • دائرة مثالية بلا مربع، إطار ذهبي رفيع واحد من SVG، بلا حلقة سميكة
+   • خلفية داكنة شفافة 80% (داخل SVG)، نجمة ذهبية رباعية 60% في المنتصف
+   • توهج ذهبي ناعم جدًا فقط (drop-shadow خفيف)، بلا هالة دوّارة ثقيلة
+   • مثبتة على اليمين عموديًا في المنتصف، قابلة للسحب، وتلتصق بالطرف،
+     وتنكمش لنصفها على اليمين بعد السكون (is-half)
 ========================================================== */
 .tmd-fab {
-  --fab-size: 62px;
+  --fab-size: 56px;
   position: fixed;
   z-index: 99998;
-  inset-inline-end: 18px;
-  inset-block-end: 22px;
+  right: max(8px, env(safe-area-inset-right));
+  top: 50%;
+  margin-top: calc(var(--fab-size) / -2);
   width: var(--fab-size);
   height: var(--fab-size);
   display: grid;
@@ -186,99 +192,50 @@
   border-radius: 50%;
   color: #fff;
   background: transparent;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 8px rgba(232, 199, 102, 0.14));
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--tmd-normal), opacity var(--tmd-normal);
+  transition: transform var(--tmd-fast), opacity var(--tmd-normal);
 }
 
-/* هالة لونية ناعمة خلف الفقاعة */
-.tmd-fab__halo {
-  position: absolute;
-  inset: -6px;
-  z-index: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(232, 199, 102, 0.65),
-    rgba(201, 162, 39, 0.65),
-    rgba(201, 162, 39, 0.65),
-    rgba(232, 199, 102, 0.65),
-    rgba(232, 199, 102, 0.55),
-    rgba(232, 199, 102, 0.65)
-  );
-  filter: blur(10px);
-  opacity: 0.72;
-  pointer-events: none;
-  animation: tmd-aura-spin 6s linear infinite;
-  transition: opacity var(--tmd-normal), transform var(--tmd-normal);
-}
-
-/* طوق ضوئي دوّار حول الفقاعة */
+/* بقايا العناصر القديمة: لا تُرسم أبدًا في التصميم الجديد */
+.tmd-fab__halo,
 .tmd-fab__ring {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 2.2px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    #E8C766,
-    #E8C766,
-    #C9A227,
-    #E8C766,
-    #E8C766,
-    #E8C766
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  animation: tmd-aura-spin 5s linear infinite;
+  display: none !important;
 }
 
-/* جسم الفقاعة الزجاجي الشفاف */
 .tmd-fab__core {
   position: absolute;
-  inset: 2.2px;
-  z-index: 1;
+  inset: 0;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 32% 26%,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(30, 30, 30, 0.62) 38%,
-    rgba(10, 10, 10, 0.76) 100%
-  );
-  backdrop-filter: blur(18px) saturate(185%);
-  -webkit-backdrop-filter: blur(18px) saturate(185%);
-  box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.42),
-    inset 0 -3px 8px rgba(232, 199, 102, 0.18),
-    0 10px 28px rgba(10, 10, 10, 0.45);
   pointer-events: none;
 }
 
 .tmd-fab:hover {
-  transform: translateY(-2px) scale(1.04);
-}
-
-.tmd-fab:hover .tmd-fab__halo {
-  opacity: 0.96;
-  transform: scale(1.08);
+  transform: translateY(-1px);
 }
 
 .tmd-fab:active {
   cursor: grabbing;
-  transform: scale(0.93);
+  transform: scale(0.94);
 }
 
 .tmd-fab[hidden] {
   display: none !important;
 }
 
-/* عند فتح شريط المحادثة السفلي تتحول الفقاعة بسلاسة إلى أيقونة الشريط */
+/* انكماش لنصف الفقاعة على الطرف الأيمن بعد السكون */
+.tmd-fab.is-half {
+  transform: translateX(50%);
+}
+
+.tmd-fab.is-half:hover {
+  transform: translateX(50%) translateY(-1px);
+}
+
+/* عند فتح شريط المحادثة السفلي تختفي الفقاعة (لا تحجب محتوى الشات أبدًا) */
 .tmd-fab.is-open-hidden {
   opacity: 0;
   pointer-events: none;
@@ -298,18 +255,19 @@
   transition: left 260ms cubic-bezier(0.22, 1, 0.36, 1), top 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* SVG الفقاعة يملأ الحجم كاملًا (الدائرة + النجمة 60% منه) */
 .tmd-fab__icon {
   position: relative;
   z-index: 2;
-  width: 36px;
-  height: 36px;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
   pointer-events: none;
-  animation: tmd-orb-float 3.4s ease-in-out infinite;
 }
 
 .tmd-fab__icon svg,
+.tmd-aso-logo,
 .tmd-aura-logo {
   width: 100%;
   height: 100%;
@@ -410,6 +368,26 @@
 }
 
 /* ---------- مهمة على الهاتف: الخطوة الحالية والإيقاف، وبطاقة الموافقة ---------- */
+.tmd-analysis {
+  pointer-events: none;
+  margin: 0 4px;
+  padding: 8px 12px;
+  border: 1px solid rgba(232, 199, 102, 0.28);
+  border-radius: 14px;
+  background: rgba(14, 13, 11, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--tmd-text);
+  font: 500 0.68rem/1.75 "Tajawal", sans-serif;
+  white-space: pre-line;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.tmd-analysis[hidden] {
+  display: none !important;
+}
+
 .tmd-task {
   display: flex;
   flex-direction: column;
@@ -1143,10 +1121,10 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  padding: 4px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
   cursor: pointer;
   transition: transform var(--tmd-fast), background var(--tmd-fast);
 }
@@ -1485,9 +1463,7 @@ html:has(.tmd-assistant-page.tmd-android-overlay) {
 
 @media (max-width: 520px) {
   .tmd-fab {
-    --fab-size: 58px;
-    inset-inline-end: max(12px, env(safe-area-inset-right));
-    inset-block-end: calc(16px + env(safe-area-inset-bottom));
+    --fab-size: 56px;
   }
 
   .tmd-mini {

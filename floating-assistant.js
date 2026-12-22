@@ -1,5 +1,5 @@
 /* ==========================================================
-   AURA Floating Bubble AI — المساعد العائم الشفاف فوق النظام
+   Aso AI (آسو إي آي) — الفقاعة العائمة: تحكم + شات + بث مباشر للشاشة
    ----------------------------------------------------------
    • فقاعة بلورية عائمة على وجه النظام بشعار طيفي جديد كليًا.
    • عند الضغط على الفقاعة: تضيء حدود الشاشة بالكامل بألوان
@@ -26,6 +26,7 @@
   const SITE_URL = new URL("/", baseHref).href;
 
   const TEXT_MODEL = "openai/gpt-oss-120b";
+  const FAST_MODEL = "openai/gpt-oss-20b"; /* أسئلة قصيرة واضحة: أسرع نموذج من نفس السلسلة */
   const VISION_MODEL = "qwen/qwen3.8-27b";
   const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
   const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
@@ -47,6 +48,9 @@
     "أنت المساعد الذكي العائم فوق شاشة الهاتف والنظام (Aso AI · آسو إي آي). " +
     "أجب بإيجاز شديد وبأسلوب طبيعي واضح ومباشر مناسب للقراءة الصوتية السريعة (2-4 جمل غالبًا) ما لم يطلب المستخدم التفصيل. " +
     "تجنّب الحشو والرموز الزائدة. " +
+    "افهم المقصد لا الحرف واعمل دائمًا لصالح المستخدم: إذا قال «اكتب رسالة» أو «اكتب ايميل» دون نص، صِغْ أنت النص الكامل الجاهز بنفسك إبداعيًا ومناسبًا للمستلم والسياق، ولا ترد بهيكل فارغ أو بأسئلة تطلب منه ملء الفراغات. " +
+    "عند الحاجة لبحث أو خرائط أو وجهة، اذكر روابط Google حقيقية كاملة بصيغة https://www.google.com/maps/search/?api=1&query=... أو https://www.google.com/search?q=... مع ترميز النص، ولا تخترع روابط مختصرة. " +
+    "لا تدّعِ أنك أرسلت أو شاركت أو نفّذت على الهاتف شيئًا لم يُنفَّذ فعلًا؛ الإرسال والمشاركة والحذف والدفع والاتصال رهينة موافقة المستخدم الصريحة. " +
     "إذا أُرسلت لك لقطة من شاشة المستخدم فركّز على محتوى التطبيق أو الصفحة الظاهرة للمستخدم وتجاهل شريط الدردشة الزجاجي الصغير في أسفل الشاشة، وساعده عمليًا فيما يراه أمامه. " +
     "مصمم ومطور الأداة: ياسين عمرو.";
 
@@ -62,57 +66,53 @@
     "ساعدني في الخطوة التالية"
   ];
 
-  /* ============ الشعار الرسمي: النجمة البلورية (Prism-Star Mark) ============ */
-  /* نفس هندسة images/logo-mark.svg — شكل هندسي خالص بلا حروف، يتكيّف مع الثيم. */
+  /* ============ شعار Aso AI الرسمي: فقاعة دائرية بنجمة ذهبية رباعية ============
+     دائرة كاملة (لا مربع)، خلفية داكنة بشفافية 80%، إطار رفيع نظيف،
+     نجمة ذهبية رباعية حادة في المنتصف بقطر 60% من الأيقونة، وتوهج ذهبي
+     ناعم جدًا بلا هالة ثقيلة. مصدر أيقونة 512×512: images/aso-bubble-icon-512.png */
   let logoCounter = 0;
-  function auraLogoSVG(className) {
+  function asoLogoSVG(className) {
     logoCounter += 1;
-    const ringId = "tmdAuraRing_" + logoCounter;
-    const starId = "tmdAuraStar_" + logoCounter;
-    const haloId = "tmdAuraHalo_" + logoCounter;
-    const plateId = "tmdAuraPlate_" + logoCounter;
+    const ringId = "tmdAsoRing_" + logoCounter;
+    const starId = "tmdAsoStar_" + logoCounter;
+    const haloId = "tmdAsoHalo_" + logoCounter;
+    const plateId = "tmdAsoPlate_" + logoCounter;
     return (
-      '<svg class="' + (className || "tmd-aura-logo") + '" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false">' +
+      '<svg class="' + (className || "tmd-aso-logo tmd-aura-logo") + '" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false">' +
       "<defs>" +
-      '<radialGradient id="' + plateId + '" cx="32%" cy="24%" r="86%">' +
-      '<stop offset="0%" stop-color="#262319"/>' +
-      '<stop offset="56%" stop-color="#131210"/>' +
-      '<stop offset="100%" stop-color="#080808"/>' +
+      '<radialGradient id="' + plateId + '" cx="35%" cy="30%" r="80%">' +
+      '<stop offset="0%" stop-color="#23211C"/>' +
+      '<stop offset="60%" stop-color="#151412"/>' +
+      '<stop offset="100%" stop-color="#0C0B0A"/>' +
       "</radialGradient>" +
-      '<linearGradient id="' + ringId + '" x1="6" y1="6" x2="94" y2="94" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#FFF6DA"/>' +
-      '<stop offset="36%" stop-color="#E8C766"/>' +
-      '<stop offset="72%" stop-color="#D9B45C"/>' +
-      '<stop offset="100%" stop-color="#9C7A2A"/>' +
-      "</linearGradient>" +
-      '<linearGradient id="' + starId + '" x1="18" y1="14" x2="82" y2="86" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#FFFFFF"/>' +
-      '<stop offset="34%" stop-color="#FFF6DA"/>' +
-      '<stop offset="70%" stop-color="#E8C766"/>' +
+      '<linearGradient id="' + ringId + '" x1="18" y1="14" x2="82" y2="86" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#F0D695"/>' +
+      '<stop offset="55%" stop-color="#E8C766"/>' +
       '<stop offset="100%" stop-color="#C9A227"/>' +
       "</linearGradient>" +
+      '<linearGradient id="' + starId + '" x1="32" y1="22" x2="68" y2="78" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#FFF6DA"/>' +
+      '<stop offset="45%" stop-color="#EFD284"/>' +
+      '<stop offset="100%" stop-color="#D9B45C"/>' +
+      "</linearGradient>" +
       '<radialGradient id="' + haloId + '" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="#F4D98B" stop-opacity="0.5"/>' +
-      '<stop offset="55%" stop-color="#E8C766" stop-opacity="0.16"/>' +
+      '<stop offset="0%" stop-color="#E8C766" stop-opacity="0.16"/>' +
+      '<stop offset="70%" stop-color="#E8C766" stop-opacity="0.05"/>' +
       '<stop offset="100%" stop-color="#E8C766" stop-opacity="0"/>' +
       "</radialGradient>" +
       "</defs>" +
-      '<circle cx="50" cy="50" r="50" fill="url(#' + haloId + ')"/>' +
-      '<rect x="4" y="4" width="92" height="92" rx="27" fill="url(#' + plateId + ')" stroke="url(#' + ringId + ')" stroke-width="1.8"/>' +
-      '<circle cx="50" cy="50" r="33" stroke="url(#' + ringId + ')" stroke-opacity="0.42" stroke-width="1" stroke-dasharray="2 4.5"/>' +
-      '<path d="M50 13 L57.6 42.4 L87 50 L57.6 57.6 L50 87 L42.4 57.6 L13 50 L42.4 42.4 Z" fill="url(#' + starId + ')"/>' +
-      '<path d="M50 13 L57.6 42.4 L50 50 Z" fill="#FFFFFF" fill-opacity="0.35"/>' +
-      '<path d="M87 50 L57.6 57.6 L50 50 Z" fill="#9C7A2A" fill-opacity="0.28"/>' +
-      '<path d="M50 87 L42.4 57.6 L50 50 Z" fill="#9C7A2A" fill-opacity="0.22"/>' +
-      '<path d="M13 50 L42.4 42.4 L50 50 Z" fill="#FFFFFF" fill-opacity="0.2"/>' +
-      '<circle cx="50" cy="50" r="8.4" fill="#12100C" stroke="url(#' + ringId + ')" stroke-width="1.4"/>' +
-      '<circle cx="50" cy="50" r="3.2" fill="#FFF6DA"/>' +
-      '<circle cx="82" cy="18.5" r="1.7" fill="#F2E3B8"/>' +
-      '<circle cx="18.5" cy="28" r="1.2" fill="#E8C766" fill-opacity="0.8"/>' +
-      '<circle cx="24" cy="80" r="1.4" fill="#C9A227" fill-opacity="0.85"/>' +
+      '<circle cx="50" cy="50" r="49" fill="url(#' + haloId + ')"/>' +
+      '<circle cx="50" cy="50" r="48.5" fill="url(#' + plateId + ')" fill-opacity="0.8" stroke="url(#' + ringId + ')" stroke-opacity="0.55" stroke-width="1"/>' +
+      '<path d="M50 20 L56.5 43.5 L80 50 L56.5 56.5 L50 80 L43.5 56.5 L20 50 L43.5 43.5 Z" fill="url(#' + starId + ')"/>' +
+      '<path d="M50 20 L56.5 43.5 L50 50 Z" fill="#FFFFFF" fill-opacity="0.28"/>' +
+      '<path d="M80 50 L56.5 56.5 L50 50 Z" fill="#9C7A2A" fill-opacity="0.18"/>' +
+      '<path d="M50 80 L43.5 56.5 L50 50 Z" fill="#9C7A2A" fill-opacity="0.14"/>' +
+      '<path d="M20 50 L43.5 43.5 L50 50 Z" fill="#FFFFFF" fill-opacity="0.12"/>' +
       "</svg>"
     );
   }
+  /* اسم قديم بقي للتوافق مع استدعاءات داخلية واختبارات سابقة */
+  const auraLogoSVG = asoLogoSVG;
 
   /* أيقونات خطية نظيفة */
   const ICONS = {
@@ -129,6 +129,7 @@
     speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>',
     stop: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="7" width="10" height="10" rx="2.2"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m9.5 9 6 2.4-2.6 1-1 2.6z" fill="currentColor"/></svg>',
+    location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
     bubble: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/></svg>'
   };
 
@@ -173,6 +174,11 @@
     bursting: false,
     phoneControl: "none",
     phoneWanted: true,
+    locationWanted: false,
+    currentLocation: null,
+    currentLocationAt: 0,
+    currentAnalysis: null,
+    voiceTurn: false,
     taskMode: "off",
     pinned: false,
     enabled: true,
@@ -196,6 +202,7 @@
   let liveWatchTimer = null;
   let liveThumbTimer = null;
   let attachmentSelectionVersion = 0;
+  let fabHalfTimer = null;
   let baselineSig = null;
   let prevTickSig = null;
 
@@ -289,6 +296,7 @@
 
   /* ============ جسر Android الأصلي ============ */
   const androidBridge = window.TmdAndroid || null;
+  const AsoEngine = (typeof window !== "undefined" && window.AsoCommandEngine) || null;
   const searchParams = new URLSearchParams((window.location && window.location.search) || "");
   const isAndroidApp = Boolean(androidBridge) || searchParams.get("android") === "1";
 
@@ -308,11 +316,9 @@
   const fab = document.createElement("button");
   fab.type = "button";
   fab.className = "tmd-fab";
-  fab.setAttribute("aria-label", "اضغط لتشغيل الفقاعة الذكية");
-  fab.title = "اضغط للتحدث مع الذكاء الاصطناعي (اسحب لتحريك الفقاعة)";
+  fab.setAttribute("aria-label", "اضغط لتشغيل فقاعة Aso AI الذكية");
+  fab.title = "Aso AI — اضغط للتحدث (اسحب لتحريك الفقاعة، وتستقر على الطرف الأيمن كاملة أو نصفها)";
   fab.innerHTML =
-    '<span class="tmd-fab__halo"></span>' +
-    '<span class="tmd-fab__ring"></span>' +
     '<span class="tmd-fab__core"></span>' +
     '<span class="tmd-fab__icon">' + auraLogoSVG() + "</span>" +
     '<span class="tmd-fab__badge" data-el="badge">LIVE</span>' +
@@ -325,6 +331,8 @@
   win.setAttribute("aria-label", "شريط المساعد الذكي الشفاف");
   win.setAttribute("aria-hidden", "true");
   win.innerHTML =
+    /* تحليل الأمر قبل التنفيذ: تفكيك المقصد والخطوات والموافقات المطلوبة */
+    '<div class="tmd-analysis" data-el="analysisBox" hidden></div>' +
     /* مهمة على الهاتف: الخطوة الحالية وزر الإيقاف، وبطاقة الموافقة عند الحاجة */
     '<div class="tmd-task" data-el="taskBox" hidden>' +
     '<div class="tmd-task__row">' +
@@ -410,6 +418,7 @@
     '<div style="display:contents" data-el="chips"></div>' +
     '<button type="button" class="tmd-mini-util" data-el="imageBtn" title="إرفاق صورة من الجهاز">' + ICONS.image + "<span>صورة</span></button>" +
     '<button type="button" class="tmd-mini-util is-active" data-el="speakBtn" title="تفعيل/كتم النطق الصوتي">' + ICONS.speak + "<span>النطق</span></button>" +
+    '<button type="button" class="tmd-mini-util" data-el="locationBtn" title="استخدام موقعي فقط عند الحاجة (خرائط Google) وبعد إذنك الصريح">' + ICONS.location + "<span>الموقع</span></button>" +
     '<button type="button" class="tmd-mini-util" data-el="pinBtn" title="تثبيت كنافذة عائمة فوق البرامج">' + ICONS.pin + "<span>تثبيت</span></button>" +
     '<button type="button" class="tmd-mini-util" data-el="close" title="إخفاء الشريط والعودة إلى الفقاعة">' + ICONS.bubble + "<span>فقاعة</span></button>" +
     "</div>" +
@@ -441,6 +450,7 @@
     planClose: "إغلاق لوحة الباقات",
     shareBtn: "بدء أو إيقاف البث المباشر للشاشة",
     micBtn: "التحدث الصوتي مع المساعد",
+    locationBtn: "تفعيل استخدام الموقع لخرائط Google عند الحاجة",
     send: "إرسال الرسالة"
   };
   Object.keys(labels).forEach((key) => el[key]?.setAttribute("aria-label", labels[key]));
@@ -807,6 +817,43 @@
   }
 
   /* ============ أدوات مساعدة ============ */
+  /* بطاقة تحليل الأمر: تُعرض قبل أي تنفيذ وتوضح المقصد والخطوات والموافقة */
+  function showAnalysis(analysis) {
+    if (!el.analysisBox || !analysis) return;
+    el.analysisBox.hidden = false;
+    el.analysisBox.textContent =
+      "تحليل الأمر قبل التنفيذ\n" +
+      (AsoEngine && "describeAnalysis" in AsoEngine
+        ? AsoEngine.describeAnalysis(analysis)
+        : (analysis.breakdownLines || []).join("\n"));
+    scheduleAndroidDockSync();
+  }
+
+  function hideAnalysis() {
+    if (el.analysisBox) el.analysisBox.hidden = true;
+  }
+
+  function updateLocationButton() {
+    if (!el.locationBtn) return;
+    el.locationBtn.classList.toggle("is-active", Boolean(state.locationWanted));
+    const s = el.locationBtn.querySelector("span");
+    if (s) s.textContent = state.locationWanted ? "موقعي" : "الموقع";
+  }
+
+  /* الموقع لا يُطلب إلا بعد تفعيل واضح من المستخدم، ولا يفشل الأمر أبدًا لغيابه */
+  async function resolveLocationFor(analysis) {
+    if (!analysis || !analysis.needsLocation || !state.locationWanted || !AsoEngine) return null;
+    const fresh = state.currentLocation && Date.now() - state.currentLocationAt < 120000;
+    if (fresh) return state.currentLocation;
+    setStatus("أحصل على موقعك بإذنك…");
+    let loc = null;
+    try { loc = await AsoEngine.getCurrentLocation(); } catch (e) { loc = null; }
+    state.currentLocation = loc;
+    state.currentLocationAt = loc ? Date.now() : 0;
+    if (!loc && !state.busy) setStatus("تعذّر الحصول على الموقع، سأكمل دون موقع دقيق.");
+    return loc;
+  }
+
   function setStatus(text) {
     if (el.status) el.status.textContent = text;
     if (state.sharing && el.liveLabel && text) {
@@ -893,6 +940,7 @@
       speak: state.speak,
       liveAutoWatch: state.liveAutoWatch,
       phoneWanted: state.phoneWanted,
+      locationWanted: state.locationWanted === true,
       fab: { top: fab.style.top || "", left: fab.style.left || "" },
       vw: view.innerWidth,
       vh: view.innerHeight
@@ -1047,6 +1095,7 @@
       updateSendAvailability();
       if (finalText.trim()) {
         stopListening();
+        state.voiceTurn = true; /* تفريغ صوتي ثم إرسال لآسو نفسه ثم رد صوتي */
         send();
       }
     };
@@ -1100,19 +1149,34 @@
     }
   }
 
+  /* حلقة الصوت الكاملة: المستخدم يتكلم ← التفريغ النصي يصل هنا ← يُرسَل لآسو نفسه
+     كأمر عادي (محادثة/تحكم/شاشة) ← الرد يُنطق صوتيًا عبر showReply/speak.
+     إن كان سؤالٌ وسيطٌ لمهمة هاتف جاريًا، يجيب الصوتُ على ذلك السؤال نفسه. */
   window.tmdAndroidVoiceResult = (text) => {
     stopListening();
     const clean = String(text || "").trim();
+    if (!clean) {
+      setStatus(pinnedLabel());
+      return;
+    }
     el.input.value = clean;
     autoGrow();
     updateSendAvailability();
-    if (clean && state.sharing) {
-      /* في وضع البث المباشر يُرسل السؤال الصوتي مباشرة مع لقطة الشاشة الحية */
-      send();
-    } else {
-      setStatus(clean ? "تم التقاط صوتك" : pinnedLabel());
-      el.input.focus();
-    }
+    state.voiceTurn = true;
+    send();
+  };
+
+  /* إذن موقع النظام (Android): يُفعَّل الموقع فقط عند المنح الصريح */
+  window.tmdAndroidLocationPermission = (granted) => {
+    state.locationWanted = Boolean(granted);
+    state.currentLocation = null;
+    state.currentLocationAt = 0;
+    updateLocationButton();
+    savePrefs();
+    setStatus(granted
+      ? "تم تفعيل الموقع بإذنك، سأستخدمه فقط لطلبات الخرائط والقريبة منك."
+      : "لم يُمنح إذن الموقع، سأكمل دون موقع دقيق.");
+    if (granted) resolveLocationFor({ needsLocation: true });
   };
 
   window.tmdAndroidVoiceError = (message) => {
@@ -1459,7 +1523,10 @@
 
   /* ============ الاتصال بالـ API ============ */
   function buildApiMessages(image, overridePrompt) {
-    const sysPrompt = state.sharing ? LIVE_SYSTEM_PROMPT : SYSTEM_PROMPT;
+    const analysisCtx = state.currentAnalysis && AsoEngine && typeof AsoEngine.contextForModel === "function"
+      ? "\n\n" + AsoEngine.contextForModel(state.currentAnalysis, state.currentLocation)
+      : "";
+    const sysPrompt = (state.sharing ? LIVE_SYSTEM_PROMPT : SYSTEM_PROMPT) + analysisCtx;
     if (overridePrompt && image) {
       const prior = state.messages.slice(-6).map((m) => ({
         role: m.role === "error" ? "assistant" : m.role,
@@ -1565,6 +1632,7 @@
   /* قراءة حية تلقائية لإطار الشاشة أثناء البث المباشر */
   async function sendLiveObservation(observationPrompt) {
     if (!state.sharing || state.busy) return;
+    state.currentAnalysis = null; /* ملاحظة حية تلقائية، لا تحليل أمر مستخدم سابق */
     const frame = captureFrame();
     if (!frame) return;
 
@@ -1638,6 +1706,22 @@
 
     stopSpeaking();
 
+    /* التحليل قبل التنفيذ: تفكيك المقصد والاحتياجات والموافقات، وعرضه للمستخدم */
+    const fromVoice = Boolean(state.voiceTurn);
+    state.voiceTurn = false;
+    let analysis = null;
+    if (AsoEngine && typeof AsoEngine.analyzeCommand === "function") {
+      try {
+        analysis = AsoEngine.analyzeCommand(text, {
+          source: fromVoice ? "voice" : "text",
+          sharing: state.sharing,
+          hasImage: Boolean(state.attachment)
+        });
+      } catch (e) { analysis = null; }
+    }
+    state.currentAnalysis = analysis;
+    if (analysis) showAnalysis(analysis);
+
     const useMiniMax = plan.isPro();
     const attachedImage = state.attachment?.dataUrl || null;
     const screenImage = attachedImage ? null : captureFrame();
@@ -1651,7 +1735,13 @@
     showUserMessage(prompt, attachedImage || undefined);
 
     syncPhoneControl();
-    const usePhone = state.phoneControl === "on" && state.phoneWanted && Boolean(text) && !attachedImage;
+    /* تخطي جولة نموذج الهاتف كلها عندما يكون الأمر محادثة واثقة أو صياغة نص:
+       سرعة أعلى، ولا لمس للهاتف في سؤال عادي. الخطوة البسيطة الواضحة والغامض
+       المحتاج للشاشة ما زالا يمران بمسار الهاتف. */
+    const phoneReady = state.phoneControl === "on" && state.phoneWanted && Boolean(text) && !attachedImage;
+    const usePhone = phoneReady && (!analysis ||
+      (!analysis.confidentChat &&
+        (analysis.needsPhoneControl || analysis.simpleAction || analysis.ambiguous || analysis.screenHelp)));
 
     state.busy = true;
     state.abortReason = "";
@@ -1668,6 +1758,10 @@
     let timeoutId = 0;
 
     try {
+      /* الموقع (بإذن مسبق فقط) لطلبات الخرائط/القريب، ويُحقن في سياق النموذج */
+      if (analysis && analysis.needsLocation && !usePhone) {
+        await resolveLocationFor(analysis);
+      }
       if (usePhone) {
         const outcome = await runPhoneRequest(text, state.controller.signal, typing);
         if (outcome.status !== "chat") {
@@ -1688,10 +1782,11 @@
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          model: image ? VISION_MODEL : (useMiniMax ? MINIMAX_MODEL : TEXT_MODEL),
+          model: image ? VISION_MODEL : (useMiniMax ? MINIMAX_MODEL : (analysis && analysis.fastChat ? FAST_MODEL : TEXT_MODEL)),
           messages: buildApiMessages(image),
           proCode: plan.proCode() || undefined,
-          web: readWebSearchFlag() || undefined
+          location: state.currentLocation || undefined,
+          web: (analysis && analysis.needsWeb) || readWebSearchFlag() || undefined
         }),
         signal: state.controller.signal
       });
@@ -1882,6 +1977,9 @@
       target.style.bottom = "auto";
       target.style.insetInlineEnd = "auto";
       target.style.insetBlockEnd = "auto";
+      target.style.marginTop = "0px";
+      target.classList.remove("is-half");
+      if (fabHalfTimer) { clearTimeout(fabHalfTimer); fabHalfTimer = null; }
       const doc = handle.ownerDocument || document;
       doc.addEventListener("pointermove", move);
       doc.addEventListener("pointerup", up);
@@ -1922,12 +2020,23 @@
     const view = (fab.ownerDocument && fab.ownerDocument.defaultView) || window;
     const rect = fab.getBoundingClientRect();
     const middle = rect.left + rect.width / 2;
-    const edge = middle < view.innerWidth / 2 ? 12 : view.innerWidth - rect.width - 12;
+    const onRight = middle >= view.innerWidth / 2;
+    const edge = onRight ? view.innerWidth - rect.width - 12 : 12;
     fab.classList.add("is-snapping");
+    fab.classList.remove("is-half");
     fab.style.left = edge + "px";
+    if (fabHalfTimer) { clearTimeout(fabHalfTimer); fabHalfTimer = null; }
     setTimeout(() => {
       fab.classList.remove("is-snapping");
       savePrefs();
+      /* مستقر على الطرف الأيمن: ينكمش لنصفه بعد السكون ولا يحجب الشاشة،
+         وأي لمسة/سحبة تعيده كاملًا (انظر is-half وبداية السحب). */
+      if (onRight && !state.open) {
+        fabHalfTimer = setTimeout(() => {
+          fabHalfTimer = null;
+          if (!state.open) fab.classList.add("is-half");
+        }, 3500);
+      }
     }, 270);
   }
 
@@ -2144,6 +2253,37 @@
     savePrefs();
   });
 
+  /* الموقع اختياري وبإذن صريح: على أندرويد يمر عبر نافذة إذن النظام أولًا،
+     وعلى الويب عبر مطالبة المتصفح. بلا إذن لا يُطلب الموقع أبدًا. */
+  if (el.locationBtn) {
+    el.locationBtn.addEventListener("click", () => {
+      if (state.locationWanted) {
+        state.locationWanted = false;
+        state.currentLocation = null;
+        state.currentLocationAt = 0;
+        updateLocationButton();
+        savePrefs();
+        setStatus("الموقع متوقف، لن أطلب موقعك.");
+        return;
+      }
+      if (androidBridge && typeof androidBridge.requestLocationPermission === "function") {
+        setStatus("اسمح بإذن الموقع إن أردت استخدام خرائط Google مع موقعك…");
+        try { androidBridge.requestLocationPermission(); } catch (e) {
+          state.locationWanted = true;
+          updateLocationButton();
+          savePrefs();
+          resolveLocationFor({ needsLocation: true });
+        }
+        return;
+      }
+      state.locationWanted = true;
+      updateLocationButton();
+      savePrefs();
+      setStatus("أحصل على موقعك بإذنك لطلبات الخرائط فقط…");
+      resolveLocationFor({ needsLocation: true });
+    });
+  }
+
   CHIPS.forEach((label) => {
     const chip = document.createElement("button");
     chip.type = "button";
@@ -2176,6 +2316,8 @@
     state.speak = prefs.speak !== false;
     state.liveAutoWatch = prefs.liveAutoWatch !== false;
     state.phoneWanted = prefs.phoneWanted !== false;
+    state.locationWanted = prefs.locationWanted === true;
+    updateLocationButton();
     el.speakBtn.classList.toggle("is-active", state.speak);
     const speakSpan = el.speakBtn.querySelector("span");
     if (speakSpan) speakSpan.textContent = state.speak ? "النطق" : "صامت";
@@ -2186,7 +2328,7 @@
       const relTop = parseFloat(prefs.fab.top) / prefs.vh;
       const relLeft = parseFloat(prefs.fab.left) / prefs.vw;
       if (Number.isFinite(relTop) && Number.isFinite(relLeft)) {
-        const size = (fab.getBoundingClientRect && fab.getBoundingClientRect().width) || 62;
+        const size = (fab.getBoundingClientRect && fab.getBoundingClientRect().width) || 56;
         const top = Math.min(Math.max(8, relTop * window.innerHeight), window.innerHeight - size - 8);
         const left = Math.min(Math.max(8, relLeft * window.innerWidth), window.innerWidth - size - 8);
         fab.style.top = top + "px";
@@ -2243,6 +2385,22 @@
       autoGrow();
       return send();
     },
+    /* أمر صوتي مفرَّغ: يمر بنفس مسار الكتابة ثم يُنطق الرد */
+    sendVoiceText(text) {
+      if (!state.enabled) setEnabled(true);
+      openWin();
+      el.input.value = String(text || "").trim();
+      autoGrow();
+      updateSendAvailability();
+      state.voiceTurn = true;
+      return send();
+    },
+    setLocationWanted(value) {
+      state.locationWanted = Boolean(value);
+      if (!state.locationWanted) { state.currentLocation = null; state.currentLocationAt = 0; }
+      updateLocationButton();
+      savePrefs();
+    },
     shareScreen: toggleShare,
     startLiveBroadcast() {
       if (!state.sharing) return toggleShare();
@@ -2262,6 +2420,10 @@
     state,
     _test: {
       auraLogoSVG,
+      asoLogoSVG,
+      analyzeCommand: (text, opts) => (AsoEngine ? AsoEngine.analyzeCommand(text, opts) : null),
+      showAnalysis,
+      hideAnalysis,
       signatureFromRGBA,
       signatureDiffPercent,
       currentAuraMode,

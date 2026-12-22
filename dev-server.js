@@ -29,7 +29,7 @@ const CSP_FRAME_ANCESTORS = process.env.CSP_FRAME_ANCESTORS || "*";
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy": "geolocation=(), camera=(), payment=()",
+  "Permissions-Policy": "geolocation=(self), camera=(), payment=()",
   "Content-Security-Policy":
     "default-src 'self'; base-uri 'self'; object-src 'none'; " +
     `frame-ancestors ${CSP_FRAME_ANCESTORS}; form-action 'self'; ` +

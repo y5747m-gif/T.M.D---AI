@@ -565,3 +565,63 @@ test("phone mode sends a short prompt, skips web search, and moves on when a mod
   assert.equal(exhausted.status, 429);
   assert.equal(exhausted.body.retryAfterSeconds, 12, "the app counts down and continues the task");
 });
+
+test("user-shared location is sanitized and injected only for that request", async (t) => {
+  const previousFetch = global.fetch;
+  const previousGroqKey = process.env.GROQ_API_KEY;
+  t.after(() => {
+    global.fetch = previousFetch;
+    if (previousGroqKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = previousGroqKey;
+  });
+  process.env.GROQ_API_KEY = "groq-test-key";
+
+  const { sanitizeLocation } = handler._test;
+  assert.deepEqual(sanitizeLocation({ lat: "30.05", lng: 31.24, accuracy: 25.6 }), { lat: 30.05, lng: 31.24, accuracy: 26 });
+  assert.equal(sanitizeLocation({ lat: 999, lng: 0 }), null);
+  assert.equal(sanitizeLocation("30,31"), null);
+  assert.equal(sanitizeLocation(null), null);
+
+  let sentBody;
+  global.fetch = async (url, options) => {
+    sentBody = JSON.parse(options.body);
+    return mockFetchResponse({ choices: [{ message: { content: "أقرب مطعم على بعد دقائق." } }] });
+  };
+  const result = await invoke({
+    messages: [{ role: "user", content: "ما أقرب مطعم مني؟" }],
+    location: { lat: 30.05, lng: 31.24, accuracy: 30 }
+  });
+  assert.equal(result.status, 200);
+  const lastUser = sentBody.messages.at(-1).content;
+  assert.match(lastUser, /30\.05/);
+  assert.match(lastUser, /31\.24/);
+  assert.match(lastUser, /google\.com\/maps\/search/);
+});
+
+test("a network failure on the first provider candidate falls through to the next model", async (t) => {
+  const previousFetch = global.fetch;
+  const previousGroqKey = process.env.GROQ_API_KEY;
+  t.after(() => {
+    global.fetch = previousFetch;
+    if (previousGroqKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = previousGroqKey;
+  });
+  process.env.GROQ_API_KEY = "groq-test-key";
+
+  const models = [];
+  let calls = 0;
+  global.fetch = async (url, options) => {
+    calls += 1;
+    models.push(JSON.parse(options.body).model);
+    if (calls === 1) throw new Error("socket hang up");
+    return mockFetchResponse({ choices: [{ message: { content: "وصل الرد بعد الانتقال لنموذج آخر." } }] });
+  };
+  const result = await invoke({
+    model: "openai/gpt-oss-120b",
+    messages: [{ role: "user", content: "مرحبا" }]
+  });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.reply, "وصل الرد بعد الانتقال لنموذج آخر.");
+  assert.deepEqual(models, ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
+  assert.equal(result.body.model, "openai/gpt-oss-20b");
+});

@@ -1,41 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" role="img" aria-labelledby="auraTitle auraDesc">
-  <title id="auraTitle">Aso AI — النجمة البلورية</title>
-  <desc id="auraDesc">العلامة الرسمية لمنصة Aso AI (آسو إي آي): نجمة بلورية رباعية الأشعة على قرص فحمي بإطار ذهبي — شكل هندسي خالص بلا حروف.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="asoBubbleTitle asoBubbleDesc">
+  <title id="asoBubbleTitle">Aso AI — فقاعة النجمة الذهبية</title>
+  <desc id="asoBubbleDesc">أيقونة Aso AI العائمة: دائرة داكنة بشفافية 80% وإطار ذهبي رفيع، ونجمة ذهبية رباعية حادة في المنتصف بقطر 60% من الأيقونة وتوهج ناعم جدًا. خلفية شفافة.</desc>
   <defs>
-    <radialGradient id="auraPlate" cx="32%" cy="24%" r="86%">
-      <stop offset="0%" stop-color="#262319"/>
-      <stop offset="56%" stop-color="#131210"/>
-      <stop offset="100%" stop-color="#080808"/>
+    <radialGradient id="asoBubblePlate" cx="35%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#23211C"/>
+      <stop offset="60%" stop-color="#151412"/>
+      <stop offset="100%" stop-color="#0C0B0A"/>
     </radialGradient>
-    <linearGradient id="auraRing" x1="10" y1="10" x2="150" y2="150" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF6DA"/>
-      <stop offset="36%" stop-color="#E8C766"/>
-      <stop offset="72%" stop-color="#D9B45C"/>
-      <stop offset="100%" stop-color="#9C7A2A"/>
-    </linearGradient>
-    <linearGradient id="auraStar" x1="30" y1="22" x2="130" y2="138" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="34%" stop-color="#FFF6DA"/>
-      <stop offset="70%" stop-color="#E8C766"/>
+    <linearGradient id="asoBubbleRing" x1="92.2" y1="71.7" x2="419.8" y2="440.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0D695"/>
+      <stop offset="55%" stop-color="#E8C766"/>
       <stop offset="100%" stop-color="#C9A227"/>
     </linearGradient>
-    <radialGradient id="auraHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#F4D98B" stop-opacity="0.5"/>
-      <stop offset="55%" stop-color="#E8C766" stop-opacity="0.16"/>
+    <linearGradient id="asoBubbleStar" x1="163.8" y1="112.6" x2="348.2" y2="399.4" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF6DA"/>
+      <stop offset="45%" stop-color="#EFD284"/>
+      <stop offset="100%" stop-color="#D9B45C"/>
+    </linearGradient>
+    <radialGradient id="asoBubbleHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8C766" stop-opacity="0.16"/>
+      <stop offset="70%" stop-color="#E8C766" stop-opacity="0.05"/>
       <stop offset="100%" stop-color="#E8C766" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <circle cx="80" cy="80" r="80" fill="url(#auraHalo)"/>
-  <rect x="6.4" y="6.4" width="147.2" height="147.2" rx="43.2" fill="url(#auraPlate)" stroke="url(#auraRing)" stroke-width="2.9"/>
-  <circle cx="80" cy="80" r="52.8" stroke="url(#auraRing)" stroke-opacity="0.42" stroke-width="1.6" stroke-dasharray="3.2 7.2"/>
-  <path d="M80 20.8 L92.16 67.84 L139.2 80 L92.16 92.16 L80 139.2 L67.84 92.16 L20.8 80 L67.84 67.84 Z" fill="url(#auraStar)"/>
-  <path d="M80 20.8 L92.16 67.84 L80 80 Z" fill="#FFFFFF" fill-opacity="0.35"/>
-  <path d="M139.2 80 L92.16 92.16 L80 80 Z" fill="#9C7A2A" fill-opacity="0.28"/>
-  <path d="M80 139.2 L67.84 92.16 L80 80 Z" fill="#9C7A2A" fill-opacity="0.22"/>
-  <path d="M20.8 80 L67.84 67.84 L80 80 Z" fill="#FFFFFF" fill-opacity="0.2"/>
-  <circle cx="80" cy="80" r="13.4" fill="#12100C" stroke="url(#auraRing)" stroke-width="2.2"/>
-  <circle cx="80" cy="80" r="5.1" fill="#FFF6DA"/>
-  <circle cx="131.2" cy="29.6" r="2.7" fill="#F2E3B8"/>
-  <circle cx="29.6" cy="44.8" r="1.9" fill="#E8C766" fill-opacity="0.8"/>
-  <circle cx="38.4" cy="128" r="2.2" fill="#C9A227" fill-opacity="0.85"/>
+  <circle cx="256" cy="256" r="253.4" fill="url(#asoBubbleHalo)"/>
+  <circle cx="256" cy="256" r="248.3" fill="url(#asoBubblePlate)" fill-opacity="0.8" stroke="url(#asoBubbleRing)" stroke-opacity="0.55" stroke-width="5.12"/>
+  <path d="M256.0 102.4 L289.3 222.7 L409.6 256.0 L289.3 289.3 L256.0 409.6 L222.7 289.3 L102.4 256.0 L222.7 222.7 Z" fill="url(#asoBubbleStar)"/>
+    <path d="M256.0 102.4 L289.3 222.7 L256.0 256.0 Z" fill="rgb(255,255,255)" fill-opacity="0.28"/>
+    <path d="M409.6 256.0 L289.3 289.3 L256.0 256.0 Z" fill="rgb(156,122,42)" fill-opacity="0.18"/>
+    <path d="M256.0 409.6 L222.7 289.3 L256.0 256.0 Z" fill="rgb(156,122,42)" fill-opacity="0.14"/>
+    <path d="M102.4 256.0 L222.7 222.7 L256.0 256.0 Z" fill="rgb(255,255,255)" fill-opacity="0.12"/>
 </svg>

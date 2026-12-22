@@ -183,6 +183,9 @@ const SYSTEM_PROMPT = `
 قواعد مهمة جدًا:
 - أجب المستخدم بالنتيجة النهائية مباشرة وبأعلى درجات الاحترافية والتنظيم.
 - لا تعرض خطوات التفكير الداخلية (لا تكتب thinking process أو Analyze User Input أو غيرها).
+- افهم مقصد المستخدم لا حرفه حرفيًا، واعمل دائمًا لصالحه بأسرع طريق آمن يحقق هدفه كاملًا. إذا طلب «اكتب رسالة/ايميل/رد» دون إعطاء النص، صِغْ أنت النص الكامل الجاهز إبداعيًا ومناسبًا للمستلم والسياق — لا ترد بهيكل فارغ ولا تسأله ملء الفراغات ما دام المقصد واضحًا.
+- عند طلب بحث أو خرائط أو وجهة أو أماكن قريبة: قدّم روابط Google حقيقية كاملة (https://www.google.com/maps/search/?api=1&query=... أو https://www.google.com/search?q=...) مع ترميز النص، ولا تخترع روابط مختصرة. لا تدّع معرفة موقع المستخدم إلا إذا قُدّم لك فعلًا في السياق.
+- لا تدّع أنك أرسلت رسالة أو شاركت أو نفّذت إجراءً على الهاتف لم يحدث فعلًا؛ الإرسال والمشاركة والحذف والدفع والاتصال لا تتم إلا بموافقة المستخدم الصريحة المسبقة.
 - إذا كان المستخدم يتحدث بالعربية، أجب بالعربية الفصيحة الأنيقة.
 - عند وجود صورة، حلل الصورة الحالية المرفقة فقط بدقة واحتراف؛ لا تعتمد على صورة سابقة غير موجودة في الرسالة الحالية ولا تخلط بين المرفقات.
 - في فحص الصورة، ابدأ بالمشهد العام ثم ركّز على التفاصيل الصغيرة، النصوص والأرقام القابلة للقراءة، العناصر، الألوان، المواضع والعلاقات بينها. ميّز بين المرئي والاستنتاج، واذكر بوضوح ما لا يمكن قراءته أو تأكيده بدل التخمين.
@@ -895,6 +898,38 @@ function injectWebContext(messages, context) {
    PROVIDER CALLS
    ========================================================= */
 
+/* مهلة المزود: طلب عالق لا يبقى معلقًا حتى مهلة العميل؛ عند انتهائها ننتقل
+   للنموذج التالي في السلسلة بدل فشل الأداة كلها. */
+function getProviderTimeoutMs() {
+  const n = Number(process.env.PROVIDER_TIMEOUT_MS);
+  return Number.isFinite(n) && n >= 5000 && n <= 55000 ? Math.floor(n) : 28000;
+}
+
+async function fetchWithTimeout(url, options, timeoutMs = getProviderTimeoutMs()) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* موقع المستخدم المشارك بإذنه لهذا الطلب فقط (لا يُحفظ أبدًا على الخادم) */
+function sanitizeLocation(input) {
+  if (!input || typeof input !== "object") return null;
+  const lat = Number(input.lat);
+  const lng = Number(input.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  const accuracy = Number(input.accuracy);
+  return {
+    lat,
+    lng,
+    accuracy: Number.isFinite(accuracy) && accuracy >= 0 ? Math.round(accuracy) : null
+  };
+}
+
 async function callGroq(
   apiKey,
   model,
@@ -935,7 +970,7 @@ async function callGroq(
     payload.max_completion_tokens = PHONE_MAX_COMPLETION_TOKENS;
   }
 
-  return fetch(
+  return fetchWithTimeout(
     GROQ_URL,
     {
       method: "POST",
@@ -956,7 +991,7 @@ async function callMiniMax(
   messages
 ) {
 
-  return fetch(
+  return fetchWithTimeout(
     MINIMAX_URL,
     {
       method: "POST",
@@ -1032,14 +1067,25 @@ async function runProviderChain(
 
     usedModel = candidates[i];
 
-    response =
-      await callProvider(
-        provider,
-        apiKey,
-        usedModel,
-        messages,
-        phoneMode
-      );
+    try {
+      response =
+        await callProvider(
+          provider,
+          apiKey,
+          usedModel,
+          messages,
+          phoneMode
+        );
+    } catch (networkError) {
+      /* انقطاع شبكة أو مهلة مزود: جرّب النموذج التالي بدل إسقاط الطلب كله */
+      if (i < candidates.length - 1) {
+        console.warn(
+          `${provider} model ${usedModel} unreachable (${networkError?.name || "network"}). Falling back to ${candidates[i + 1]}.`
+        );
+        continue;
+      }
+      throw networkError;
+    }
 
     data =
       await response
@@ -1126,6 +1172,10 @@ async function runProviderChain(
         400,
         403,
         404,
+        408,
+        502,
+        503,
+        504,
         ...(phoneMode ? [413, 429] : [])
       ].includes(
         response.status
@@ -1950,12 +2000,20 @@ module.exports =
        * ثم تُحقن نتائج بحث الويب (إن وُجدت) في آخر رسالة مستخدم.
        */
 
+      const userLocation = sanitizeLocation(body.location);
+      const locationContext = userLocation
+        ? "موقع المستخدم الحالي (شاركه بإذنه لهذا الطلب فقط، ولا تكرره بلا حاجة): خط عرض " +
+          userLocation.lat + "، خط طول " + userLocation.lng +
+          (userLocation.accuracy != null ? "، الدقة ±" + userLocation.accuracy + " متر" : "") +
+          ". عند الحاجة لخرائط أو أماكن قريبة ابنِ روابط Google حقيقية كاملة بصيغة https://www.google.com/maps/search/?api=1&query=... (مع center عند اللزوم)."
+        : "";
+
       const providerMessages =
         injectWebContext(
           applySkillsToMessages(
             messages
           ),
-          webContext
+          [webContext, locationContext].filter(Boolean).join("\n\n")
         );
 
 
@@ -2426,5 +2484,7 @@ module.exports._test = {
   applySkillsToMessages,
   extractLatestUserText,
   injectWebContext,
+  sanitizeLocation,
+  getProviderTimeoutMs,
   SYSTEM_PROMPT
 };

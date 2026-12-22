@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">AURA AI</string>
+    <string name="app_name">Aso AI</string>
     <string name="channel_name">الفقاعة العائمة والبث المباشر للشاشة</string>
-    <string name="notification_title">فقاعة AURA الذكية عائمة على الشاشة</string>
+    <string name="notification_title">فقاعة Aso AI الذكية عائمة على الشاشة</string>
     <string name="stop_assistant">إيقاف الفقاعة</string>
     <string name="open_dock">فتح الشات</string>
     <string name="control_service_label">تحكم آسو في الهاتف</string>
