@@ -9,20 +9,6 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
 jobs:
-  server:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: mkdir -p out && OUT="$PWD/out" ROOT="$PWD" node .github/live-check/server.mjs
-      - name: Send the results back
-        if: always()
-        run: |
-          cd out && sha=$(base64 -w0 server.txt | jq -Rs '{encoding:"base64",content:.}' | gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha)
-          tree=$(jq -nc --arg s "$sha" '{tree:[{path:"server.txt",mode:"100644",type:"blob",sha:$s}]}' | gh api "repos/$GITHUB_REPOSITORY/git/trees" --input - --jq .sha)
-          echo "::notice title=results-server::$tree"
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 45

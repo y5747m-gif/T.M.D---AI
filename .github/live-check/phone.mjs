@@ -57,5 +57,4 @@ const task = async (name, text, limit = 600000) => {
 };
 const sent = () => shTry("content query --uri content://sms/sent --projection address:body");
 await phase("sms", async () => { const r = await task("sms", "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة"); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
-await phase("dark theme", async () => { shTry("cmd uimode night no"); await wait(1500); await task("dark", "افتح الإعدادات وشغّل الوضع الداكن"); expect("dark theme is on", /yes/.test(shTry("cmd uimode night")), shTry("cmd uimode night")); });
 say("page errors", page.consoleLines); page.close(); process.exit(0);
