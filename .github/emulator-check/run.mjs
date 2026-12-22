@@ -4,7 +4,7 @@ const phase = async (name, run) => { say(`\n##### ${name}`); try { await run(); 
 const REPLY = "أهلًا بيك! دي نقطة البداية اللي أنصحك بيها:\n\n1. رتّب المهام حسب الأولوية.\n2. ابدأ بالأصعب وانت مركز.\n3. خد راحة كل ٤٥ دقيقة.\n\nلو حابب أعمل لك جدول كامل للأسبوع قولي مواعيدك وأنا أظبطه معاك خطوة بخطوة.";
 const stubChat = (page) => page.eval(`window.__realFetch = window.__realFetch || window.fetch.bind(window); window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, reply: ${JSON.stringify(REPLY)} }) }); 1`);
 const report = async (page, label) => { say(label, "page:", await metrics(page)); say(label, "windows:", windows()); };
-const tapElement = async (page, selector) => { const r = await page.eval(`(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [(b.left + b.width / 2) * devicePixelRatio, (b.top + b.height / 2) * devicePixelRatio]; })()`); const w = windows().filter((x) => x.frame && x.name.includes(PKG) && x.visible).sort((a, b) => (a.frame[3] - a.frame[1]) - (b.frame[3] - b.frame[1]))[0]; const x = Math.round(w.frame[0] + r[0]), y = Math.round(w.frame[1] + r[1]); sh(`input tap ${x} ${y}`); return [x, y]; };
+const tapElement = async (page, selector) => { const r = await page.eval(`(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [(b.left + b.width / 2) * devicePixelRatio, (b.top + b.height / 2) * devicePixelRatio]; })()`); const w = windows().filter((x) => x.frame && x.name === PKG).sort((a, b) => (a.frame[3] - a.frame[1]) - (b.frame[3] - b.frame[1]))[0]; const x = Math.round(w.frame[0] + r[0]), y = Math.round(w.frame[1] + r[1]); sh(`input tap ${x} ${y}`); return [x, y]; };
 
 shTry("settings put secure show_ime_with_hard_keyboard 1"); shTry("settings put global window_animation_scale 1"); shTry("svc power stayon true");
 say("device", sh("getprop ro.build.version.release"), sh("wm size"), sh("wm density"));
@@ -50,6 +50,6 @@ await phase("consent sheet", async () => {
   say("switch", tapText(/^Use |استخدام/)); await wait(2500); shot("service-warning"); say("allow", tapText(/^Allow$|^السماح$/)); await wait(2500); shot("service-enabled");
   say("enabled services", shTry("settings get secure enabled_accessibility_services"));
   sh("input keyevent 4"); await wait(1500); sh("input keyevent 4"); await wait(1500); sh("input keyevent 4"); await wait(2500); shot("back-in-chat");
-  say("control state after", await page.eval("window.TmdAndroid.phoneControlState()"), await page.eval("window.__tmdFloatingAssistant.state.messages.at(-1)")); say("windows", windows()); page.close();
+  say("control state after", await page.eval("window.TmdAndroid.phoneControlState()"), await page.eval("window.__tmdFloatingAssistant.state.messages.slice(-1)[0]")); say("windows", windows()); page.close();
 });
-spawnSync("sh", ["-c", `cd "${OUT}" && ls`], { stdio: "inherit" });
+await phase("phone control", async () => { const { controlChecks } = await import("./control.mjs"); await controlChecks({ phase, tapElement }); });

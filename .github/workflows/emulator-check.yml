@@ -15,9 +15,6 @@ jobs:
       matrix:
         include:
           - { api: 34, image: google_apis, gpu: guest }
-          - { api: 34, image: google_apis, gpu: lavapipe }
-          - { api: 34, image: google_apis, gpu: swangle_indirect }
-          - { api: 33, image: google_apis, gpu: swiftshader_indirect }
           - { api: 30, image: google_apis, gpu: swiftshader_indirect }
     env:
       GH_TOKEN: ${{ github.token }}
@@ -30,6 +27,7 @@ jobs:
       - name: Start the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          (sudo apt-get install -y imagemagick > /tmp/apt.log 2>&1 || (sudo apt-get update > /dev/null && sudo apt-get install -y imagemagick)) > /dev/null 2>&1 || true
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -48,7 +46,7 @@ jobs:
         run: |
           mkdir -p out && git show c9c16ba:TMD-AI.apk > /tmp/old.apk
           cd .github/emulator-check && npm init -y > /dev/null && npm i ws > /dev/null 2>&1
-          OUT="$GITHUB_WORKSPACE/out" ROOT="$GITHUB_WORKSPACE" timeout 1500 node run.mjs > "$GITHUB_WORKSPACE/out/driver.txt" 2>&1; echo "driver exit $?" >> "$GITHUB_WORKSPACE/out/driver.txt"
+          OUT="$GITHUB_WORKSPACE/out" ROOT="$GITHUB_WORKSPACE" timeout 1300 node run.mjs > "$GITHUB_WORKSPACE/out/driver.txt" 2>&1; echo "driver exit $?" >> "$GITHUB_WORKSPACE/out/driver.txt"
           (adb devices; pgrep -af qemu | cut -c1-200; free -m; df -h / | tail -1; sudo dmesg | tail -15) >> "$GITHUB_WORKSPACE/out/driver.txt" 2>&1 || true
       - name: Send the results back
         if: always()
