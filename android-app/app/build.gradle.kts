@@ -4,7 +4,7 @@ val generatedAssistantAssets = layout.buildDirectory.dir("generated/tmdAssistant
 val bundleAssistantAssets by tasks.registering(Copy::class) {
     // تضمين واجهة الفقاعة والشعار الجديد داخل APK لتعمل فوراً بشفافية كاملة.
     from(rootProject.projectDir.parentFile) {
-        include("floating-assistant.css", "floating-assistant.js")
+        include("floating-assistant.css", "floating-assistant.js", "phone-agent.js")
     }
     from(File(rootProject.projectDir.parentFile, "images")) {
         include("aura-bubble-logo.svg")
@@ -21,8 +21,20 @@ android {
         applicationId = "ai.tmd.assistant"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.0.0"
+        versionCode = 5
+        versionName = "2.1.0"
+    }
+
+    // نسختان بالمعرّف والتوقيع نفسهما، فتُثبَّت إحداهما فوق الأخرى دون فقد شيء:
+    // standard بلا صلاحية وصول، و control تضيف التحكم في الهاتف من src/control.
+    // الفصل مقصود: Google Play Protect يمنع تثبيت أي APK من خارج المتجر يعلن خدمة وصول.
+    flavorDimensions += "edition"
+    productFlavors {
+        create("standard") { dimension = "edition" }
+        create("control") {
+            dimension = "edition"
+            versionNameSuffix = "-control"
+        }
     }
 
     sourceSets {

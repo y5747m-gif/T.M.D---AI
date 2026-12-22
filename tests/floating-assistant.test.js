@@ -105,7 +105,7 @@ function createFakeElement(tag) {
   return node;
 }
 
-function bootAssistantEnv({ android = true, fetchHandler = null } = {}) {
+function bootAssistantEnv({ android = true, fetchHandler = null, phone = null } = {}) {
   const bridgeCalls = {
     auraStates: [],
     expanded: [],
@@ -169,9 +169,11 @@ function bootAssistantEnv({ android = true, fetchHandler = null } = {}) {
           getFrameChangePercent: () => 25,
           markFrameBaseline: () => { bridgeCalls.baselineMarked += 1; },
           startScreenShare: () => {},
-          stopScreenShare: () => {}
+          stopScreenShare: () => {},
+          ...phone
         }
-      : undefined
+      : undefined,
+    AsoPhoneAgent: phone ? require("../phone-agent.js") : undefined
   };
 
   global.window = winObj;
@@ -306,6 +308,110 @@ test("live screen broadcast attaches live screen frame to vision model and speak
   } finally {
     env.cleanup();
   }
+});
+
+/* هاتف وهمي: واتساب مفتوح على محادثة أحمد وفيها رسالة مكتوبة، والنموذج يرد بالخطوات بالترتيب */
+function bootPhoneTask(steps) {
+  const performed = [];
+  const taskModes = [];
+  const chatScreen = {
+    app: "WhatsApp",
+    package: "com.whatsapp",
+    elements: [
+      { id: 1, kind: "field", text: "رسالة", value: "أنا في الطريق" },
+      { id: 2, kind: "button", text: "إرسال" }
+    ]
+  };
+  const pending = steps.slice();
+  const env = bootAssistantEnv({
+    phone: {
+      phoneControlState: () => "on",
+      setTaskMode: (mode) => taskModes.push(mode),
+      phoneRequest(id, json) {
+        performed.push(JSON.parse(json));
+        setTimeout(() => global.window.tmdAndroidPhoneReply(id, JSON.stringify({ ok: true, changed: true, screen: chatScreen })), 0);
+      }
+    },
+    fetchHandler: async (url, options) => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        reply: JSON.parse(options.body).mode === "phone" ? JSON.stringify(pending.shift()) : "القاهرة."
+      })
+    })
+  });
+  env.api.state.phoneWanted = true;
+  const part = (name) => env.api.state.win.querySelector(`[data-el=${name}]`);
+  const until = async (ready) => {
+    for (let i = 0; i < 200 && !ready(); i += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.ok(ready(), "timed out waiting for the phone task");
+  };
+  return { ...env, performed, taskModes, part, until, lastMessage: () => env.api.state.messages.at(-1) };
+}
+
+const SEND_STEPS = [
+  { action: "open_app", app: "WhatsApp" },
+  { action: "tap", id: 2 },
+  { action: "done", message: "أرسلت الرسالة لأحمد." }
+];
+
+test("phone task shows a status strip, waits for approval before sending, then returns to the chat", async () => {
+  const phone = bootPhoneTask(SEND_STEPS);
+  try {
+    const finished = phone.api.ask("ابعت الرسالة لأحمد");
+    await phone.until(() => !phone.part("taskAsk").hidden);
+    assert.deepEqual(phone.performed.map((step) => step.action), ["open_app"], "send must wait for the user");
+    assert.equal(phone.api.state.win.classList.contains("is-task"), true);
+    assert.equal(phone.bridgeCalls.auraStates.at(-1), "hidden", "edge glow must not cover the app that is being read");
+
+    phone.part("taskYes").click();
+    await finished;
+    assert.deepEqual(phone.performed.at(-1).action, "tap");
+    assert.equal(phone.lastMessage().content, "أرسلت الرسالة لأحمد.");
+    assert.deepEqual(phone.taskModes, ["strip", "off"], "the dock must come back when the task ends");
+    assert.equal(phone.part("taskBox").hidden, true);
+  } finally {
+    phone.cleanup();
+  }
+});
+
+test("refusing or stopping a phone task never presses the send button", async () => {
+  for (const [button, expected] of [["taskNo", /لم أنفّذ هذه الخطوة/], ["taskStop", /أوقفت المهمة/]]) {
+    const phone = bootPhoneTask(SEND_STEPS);
+    try {
+      const finished = phone.api.ask("ابعت الرسالة لأحمد");
+      await phone.until(() => !phone.part("taskAsk").hidden);
+      phone.part(button).click();
+      await finished;
+      assert.deepEqual(phone.performed.map((step) => step.action), ["open_app"], button);
+      assert.match(phone.lastMessage().content, expected);
+      assert.equal(phone.api.state.busy, false);
+    } finally {
+      phone.cleanup();
+    }
+  }
+});
+
+test("an ordinary question is answered in the chat without touching the phone", async () => {
+  const phone = bootPhoneTask([{ action: "chat" }]);
+  try {
+    await phone.api.ask("عاصمة مصر إيه؟");
+    assert.deepEqual(phone.performed, []);
+    assert.deepEqual(phone.taskModes, []);
+    assert.equal(phone.lastMessage().content, "القاهرة.");
+  } finally {
+    phone.cleanup();
+  }
+});
+
+test("only the control edition declares an accessibility service", () => {
+  const read = (rel) => fs.readFileSync(path.join(ROOT, "android-app/app/src", rel), "utf8");
+  /* Play Protect يمنع تثبيت أي APK من خارج المتجر يعلن خدمة وصول، فالنسخة العادية تبقى بدونها */
+  assert.doesNotMatch(read("main/AndroidManifest.xml"), /ACCESSIBILITY/i);
+  assert.match(read("main/res/values/bools.xml"), /name="phone_control">false</);
+  assert.match(read("control/AndroidManifest.xml"), /BIND_ACCESSIBILITY_SERVICE/);
+  assert.match(read("control/res/values/control.xml"), /name="phone_control">true</);
 });
 
 test("CSS and Android native sources enforce 100% transparent background, edge aura, and APK assets", () => {

@@ -42,6 +42,23 @@
       ]
     },
     {
+      "source": "/TMD-AI-Control.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"TMD-AI-Control.apk\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {

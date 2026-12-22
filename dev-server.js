@@ -165,7 +165,7 @@ const server = http.createServer(async (req, res) => {
       "Content-Type": contentType
     };
     if (ext === ".apk") {
-      headers["Content-Disposition"] = 'attachment; filename="TMD-AI.apk"';
+      headers["Content-Disposition"] = `attachment; filename="${path.basename(filePath)}"`;
     }
     res.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(res);

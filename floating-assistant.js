@@ -128,6 +128,7 @@
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>',
     speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>',
     stop: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="7" width="10" height="10" rx="2.2"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m9.5 9 6 2.4-2.6 1-1 2.6z" fill="currentColor"/></svg>',
     bubble: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/></svg>'
   };
 
@@ -170,6 +171,9 @@
     sharing: false,
     liveAutoWatch: true,
     bursting: false,
+    phoneControl: "none",
+    phoneWanted: true,
+    taskMode: "off",
     pinned: false,
     enabled: true,
     abortReason: "",
@@ -321,6 +325,23 @@
   win.setAttribute("aria-label", "شريط المساعد الذكي الشفاف");
   win.setAttribute("aria-hidden", "true");
   win.innerHTML =
+    /* مهمة على الهاتف: الخطوة الحالية وزر الإيقاف، وبطاقة الموافقة عند الحاجة */
+    '<div class="tmd-task" data-el="taskBox" hidden>' +
+    '<div class="tmd-task__row">' +
+    '<span class="tmd-live-dot"></span>' +
+    '<span class="tmd-task__step" data-el="taskStep" aria-live="polite"></span>' +
+    '<button type="button" class="tmd-task__stop" data-el="taskStop">إيقاف</button>' +
+    "</div>" +
+    '<div class="tmd-task__ask" data-el="taskAsk" hidden>' +
+    '<strong class="tmd-task__question" data-el="taskQuestion"></strong>' +
+    '<div class="tmd-task__facts" data-el="taskFacts"></div>' +
+    '<div class="tmd-task__buttons">' +
+    '<button type="button" class="tmd-task__yes" data-el="taskYes">نعم، نفّذ</button>' +
+    '<button type="button" class="tmd-task__no" data-el="taskNo">لا</button>' +
+    "</div>" +
+    "</div>" +
+    "</div>" +
+
     /* شريط البث المباشر للشاشة (يظهر عند تفعيل البث المباشر) */
     '<div class="tmd-live-bar" data-el="screenBox">' +
     '<div class="tmd-live-bar__preview">' +
@@ -385,6 +406,7 @@
 
     /* شريط الاختصارات السريعة العائم بشفافية زجاجية */
     '<div class="tmd-quick-strip" data-el="quickStrip">' +
+    '<button type="button" class="tmd-mini-util" data-el="phoneBtn" title="تنفيذ طلباتك على الهاتف: فتح التطبيقات والكتابة والتنقل" hidden>' + ICONS.phone + "<span>تحكم في الهاتف</span></button>" +
     '<div style="display:contents" data-el="chips"></div>' +
     '<button type="button" class="tmd-mini-util" data-el="imageBtn" title="إرفاق صورة من الجهاز">' + ICONS.image + "<span>صورة</span></button>" +
     '<button type="button" class="tmd-mini-util is-active" data-el="speakBtn" title="تفعيل/كتم النطق الصوتي">' + ICONS.speak + "<span>النطق</span></button>" +
@@ -396,7 +418,7 @@
     '<input type="file" data-el="imageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>' +
     '<div class="tmd-composer-dock" data-el="composerDock">' +
     '<button type="button" class="tmd-dock-orb" data-el="orbBtn" title="تصغير إلى الفقاعة العائمة">' + auraLogoSVG() + "</button>" +
-    '<textarea class="tmd-mini__input" data-el="input" rows="1" placeholder="اكتب رسالتك أو اضغط بث مباشر ليرى شاشتك…"></textarea>' +
+    '<textarea class="tmd-mini__input" data-el="input" rows="1" placeholder="اكتب رسالتك…"></textarea>' +
     '<button type="button" class="tmd-dock-btn tmd-dock-btn--live" data-el="shareBtn" title="بث مباشر للشاشة مع الذكاء الاصطناعي">' + ICONS.live + "<span>بث مباشر</span></button>" +
     '<button type="button" class="tmd-dock-btn tmd-dock-btn--icon" data-el="micBtn" title="تحدّث بصوتك">' + ICONS.mic + "</button>" +
     '<button type="button" class="tmd-mini__send" data-el="send" title="إرسال">' + ICONS.send + "</button>" +
@@ -432,7 +454,7 @@
 
   /* ============ مزامنة الإضاءة المحيطة بالشاشة + ارتفاع شريط Android ============ */
   function currentAuraMode() {
-    if (!state.enabled || (!state.open && !state.sharing)) return "hidden";
+    if (!state.enabled || state.taskMode === "strip" || (!state.open && !state.sharing)) return "hidden";
     if (state.bursting) return "burst";
     if (state.busy) return "thinking";
     if (state.listening) return "listening";
@@ -477,14 +499,58 @@
     scheduleAndroidDockSync();
   }
 
+  /* نافذة الفقاعة على أندرويد ترتفع بقدر المحادثة حتى هذه النسبة من شاشة الهاتف */
+  const DOCK_SCREEN_SHARE = 0.66;
+  const DOCK_SCREEN_SHARE_SHORT = 0.9;
+  const DOCK_SCREEN_SHARE_ASK = 0.42; // سؤال في منتصف مهمة: التطبيق المفتوح يبقى ظاهرًا فوق الشريط
+  const SHORT_SCREEN_DP = 480;
+  const MIN_CHAT_HEIGHT = 96;
+
+  /*
+   * الارتفاع الذي يحتاجه الشريط: أجزاؤه الثابتة + محتوى الرسائل كاملًا بسقف من ارتفاع
+   * شاشة الهاتف. لا يدخل ارتفاع النافذة الحالي في الحساب إطلاقًا: كان القياس القديم
+   * يقرأ شريطًا مقصوصًا داخل النافذة ثم يطلب نافذة بحجمه، فتنكمش ولا تكبر أبدًا.
+   */
+  let phoneHeight = 0;
+  function measureDockHeight() {
+    const phone = phoneHeight || Number(window.screen && window.screen.height) || 760;
+    const short = phone < SHORT_SCREEN_DP;
+    win.classList.toggle("is-short-screen", short);
+    if (win.style.setProperty) win.style.setProperty("--tmd-facts-max", Math.floor(phone * 0.3) + "px");
+
+    const parts = Array.from(win.children || []).filter((node) => node.offsetHeight > 0);
+    if (!parts.length || typeof getComputedStyle !== "function") {
+      const rect = win.getBoundingClientRect();
+      return Math.ceil((rect && rect.height) || 168);
+    }
+    const px = (value) => parseFloat(value) || 0;
+    const frame = (node, count) => {
+      const css = getComputedStyle(node);
+      return px(css.paddingTop) + px(css.paddingBottom) + px(css.borderTopWidth) + px(css.borderBottomWidth) +
+        px(css.rowGap) * Math.max(0, count - 1);
+    };
+    const chat = el.body.scrollHeight || 0;
+    const fixed = parts.reduce(
+      (sum, node) => sum + (node === el.streamWrap
+        ? el.head.offsetHeight + frame(node, chat ? 2 : 1)
+        : node.offsetHeight),
+      frame(win, parts.length)
+    );
+    const share = short ? DOCK_SCREEN_SHARE_SHORT
+      : state.taskMode === "chat" ? DOCK_SCREEN_SHARE_ASK : DOCK_SCREEN_SHARE;
+    const chatMax = Math.max(MIN_CHAT_HEIGHT, Math.floor(phone * share - fixed));
+    win.style.setProperty("--tmd-chat-max", chatMax + "px");
+    return Math.ceil(fixed + Math.min(chat, chatMax)) + 1;
+  }
+
   let dockSyncRaf = 0;
   function syncAndroidDockHeight() {
     if (!isAndroidApp || !androidBridge || typeof androidBridge.setDockHeightDp !== "function") return;
     if (!state.open) return;
+    /* النافذة ما زالت بمقاس الفقاعة: القياس الآن يلفّ النص في عرض ضيق فيعطي ارتفاعًا خاطئًا */
+    if (window.innerWidth && window.innerWidth < 160) return;
     try {
-      const rect = win.getBoundingClientRect();
-      const measured = Math.ceil((rect && rect.height ? rect.height : 168) + 12);
-      androidBridge.setDockHeightDp(Math.max(128, measured));
+      androidBridge.setDockHeightDp(Math.max(state.taskMode === "strip" ? 56 : 128, measureDockHeight()));
     } catch (e) { /* تجاهل */ }
   }
 
@@ -499,10 +565,29 @@
     });
   }
 
+  /* حقل الكتابة قيس وعرض النافذة بمقاس الفقاعة، فيلتف نصه ويبقى أطول من اللازم */
+  if (isAndroidApp) window.addEventListener("resize", autoGrow);
+
+  /* تدوير الهاتف أو تغيير مقاس الشاشة: أندرويد يرسل الارتفاع الجديد */
+  window.tmdAndroidScreenChanged = (heightDp) => {
+    phoneHeight = Number(heightDp) || 0;
+    scheduleAndroidDockSync();
+  };
+
+  /* آخر رسالة تبقى ظاهرة عندما يتغيّر ارتفاع اللوحة، إلا إذا صعد المستخدم ليقرأ ما قبلها */
+  let followLatest = true;
+  el.body.addEventListener("scroll", () => {
+    followLatest = el.body.scrollHeight - el.body.scrollTop - el.body.clientHeight < 48;
+  });
+
   if (typeof ResizeObserver === "function") {
     try {
-      const ro = new ResizeObserver(() => scheduleAndroidDockSync());
+      const ro = new ResizeObserver(() => {
+        scheduleAndroidDockSync();
+        if (followLatest) scrollDown();
+      });
       ro.observe(win);
+      ro.observe(el.body);
     } catch (e) { /* تجاهل */ }
   }
 
@@ -527,6 +612,198 @@
     el.planSheet.hidden = !show;
     if (show) updatePlanUI();
     scheduleAndroidDockSync();
+  }
+
+  /* ==========================================================
+     التحكم في الهاتف (نسخة التحكم من تطبيق أندرويد)
+     phone-agent.js يقرر الخطوات، والجسر ينفذها، وهنا الشريط والموافقة والإيقاف.
+  ========================================================== */
+  const PHONE_STEP_TIMEOUT_MS = 45000;
+  const PHONE_CONFIRM_TIMEOUT_MS = 120000;
+  const phoneReplies = new Map();
+  let phoneRequestCount = 0;
+  let answerPhoneQuestion = null;
+  let answerPhoneConfirm = null;
+  let awaitingPhoneSetup = false;
+
+  function syncPhoneControl() {
+    let mode = "none";
+    if (androidBridge && window.AsoPhoneAgent && typeof androidBridge.phoneControlState === "function") {
+      try { mode = String(androidBridge.phoneControlState()); } catch (e) { /* تجاهل */ }
+    }
+    state.phoneControl = mode;
+    const ready = mode === "on" && state.phoneWanted;
+    el.phoneBtn.hidden = mode === "none";
+    el.phoneBtn.classList.toggle("is-active", ready);
+    el.phoneBtn.setAttribute("aria-pressed", ready ? "true" : "false");
+    el.input.placeholder = ready ? "اطلب أي مهمة…" : "اكتب رسالتك…";
+  }
+
+  function togglePhoneControl() {
+    syncPhoneControl();
+    if (state.phoneControl === "off") {
+      awaitingPhoneSetup = true;
+      closeWin();
+      try { androidBridge.openPhoneControlSetup(); }
+      catch (e) { pushError("تعذّر فتح إعداد التحكم في الهاتف."); }
+      return;
+    }
+    state.phoneWanted = !state.phoneWanted;
+    savePrefs();
+    syncPhoneControl();
+    setStatus(state.phoneWanted ? "ينفّذ طلباتك على الهاتف" : "محادثة فقط، بلا تحكم في الهاتف");
+  }
+
+  window.tmdAndroidPhoneControlChanged = (on) => {
+    if (on && awaitingPhoneSetup) {
+      awaitingPhoneSetup = false;
+      state.phoneWanted = true;
+      savePrefs();
+      showReply("التحكم في الهاتف جاهز. اطلب المهمة بكلامك، مثل: «افتح واتساب واكتب لأحمد: أنا في الطريق».", true);
+    }
+    syncPhoneControl();
+  };
+
+  window.tmdAndroidPhoneReply = (id, json) => {
+    const settle = phoneReplies.get(id);
+    if (!settle) return;
+    let reply = { fatal: "silent" };
+    try { reply = JSON.parse(json); } catch (e) { /* رد غير مقروء: تتوقف المهمة */ }
+    settle(reply);
+  };
+
+  /* ينتظر ردًا (من الهاتف أو المستخدم)؛ الإيقاف أو انتهاء المهلة يعيدان القيمة البديلة */
+  function waitFor(signal, fallback, timeoutMs, start) {
+    return new Promise((resolve) => {
+      let timer = 0;
+      const settle = (value) => {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", giveUp);
+        resolve(value);
+      };
+      const giveUp = () => settle(fallback);
+      signal.addEventListener("abort", giveUp);
+      if (timeoutMs) timer = setTimeout(giveUp, timeoutMs);
+      start(settle);
+    });
+  }
+
+  /* strip: سطر أعلى الشاشة أثناء التنفيذ، فتبقى التطبيقات ظاهرة وقابلة للاستخدام
+     chat: المحادثة كاملة لسؤال المستخدم · off: انتهت المهمة */
+  function setTaskMode(mode) {
+    if (mode === "strip" && !state.open) openWin();
+    if (state.taskMode === mode) return;
+    state.taskMode = mode;
+    el.taskBox.hidden = mode === "off";
+    win.classList.toggle("is-task", mode === "strip");
+    syncEdgeAura();
+    try { androidBridge.setTaskMode(mode, measureDockHeight()); } catch (e) { /* تجاهل */ }
+    scheduleAndroidDockSync();
+  }
+
+  async function askPhoneModel(prompt, signal) {
+    const call = new AbortController();
+    const stop = () => call.abort();
+    signal.addEventListener("abort", stop);
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; stop(); }, REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ mode: "phone", model: TEXT_MODEL, messages: [{ role: "user", content: prompt }] }),
+        signal: call.signal
+      });
+      let data = {};
+      try { data = await response.json(); } catch (e) { /* رد غير مقروء: تُعاد المحاولة */ }
+      if (!response.ok || data.ok === false) {
+        const error = new Error(describeHttpError(response.status, data));
+        error.status = response.status;
+        error.retryAfterSeconds = data.retryAfterSeconds;
+        throw error;
+      }
+      return data.reply;
+    } catch (error) {
+      if (timedOut) throw new Error("استغرق الطلب وقتًا أطول من المتوقع، حاول مرة أخرى.");
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  }
+
+  async function runPhoneRequest(task, signal, typing) {
+    const device = async (request) => {
+      setTaskMode("strip");
+      phoneRequestCount += 1;
+      const id = "p" + phoneRequestCount;
+      const reply = await waitFor(signal, { fatal: "silent" }, PHONE_STEP_TIMEOUT_MS, (settle) => {
+        phoneReplies.set(id, settle);
+        androidBridge.phoneRequest(id, JSON.stringify(request));
+      });
+      phoneReplies.delete(id);
+      return reply;
+    };
+
+    const ui = {
+      step(text) {
+        el.taskStep.textContent = text;
+        setStatus(text);
+      },
+      async confirm({ question, facts }) {
+        setTaskMode("strip");
+        ui.step("ينتظر موافقتك");
+        el.taskQuestion.textContent = question;
+        el.taskFacts.innerHTML = "";
+        facts.forEach((fact) => {
+          const line = document.createElement("div");
+          line.textContent = fact;
+          el.taskFacts.appendChild(line);
+        });
+        el.taskFacts.scrollTop = 0;
+        el.taskAsk.hidden = false;
+        scheduleAndroidDockSync();
+        speak(question);
+        const approved = await waitFor(signal, false, PHONE_CONFIRM_TIMEOUT_MS, (settle) => {
+          answerPhoneConfirm = settle;
+        });
+        answerPhoneConfirm = null;
+        stopSpeaking();
+        el.taskAsk.hidden = true;
+        scheduleAndroidDockSync();
+        return approved;
+      },
+      async ask(question) {
+        setTaskMode("chat");
+        ui.step("ينتظر ردك");
+        typing.remove();
+        showReply(question);
+        const answer = await waitFor(signal, "", 0, (settle) => {
+          answerPhoneQuestion = settle;
+          setSendBusy(false);
+          el.input.focus();
+        });
+        answerPhoneQuestion = null;
+        setSendBusy(true);
+        el.body.appendChild(typing);
+        scrollDown();
+        return answer;
+      }
+    };
+
+    /* آخر ما قيل قبل هذا الطلب، ليفهم «ابعتها له» و«افتحه تاني» */
+    const context = state.messages.slice(-5, -1).filter((m) => m.role !== "error");
+    try {
+      return await window.AsoPhoneAgent.runPhoneTask({
+        task, context, device, ui, signal, model: (prompt) => askPhoneModel(prompt, signal)
+      });
+    } catch (error) {
+      if (signal.aborted && !el.taskBox.hidden) return { status: "stopped", message: "أوقفت المهمة." };
+      throw error;
+    } finally {
+      el.taskAsk.hidden = true;
+      setTaskMode("off");
+    }
   }
 
   /* ============ أدوات مساعدة ============ */
@@ -615,6 +892,7 @@
     store.write(STORE_KEY, {
       speak: state.speak,
       liveAutoWatch: state.liveAutoWatch,
+      phoneWanted: state.phoneWanted,
       fab: { top: fab.style.top || "", left: fab.style.left || "" },
       vw: view.innerWidth,
       vh: view.innerHeight
@@ -634,6 +912,7 @@
     }
     if (message.image) {
       const img = document.createElement("img");
+      img.addEventListener("load", () => { if (followLatest) scrollDown(); });
       img.src = message.image;
       img.alt = "لقطة من الشاشة";
       node.appendChild(img);
@@ -1217,6 +1496,27 @@
     return [{ role: "system", content: sysPrompt }].concat(history);
   }
 
+  function showReply(text, quiet) {
+    state.streamMinimized = false;
+    state.messages.push({ role: "assistant", content: text });
+    bubble({ role: "assistant", content: text });
+    syncStreamVisibility();
+    saveChat();
+    scrollDown();
+    if (!quiet) speak(text);
+  }
+
+  function showUserMessage(text, image) {
+    state.streamMinimized = false;
+    state.messages.push({ role: "user", content: text, image });
+    bubble({ role: "user", content: text, image });
+    el.input.value = "";
+    autoGrow();
+    syncStreamVisibility();
+    saveChat();
+    scrollDown();
+  }
+
   function pushError(text) {
     const safe = String(text || "تعذر الاتصال بالذكاء الاصطناعي، حاول مرة أخرى.");
     state.streamMinimized = false;
@@ -1255,7 +1555,7 @@
   }
 
   function updateSendAvailability() {
-    if (state.busy) {
+    if (state.busy && !answerPhoneQuestion) {
       el.send.disabled = false;
       return;
     }
@@ -1298,15 +1598,7 @@
 
       if (!response.ok || !data || data.ok === false) return;
       const reply = (typeof data.reply === "string" ? data.reply : "").trim();
-      if (!reply) return;
-
-      state.streamMinimized = false;
-      state.messages.push({ role: "assistant", content: reply });
-      bubble({ role: "assistant", content: reply });
-      syncStreamVisibility();
-      saveChat();
-      scrollDown();
-      speak(reply);
+      if (reply) showReply(reply);
     } catch (err) {
       typing.remove();
     } finally {
@@ -1321,20 +1613,30 @@
     }
   }
 
+  function stopRequest() {
+    state.abortReason = "manual";
+    if (state.controller) state.controller.abort();
+  }
+
   async function send() {
-    if (state.busy) {
-      state.abortReason = "manual";
-      if (state.controller) state.controller.abort();
+    const text = el.input.value.trim();
+    if (answerPhoneQuestion) {
+      if (!text) return;
+      stopSpeaking();
+      showUserMessage(text);
+      answerPhoneQuestion(text);
       return;
     }
-    const text = el.input.value.trim();
+    if (state.busy) {
+      stopRequest();
+      return;
+    }
     if (!text && !state.attachment && !state.sharing) {
       updateSendAvailability();
       return;
     }
 
     stopSpeaking();
-    state.streamMinimized = false;
 
     const useMiniMax = plan.isPro();
     const attachedImage = state.attachment?.dataUrl || null;
@@ -1345,14 +1647,11 @@
     if (screenImage) markCurrentFrameAsBaseline();
     state.lastLiveTurnAt = Date.now();
 
-    state.messages.push({ role: "user", content: prompt, image: attachedImage || undefined });
-    bubble({ role: "user", content: prompt, image: attachedImage || undefined });
     clearAttachment();
-    el.input.value = "";
-    autoGrow();
-    syncStreamVisibility();
-    saveChat();
-    scrollDown();
+    showUserMessage(prompt, attachedImage || undefined);
+
+    syncPhoneControl();
+    const usePhone = state.phoneControl === "on" && state.phoneWanted && Boolean(text) && !attachedImage;
 
     state.busy = true;
     state.abortReason = "";
@@ -1366,12 +1665,25 @@
     );
     const typing = addTyping();
     state.controller = new AbortController();
-    const timeoutId = window.setTimeout(() => {
-      state.abortReason = "timeout";
-      state.controller?.abort();
-    }, REQUEST_TIMEOUT_MS);
+    let timeoutId = 0;
 
     try {
+      if (usePhone) {
+        const outcome = await runPhoneRequest(text, state.controller.signal, typing);
+        if (outcome.status !== "chat") {
+          typing.remove();
+          if (outcome.status === "failed") pushError(outcome.message);
+          else showReply(outcome.message, outcome.status === "stopped");
+          return;
+        }
+        setStatus("يفكّر الآن…");
+      }
+
+      timeoutId = window.setTimeout(() => {
+        state.abortReason = "timeout";
+        state.controller?.abort();
+      }, REQUEST_TIMEOUT_MS);
+
       const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -1402,13 +1714,7 @@
 
       const reply = (typeof data.reply === "string" ? data.reply : "").trim();
       if (!reply) throw new Error("لم يصل رد نصي من النموذج.");
-
-      state.messages.push({ role: "assistant", content: reply });
-      bubble({ role: "assistant", content: reply });
-      syncStreamVisibility();
-      saveChat();
-      scrollDown();
-      speak(reply);
+      showReply(reply);
     } catch (error) {
       typing.remove();
       syncStreamVisibility();
@@ -1640,6 +1946,7 @@
     win.classList.add("is-open");
     win.setAttribute("aria-hidden", "false");
     fab.setAttribute("aria-label", "إغلاق شريط المساعد الذكي");
+    syncPhoneControl();
     syncStreamVisibility();
     updateSendAvailability();
     scheduleAndroidDockSync();
@@ -1804,6 +2111,11 @@
     }
   });
 
+  el.phoneBtn.addEventListener("click", togglePhoneControl);
+  el.taskStop.addEventListener("click", stopRequest);
+  el.taskYes.addEventListener("click", () => { if (answerPhoneConfirm) answerPhoneConfirm(true); });
+  el.taskNo.addEventListener("click", () => { if (answerPhoneConfirm) answerPhoneConfirm(false); });
+
   el.imageBtn.addEventListener("click", pickImage);
   el.imageInput.addEventListener("change", () => handleImageFile(el.imageInput.files?.[0]));
   el.removeAttachment.addEventListener("click", clearAttachment);
@@ -1863,6 +2175,7 @@
     const prefs = store.read(STORE_KEY, {});
     state.speak = prefs.speak !== false;
     state.liveAutoWatch = prefs.liveAutoWatch !== false;
+    state.phoneWanted = prefs.phoneWanted !== false;
     el.speakBtn.classList.toggle("is-active", state.speak);
     const speakSpan = el.speakBtn.querySelector("span");
     if (speakSpan) speakSpan.textContent = state.speak ? "النطق" : "صامت";

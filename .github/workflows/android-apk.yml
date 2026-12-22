@@ -10,6 +10,7 @@ on:
       - 'android-app/**'
       - 'floating-assistant.js'
       - 'floating-assistant.css'
+      - 'phone-agent.js'
       - 'images/aura-bubble-logo.svg'
       - '.github/workflows/android-apk.yml'
 
@@ -52,27 +53,29 @@ jobs:
               -keypass aso-ai-apk \
               -dname "CN=Aso AI APK, OU=Android, O=Aso AI, L=Internet, ST=NA, C=NA"
           fi
-      - name: Build installable APK
+      - name: Build installable APKs
         run: gradle assembleRelease --stacktrace
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android-app/release.keystore
           ANDROID_KEYSTORE_PASSWORD: aso-ai-apk
           ANDROID_KEY_ALIAS: asoai
           ANDROID_KEY_PASSWORD: aso-ai-apk
-      - name: Place APK at the direct-download path
-        run: cp app/build/outputs/apk/release/app-release.apk ../TMD-AI.apk
+      - name: Place APKs at the direct-download paths
+        run: |
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk ../TMD-AI.apk
+          cp app/build/outputs/apk/control/release/app-control-release.apk ../TMD-AI-Control.apk
       # يُحفظ الملف داخل المستودع نفسه ليُقدَّم من نطاق الموقع مباشرةً
       # (بدون تحويل الزائر إلى صفحة GitHub Actions أو طلب تسجيل دخول).
       # على فروع العمل غير main فقط حتى لا نكتب مباشرةً في الفرع الرئيسي.
-      - name: Commit APK for same-origin downloads
+      - name: Commit APKs for same-origin downloads
         if: github.ref_name != 'main'
         working-directory: ${{ github.workspace }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add TMD-AI.apk
+          git add TMD-AI.apk TMD-AI-Control.apk
           if git diff --cached --quiet; then
-            echo "TMD-AI.apk is already up to date."
+            echo "APKs are already up to date."
             exit 0
           fi
           git commit -m "build: publish direct-download Android APK [skip ci]"

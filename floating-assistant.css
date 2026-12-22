@@ -399,6 +399,7 @@
 }
 
 /* العناصر التفاعلية فقط تستقبل اللمس، ويبقى باقي الفضاء شفافًا وقابلًا للمس */
+.tmd-task,
 .tmd-live-bar,
 .tmd-plan-sheet,
 .tmd-stream-wrap,
@@ -406,6 +407,99 @@
 .tmd-quick-strip,
 .tmd-composer-dock {
   pointer-events: auto;
+}
+
+/* ---------- مهمة على الهاتف: الخطوة الحالية والإيقاف، وبطاقة الموافقة ---------- */
+.tmd-task {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid rgba(232, 199, 102, 0.5);
+  border-radius: 24px;
+  color: var(--tmd-text);
+  background: rgba(18, 18, 20, 0.98);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.tmd-task[hidden],
+.tmd-task__ask[hidden],
+.tmd-mini.is-task > :not(.tmd-task) {
+  display: none !important;
+}
+
+.tmd-task__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tmd-task__step {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tmd-task button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--tmd-line-strong);
+  border-radius: 999px;
+  color: var(--tmd-text);
+  background: rgba(255, 255, 255, 0.08);
+  font: 700 0.84rem/1 "Tajawal", sans-serif;
+  cursor: pointer;
+}
+
+.tmd-task .tmd-task__stop {
+  flex: 0 0 auto;
+  border-color: rgba(231, 111, 92, 0.6);
+  background: rgba(192, 57, 43, 0.34);
+}
+
+.tmd-task__ask {
+  display: grid;
+  gap: 10px;
+  padding: 2px 0 8px 8px;
+}
+
+.tmd-task__question {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.tmd-task__facts {
+  max-height: var(--tmd-facts-max, 240px);
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tmd-task__facts:empty {
+  display: none;
+}
+
+.tmd-task__buttons {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px;
+}
+
+.tmd-task .tmd-task__yes {
+  border-color: transparent;
+  color: #141414;
+  background: linear-gradient(135deg, #E8C766, #C9A227);
 }
 
 /* ==========================================================
@@ -981,6 +1075,10 @@
   transform: translateY(-1px);
 }
 
+.tmd-mini-util[hidden] {
+  display: none;
+}
+
 .tmd-mini-util svg {
   width: 13px;
   height: 13px;
@@ -1080,8 +1178,12 @@
   font: 500 0.8rem/1.55 "Tajawal", sans-serif;
 }
 
-.tmd-mini__input:focus-visible {
+.tmd-mini .tmd-mini__input:focus-visible {
   outline: none;
+}
+
+.tmd-composer-dock:focus-within {
+  border-color: rgba(232, 199, 102, 0.62);
 }
 
 .tmd-mini__input::placeholder {
@@ -1261,11 +1363,82 @@ html:has(.tmd-assistant-page.tmd-android-overlay) {
   display: none !important;
 }
 
+/* داخل نافذة الفقاعة تعني vh ارتفاع الشريط نفسه لا ارتفاع الهاتف، فلا تُقاس بها
+   مساحة الرسائل. floating-assistant.js يضبط --tmd-chat-max من ارتفاع الشاشة الفعلي،
+   وعند ضيق النافذة (لوحة المفاتيح مثلًا) تنكمش الرسائل وحدها وتبقى بقية الأجزاء. */
 .tmd-assistant-page.tmd-android-overlay .tmd-mini {
   inset-inline: 0;
   inset-block-end: 0;
   width: 100%;
+  max-height: 100vh;
   padding: 6px 10px 10px;
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-mini > * {
+  flex: 0 0 auto;
+}
+
+/* لوحة محادثة شبه معتمة: backdrop-filter لا يطمس التطبيقات خلف نافذة الفقاعة،
+   فكان نص التطبيق المفتوح يظهر من خلال الرسائل. */
+.tmd-assistant-page.tmd-android-overlay .tmd-stream-wrap {
+  min-height: 0;
+  flex: 0 1 auto;
+  padding: 8px;
+  border: 1px solid rgba(232, 199, 102, 0.30);
+  border-radius: 24px;
+  background: rgba(14, 14, 16, 0.98);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-stream-bar {
+  flex: 0 0 auto;
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-mini__body {
+  min-height: 0;
+  max-height: var(--tmd-chat-max, 320px);
+  flex: 0 1 auto;
+  padding: 4px 2px 2px;
+  overscroll-behavior: contain;
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-msg {
+  flex: 0 0 auto;
+  background: rgba(38, 38, 42, 0.96);
+  box-shadow: none;
+  font-size: 0.88rem;
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-msg--user {
+  background: linear-gradient(135deg, #5c4a1c, #4a3b14);
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-msg--err {
+  background: rgba(82, 28, 22, 0.96);
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-composer-dock,
+.tmd-assistant-page.tmd-android-overlay .tmd-live-bar,
+.tmd-assistant-page.tmd-android-overlay .tmd-attachment,
+.tmd-assistant-page.tmd-android-overlay .tmd-plan-sheet {
+  background: rgba(18, 18, 20, 0.98);
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-chip,
+.tmd-assistant-page.tmd-android-overlay .tmd-mini-util:not(.is-active) {
+  background: rgba(24, 24, 27, 0.96);
+}
+
+.tmd-assistant-page.tmd-android-overlay .tmd-mini-util.is-active {
+  background: rgba(62, 53, 27, 0.97);
+}
+
+/* الهاتف بالعرض: الارتفاع قليل فتُترك المساحة للمحادثة والكتابة */
+.tmd-assistant-page.tmd-android-overlay .tmd-mini.is-short-screen .tmd-stream-wrap:not([hidden]) ~ .tmd-quick-strip,
+.tmd-assistant-page.tmd-android-overlay .tmd-mini.is-short-screen .tmd-signature {
+  display: none;
 }
 
 .tmd-assistant-page.tmd-android-overlay .tmd-live-bar__preview video {

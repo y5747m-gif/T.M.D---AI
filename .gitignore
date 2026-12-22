@@ -2,11 +2,12 @@
 node_modules/
 .vercel/
 
-# Android package is committed once at the root so the site serves it directly
-# from its own origin (never sending visitors to GitHub to download it).
+# Android packages are committed at the root so the site serves them directly
+# from its own origin (never sending visitors to GitHub to download them).
 android-app/release-artifact/
 *.apk
 !/TMD-AI.apk
+!/TMD-AI-Control.apk
 
 # Local environment files (never commit API keys)
 .env*
