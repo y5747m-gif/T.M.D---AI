@@ -94,7 +94,7 @@ export async function controlChecks({ phase, tapElement }) {
       if (pick(/field.*First name.*contains/)) return pick(/field.*Phone.*contains/) ? { action: "tap", id: pick(/Save/i) } : { action: "type", id: pick(/field.*Phone/), text: "01012345678" };
       if (pick(/field.*First name/)) return { action: "type", id: pick(/field.*First name/), text: "كريم" };
       if (/01012345678|010 1234 5678|0101 234 5678/.test(window.__screen(p))) return { action: "done", message: "أضفت كريم." };
-      if (pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/i)) return { action: "tap", id: pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/i) };
+      if (pick(/button "(Skip|Cancel|Don.t allow)"/i)) return { action: "tap", id: pick(/button "(Skip|Cancel|Don.t allow)"/i) };
       if (pick(/tooltip/)) return { action: "tap", id: pick(/tooltip/) };
       return { action: "tap", id: pick(/Create contact|Create new contact|Add contact/i) }; }`;
     await task("contact", "ضيف كريم في جهات الاتصال", decide, { shots: [4, 6, 7] });
@@ -126,10 +126,6 @@ export async function controlChecks({ phase, tapElement }) {
       if (answered || !/أنهي/.test(s.last)) return; answered = true; await wait(3000); say("windows", windows().filter((w) => w.name === PKG)); shot("ask-question");
       await tapElement(pg, ".tmd-mini__input"); await wait(6000); say("page with keyboard", await metrics(pg)); say("windows", windows()); shot("ask-keyboard"); sh("input text home"); await wait(3000); shot("ask-typed"); await tapElement(pg, ".tmd-mini__send"); } });
     expect("answer reached the task", /they answered "home"/.test(r.turns[r.turns.length - 1].prompt), r.last);
-  });
-  await phase("permission dialog", async () => {
-    shTry("pm clear com.google.android.youtube"); shTry("monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1"); for (let i = 0; i < 25 && !/permissioncontroller/.test(front() || ""); i += 1) await wait(1500); say("front", front());
-    const r = await task("sms-permission", "اسمح ليوتيوب بالإشعارات", `() => ({ action: "look" }), (p) => ({ action: "tap", id: window.__pick(p, /"Allow"/) }), () => ({ action: "done", message: "تم." })`, { approve: true, limit: 60000 }); const granted = shTry("dumpsys package com.google.android.youtube | grep POST_NOTIFICATIONS"); expect("asked, then allowed", r.confirms === 1 && /granted=true/.test(granted), r.last + " " + granted.trim().slice(0, 120));
   });
   await phase("service switched off during a task", async () => {
     let off = false; const services = shTry("settings get secure enabled_accessibility_services");

@@ -502,6 +502,7 @@
   /* نافذة الفقاعة على أندرويد ترتفع بقدر المحادثة حتى هذه النسبة من شاشة الهاتف */
   const DOCK_SCREEN_SHARE = 0.66;
   const DOCK_SCREEN_SHARE_SHORT = 0.9;
+  const DOCK_SCREEN_SHARE_ASK = 0.42; // سؤال في منتصف مهمة: التطبيق المفتوح يبقى ظاهرًا فوق الشريط
   const SHORT_SCREEN_DP = 480;
   const MIN_CHAT_HEIGHT = 96;
 
@@ -535,7 +536,8 @@
         : node.offsetHeight),
       frame(win, parts.length)
     );
-    const share = short ? DOCK_SCREEN_SHARE_SHORT : DOCK_SCREEN_SHARE;
+    const share = short ? DOCK_SCREEN_SHARE_SHORT
+      : state.taskMode === "chat" ? DOCK_SCREEN_SHARE_ASK : DOCK_SCREEN_SHARE;
     const chatMax = Math.max(MIN_CHAT_HEIGHT, Math.floor(phone * share - fixed));
     win.style.setProperty("--tmd-chat-max", chatMax + "px");
     return Math.ceil(fixed + Math.min(chat, chatMax)) + 1;

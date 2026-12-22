@@ -8,7 +8,8 @@ const report = async (page, label) => { say(label, "page:", await metrics(page))
 const tapElement = async (page, selector) => { const r = await page.eval(`(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [(b.left + b.width / 2) * devicePixelRatio, (b.top + b.height / 2) * devicePixelRatio]; })()`); const w = windows().filter((x) => x.frame && x.name === PKG).sort((a, b) => (a.frame[3] - a.frame[1]) - (b.frame[3] - b.frame[1]))[0]; const x = Math.round(w.frame[0] + r[0]), y = Math.round(w.frame[1] + r[1]); sh(`input tap ${x} ${y}`); return [x, y]; };
 
 shTry("settings put secure show_ime_with_hard_keyboard 1"); shTry("settings put global window_animation_scale 1"); shTry("svc power stayon true");
-say("device", sh("getprop ro.build.version.release"), sh("wm size"), sh("wm density"));
+if (process.env.ONLY_REAL === "1") { spawnSync("adb", ["root"]); await wait(5000); shTry("setprop persist.sys.locale ar-EG"); spawnSync("adb", ["reboot"]); await wait(20000); for (let i = 0; i < 80 && shTry("getprop sys.boot_completed") !== "1"; i += 1) await wait(3000); await wait(15000); shTry("settings put secure show_ime_with_hard_keyboard 1"); shTry("svc power stayon true"); }
+say("locale", shTry("getprop persist.sys.locale")); say("device", sh("getprop ro.build.version.release"), sh("wm size"), sh("wm density"));
 say("launcher apps", shTry("cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.LAUNCHER --brief | grep /").split("\n").map((x) => x.trim()));
 
 await phase("old app (main): the reported problem", async () => {

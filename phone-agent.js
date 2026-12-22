@@ -83,7 +83,11 @@ Rules:
       if (item.state && item.state.length) line += `, ${item.state.join(", ")}`;
       lines.push(line);
     });
-    if (!elements.length) lines.push("(nothing readable yet. Use wait if it is loading)");
+    /* أندرويد 14+ يخفي نوافذ الأذونات عن أي مساعد، فتصل فارغة ولا يستطيع أحد ضغطها غير المستخدم */
+    if (!elements.length) {
+      lines.push("(nothing readable. Use wait if it may still be loading. If it stays empty, Android hides this screen from you, " +
+        "as it does with permission dialogs: use ask so the user handles it and tells you to continue)");
+    }
     if (screen.more) lines.push("(there is more content than listed; scroll to see it)");
     return lines.join("\n");
   }
@@ -133,14 +137,18 @@ Rules:
     return null;
   }
 
-  /* صيغة مختصرة يكتبها النموذج أحيانًا، مثل {"done":"..."} أو {"tap":9} */
+  /* صيغة مختصرة يكتبها النموذج أحيانًا، مثل {"done":"..."} أو {"tap":9} أو {"type":{"id":4,"text":"..."}} */
   const MAIN_FIELD = { done: "message", ask: "question", tap: "id", long_press: "id", open_app: "app", type: "text", scroll: "direction" };
 
   function withAction(raw) {
     if (raw.action) return raw;
     if (ACTIONS.has(raw.type)) return { ...raw, action: raw.type };
     const action = Object.keys(raw).find((key) => ACTIONS.has(key));
-    return action ? { ...raw, action, [MAIN_FIELD[action] || action]: raw[action] } : raw;
+    if (!action) return raw;
+    const value = raw[action];
+    return value && typeof value === "object"
+      ? { ...raw, ...value, action }
+      : { ...raw, action, [MAIN_FIELD[action] || action]: value };
   }
 
   function parseStep(reply) {

@@ -198,6 +198,7 @@ test("model replies are read even when wrapped in text or broken by newlines", (
   assert.ok(parseStep('{"action":"tap"}').error);
   assert.equal(parseStep('{"done":"الوضع الداكن مفعّل"}').step.message, "الوضع الداكن مفعّل");
   assert.equal(parseStep('{"say":"يفتح","tap":7}').step.id, 7);
+  assert.deepEqual(parseStep('{"type":{"id":4,"text":"أهلا","enter":true}}').step, { action: "type", say: "", id: 4, text: "أهلا", enter: true });
   assert.equal(parseStep('{"type":"tap","id":7}').step.action, "tap");
   assert.match(parseStep('{"say":"تمام"}').error, /missing/);
 });
