@@ -66,7 +66,7 @@ test("2027 prologue assets are part of the service-worker shell", () => {
   assert.match(serviceWorker, /countdown-2027\.css/);
   assert.match(serviceWorker, /countdown-2027\.js/);
   assert.match(serviceWorker, /images\/logo-2027\.svg/);
-  assert.match(serviceWorker, /aso-ai-cache-v2027-charcoal-gold-r9/);
+  assert.match(serviceWorker, /aso-ai-cache-v2027-charcoal-gold-r10/);
   assert.match(serviceWorker, /year-countdown\.css/);
   assert.match(serviceWorker, /year-countdown\.js/);
 });

@@ -56,7 +56,7 @@ test("an ordinary question never reads or touches the phone", async () => {
   const { outcome, requests, prompts } = await run({ replies: [{ action: "chat" }], task: "عاصمة مصر إيه؟" });
   assert.equal(outcome.status, "chat");
   assert.deepEqual(requests, []);
-  assert.match(prompts[0], /Not read yet/, "the open screen must not be sent for a question");
+  assert.equal(prompts.length, 0, "a confident question skips the phone model entirely (no screen sent, faster)");
 });
 
 test("the send button needs approval even when the model does not ask for it", async () => {

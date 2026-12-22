@@ -110,6 +110,7 @@ function bootAssistantEnv({ android = true, fetchHandler = null, phone = null } 
     auraStates: [],
     expanded: [],
     dockHeights: [],
+    locationPermissionRequests: 0,
     spoken: [],
     baselineMarked: 0
   };
@@ -170,10 +171,12 @@ function bootAssistantEnv({ android = true, fetchHandler = null, phone = null } 
           markFrameBaseline: () => { bridgeCalls.baselineMarked += 1; },
           startScreenShare: () => {},
           stopScreenShare: () => {},
+          requestLocationPermission: () => { bridgeCalls.locationPermissionRequests += 1; },
           ...phone
         }
       : undefined,
-    AsoPhoneAgent: phone ? require("../phone-agent.js") : undefined
+    AsoPhoneAgent: phone ? require("../phone-agent.js") : undefined,
+    AsoCommandEngine: require("../command-engine.js")
   };
 
   global.window = winObj;
@@ -205,18 +208,28 @@ function bootAssistantEnv({ android = true, fetchHandler = null, phone = null } 
   return { api, winObj, doc, bridgeCalls, cleanup };
 }
 
-test("new Prism-Star logo SVG generates unique gradient IDs and valid vector asset exists", () => {
-  const svgFile = fs.readFileSync(path.join(ROOT, "images/aura-bubble-logo.svg"), "utf8");
-  assert.match(svgFile, /<svg\b[^>]*viewBox="0 0 160 160"/);
-  assert.match(svgFile, /auraRing/);
-  assert.match(svgFile, /auraStar/);
+test("new Aso bubble logo: perfect circle, 60% gold star, unique gradient IDs, 512 source exists", () => {
+  const svgFile = fs.readFileSync(path.join(ROOT, "images/aso-bubble-icon.svg"), "utf8");
+  assert.match(svgFile, /<svg\b[^>]*viewBox="0 0 512 512"/);
+  assert.match(svgFile, /asoBubbleRing/);
+  assert.match(svgFile, /asoBubbleStar/);
+  assert.match(svgFile, /<circle\b[^>]*r="248\.3"/, "plate is a circle, not a rounded square");
+  assert.doesNotMatch(svgFile, /<rect\b/, "no square edges anywhere in the bubble icon");
   assert.doesNotMatch(svgFile, /<text\b/, "brand mark stays a pure shape, no letterforms");
+  assert.match(svgFile, /fill-opacity="0\.8"/, "dark plate at 80% opacity");
+
+  const png = fs.readFileSync(path.join(ROOT, "images/aso-bubble-icon-512.png"));
+  assert.equal(png.readUInt32BE(16), 512, "PNG must be 512x512");
+  assert.equal(png.readUInt32BE(20), 512, "PNG must be 512x512");
+  assert.equal(png[25], 6, "PNG must be RGBA (transparent background)");
 
   const env = bootAssistantEnv({ android: false });
   try {
-    const first = env.api._test.auraLogoSVG();
-    const second = env.api._test.auraLogoSVG();
-    assert.match(first, /tmdAuraRing_/);
+    const first = env.api._test.asoLogoSVG();
+    const second = env.api._test.asoLogoSVG();
+    assert.match(first, /tmdAsoRing_/);
+    assert.match(first, /<circle\b/);
+    assert.doesNotMatch(first, /<rect\b/, "rendered bubble must be circular too");
     assert.notEqual(first, second, "each rendered logo instance must use unique SVG gradient IDs");
   } finally {
     env.cleanup();
@@ -412,6 +425,86 @@ test("only the control edition declares an accessibility service", () => {
   assert.match(read("main/res/values/bools.xml"), /name="phone_control">false</);
   assert.match(read("control/AndroidManifest.xml"), /BIND_ACCESSIBILITY_SERVICE/);
   assert.match(read("control/res/values/control.xml"), /name="phone_control">true</);
+});
+
+
+test("voice command transcribes, sends to Aso itself, and replies by voice on Android", async () => {
+  const requests = [];
+  const env = bootAssistantEnv({
+    fetchHandler: async (url, options) => {
+      requests.push({ url, body: JSON.parse(options.body) });
+      return { ok: true, status: 200, async json() { return { ok: true, reply: "القاهرة هي العاصمة." }; } };
+    }
+  });
+  try {
+    const { api, winObj, bridgeCalls } = env;
+    await api.sendVoiceText("ما عاصمة مصر؟");
+    assert.equal(requests.length, 1, "voice text must be sent to the AI itself");
+    assert.equal(requests[0].body.model, "openai/gpt-oss-20b", "short clear question uses the fast model");
+    assert.match(JSON.stringify(requests[0].body.messages), /تحليل الأمر قبل التنفيذ/, "analysis is injected before executing");
+    assert.ok(bridgeCalls.spoken.some((t) => t.includes("القاهرة")), "reply must be spoken");
+    assert.equal(api.state.voiceTurn, false);
+
+    // من recognizer أندرويد مباشرة أيضًا: كان يملأ الحقل فقط، الآن يُرسل ويُنطق الرد
+    winObj.tmdAndroidVoiceResult("عاصمة مصر إيه؟");
+    for (let i = 0; i < 200 && bridgeCalls.spoken.length < 2; i += 1) {
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    assert.ok(bridgeCalls.spoken.length >= 2, "Android voice result must auto-send and speak the reply");
+  } finally {
+    env.cleanup();
+  }
+});
+
+test("location is opt-in only: no permission, no geolocation call, command still completes", async () => {
+  const requests = [];
+  const env = bootAssistantEnv({
+    fetchHandler: async (url, options) => {
+      requests.push(JSON.parse(options.body));
+      return { ok: true, status: 200, async json() { return { ok: true, reply: "فعّل زر الموقع وسأعرض موقعك." }; } };
+    }
+  });
+  try {
+    const { api, winObj, bridgeCalls } = env;
+    const part = (name) => api.state.win.querySelector(`[data-el=${name}]`);
+    assert.equal(api.state.locationWanted, false, "location starts off");
+    part("locationBtn").click();
+    assert.equal(bridgeCalls.locationPermissionRequests, 1, "Android must ask system permission first");
+    assert.equal(api.state.locationWanted, false, "not enabled before the user grants");
+
+    winObj.tmdAndroidLocationPermission(true);
+    assert.equal(api.state.locationWanted, true);
+
+    await api.ask("أين أنا الآن؟");
+    assert.ok(requests.length >= 1, "location question still answered gracefully without a geo fix");
+    assert.equal(requests[0].location, undefined, "no coordinates are sent when none were obtained");
+  } finally {
+    env.cleanup();
+  }
+});
+
+test("56dp circular bubble, Aso branding, and Control-first download are enforced in sources", () => {
+  const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+  const css = read("floating-assistant.css");
+  assert.match(css, /--fab-size:\s*56px/, "floating bubble must be 56dp");
+  assert.match(css, /\.tmd-fab\.is-half/, "bubble collapses to half on the right edge");
+  assert.match(css, /right:\s*max\(8px, env\(safe-area-inset-right\)\)/, "bubble docks to the physical right edge");
+
+  const overlay = read("android-app/app/src/main/java/ai/tmd/assistant/OverlayService.java");
+  assert.match(overlay, /COMPACT_DP = 56/, "native bubble window must be 56dp");
+  assert.match(overlay, /HALF_COLLAPSE_DELAY_MS/, "native bubble collapses to half after idle on the right edge");
+  assert.match(overlay, /command-engine\.js/, "APK must bundle the command engine");
+
+  const strings = read("android-app/app/src/main/res/values/strings.xml");
+  assert.match(strings, /name="app_name">Aso AI</);
+  assert.doesNotMatch(strings, /AURA AI/, "product name must be Aso AI everywhere user-visible");
+
+  const gradle = read("android-app/app/build.gradle.kts");
+  assert.match(gradle, /versionName = "2\.2\.0"/);
+
+  const landing = read("assistant.html");
+  assert.match(landing, /id="downloadApkBtn" href="\/TMD-AI-Control\.apk"/, "primary download is the full Control version");
+  assert.match(landing, /id="downloadStandardApkBtn" href="\/TMD-AI\.apk"/, "standard chat+live version stays as secondary download");
 });
 
 test("CSS and Android native sources enforce 100% transparent background, edge aura, and APK assets", () => {

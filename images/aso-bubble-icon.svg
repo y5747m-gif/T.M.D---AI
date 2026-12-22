@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="asoBubbleTitle asoBubbleDesc">
+  <title id="asoBubbleTitle">Aso AI — فقاعة النجمة الذهبية</title>
+  <desc id="asoBubbleDesc">أيقونة Aso AI العائمة: دائرة داكنة بشفافية 80% وإطار ذهبي رفيع، ونجمة ذهبية رباعية حادة في المنتصف بقطر 60% من الأيقونة وتوهج ناعم جدًا. خلفية شفافة.</desc>
+  <defs>
+    <radialGradient id="asoBubblePlate" cx="35%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#23211C"/>
+      <stop offset="60%" stop-color="#151412"/>
+      <stop offset="100%" stop-color="#0C0B0A"/>
+    </radialGradient>
+    <linearGradient id="asoBubbleRing" x1="92.2" y1="71.7" x2="419.8" y2="440.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0D695"/>
+      <stop offset="55%" stop-color="#E8C766"/>
+      <stop offset="100%" stop-color="#C9A227"/>
+    </linearGradient>
+    <linearGradient id="asoBubbleStar" x1="163.8" y1="112.6" x2="348.2" y2="399.4" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF6DA"/>
+      <stop offset="45%" stop-color="#EFD284"/>
+      <stop offset="100%" stop-color="#D9B45C"/>
+    </linearGradient>
+    <radialGradient id="asoBubbleHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8C766" stop-opacity="0.16"/>
+      <stop offset="70%" stop-color="#E8C766" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#E8C766" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="253.4" fill="url(#asoBubbleHalo)"/>
+  <circle cx="256" cy="256" r="248.3" fill="url(#asoBubblePlate)" fill-opacity="0.8" stroke="url(#asoBubbleRing)" stroke-opacity="0.55" stroke-width="5.12"/>
+  <path d="M256.0 102.4 L289.3 222.7 L409.6 256.0 L289.3 289.3 L256.0 409.6 L222.7 289.3 L102.4 256.0 L222.7 222.7 Z" fill="url(#asoBubbleStar)"/>
+    <path d="M256.0 102.4 L289.3 222.7 L256.0 256.0 Z" fill="rgb(255,255,255)" fill-opacity="0.28"/>
+    <path d="M409.6 256.0 L289.3 289.3 L256.0 256.0 Z" fill="rgb(156,122,42)" fill-opacity="0.18"/>
+    <path d="M256.0 409.6 L222.7 289.3 L256.0 256.0 Z" fill="rgb(156,122,42)" fill-opacity="0.14"/>
+    <path d="M102.4 256.0 L222.7 222.7 L256.0 256.0 Z" fill="rgb(255,255,255)" fill-opacity="0.12"/>
+</svg>

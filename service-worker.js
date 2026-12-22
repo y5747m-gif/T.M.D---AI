@@ -7,7 +7,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي ولا ملفات .apk.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-charcoal-gold-r9";
+const CACHE_VERSION = "aso-ai-cache-v2027-charcoal-gold-r10";
 const APP_SHELL = [
   "/",
   "/style.css",
@@ -32,6 +32,7 @@ const APP_SHELL = [
   "/images/bot-spark.svg",
   "/images/icon-192.png",
   "/images/icon-512.png",
+  "/command-engine.js",
   "/idle-shutter.css",
   "/idle-shutter.js"
 ];

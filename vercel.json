@@ -206,7 +206,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(), camera=(), payment=()"
+          "value": "geolocation=(self), camera=(), payment=()"
         },
         {
           "key": "Content-Security-Policy",
