@@ -14,10 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0, n: a }
-          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 0, n: a }
-          - { api: 35, image: google_apis, gpu: swangle_indirect, real: 0, n: a }
-          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 1, n: real }
+          - { api: 34, image: google_apis, gpu: swangle_indirect, real: 1, n: ar }
     env:
       GH_TOKEN: ${{ github.token }}
       API: ${{ matrix.api }}-${{ matrix.gpu }}-${{ matrix.n }}

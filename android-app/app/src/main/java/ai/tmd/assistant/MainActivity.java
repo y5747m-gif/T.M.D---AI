@@ -207,7 +207,7 @@ public class MainActivity extends Activity {
                         + "• زر «إيقاف» يظهر طوال المهمة."));
 
         Button agree = styledButton(
-                "موافق، افتح إعدادات الوصول",
+                "موافق، افتح تسهيل الاستخدام",
                 new int[]{0xFF00D2FF, 0xFF6366F1, 0xFFEC4899},
                 Color.WHITE);
         agree.setOnClickListener(v -> {
@@ -216,18 +216,18 @@ public class MainActivity extends Activity {
         });
         card.addView(agree, buttonLayout());
         card.addView(paragraph("في الصفحة التالية اختر «" + getString(R.string.control_service_label)
-                + "» وشغّل المفتاح. قد تجده داخل «التطبيقات المنزّلة» أو «الخدمات المثبتة»."));
+                + "» وشغّل المفتاح. قد تجده داخل «التطبيقات التي تم تنزيلها» أو «التطبيقات المثبتة»."));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Button restricted = styledButton(
-                    "ظهرت رسالة «إعداد مقيّد»؟",
+                    "ظهرت رسالة «الإعداد محظور»؟",
                     new int[]{0x4400F2FE, 0x44A855F7},
                     0xFFEAF6FF);
             restricted.setOnClickListener(v -> startActivity(new Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName()))));
             card.addView(restricted, buttonLayout());
-            card.addView(paragraph("يفتح هذا الزر معلومات التطبيق: اضغط ⋮ ثم «السماح بالإعدادات المقيّدة»، ثم ارجع وشغّل المفتاح."));
+            card.addView(paragraph("يفتح هذا الزر معلومات التطبيق: اضغط ⋮ ثم «السماح بالإعدادات المحظورة» (أو «المقيّدة»)، ثم ارجع وشغّل المفتاح."));
         }
 
         Button later = styledButton("ليس الآن", new int[]{0x22FFFFFF, 0x22FFFFFF}, 0xFFD2E0FF);

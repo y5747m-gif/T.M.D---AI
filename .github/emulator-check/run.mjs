@@ -46,11 +46,11 @@ for (let attempt = 1; attempt <= 3 && !/PhoneControlService/.test(shTry("setting
   await page.eval("window.tmdAndroidOpenDock(); 1"); await wait(1500); shot("control-off");
   await page.eval("document.querySelector('[data-el=phoneBtn]').click(); 1"); await wait(3000); shot("consent"); say("windows", windows());
   const dump = () => { shTry("uiautomator dump /sdcard/u.xml"); return shTry("cat /sdcard/u.xml"); };
-  const tapText = (re) => { const xml = dump(); const node = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0]).find((n) => re.test((n.match(/ text="([^"]*)"/) || [])[1] || "") || re.test((n.match(/content-desc="([^"]*)"/) || [])[1] || "")); if (!node) { say("not found", String(re), [...xml.matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).slice(0, 40)); return false; } const b = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2} ${(b[1] + b[3]) / 2}`); return true; };
+  const tapText = (re) => { const xml = dump(); const node = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0]).find((n) => re.test((n.match(/ text=(?:"([^"]*)"|'([^']*)')/) || []).slice(1).join("")) || re.test((n.match(/content-desc="([^"]*)"/) || [])[1] || "")); if (!node) { say("not found", String(re), [...xml.matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).slice(0, 40)); return false; } const b = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); sh(`input tap ${(b[0] + b[2]) / 2} ${(b[1] + b[3]) / 2}`); return true; };
   say("agree", tapText(/موافق، افتح/)); await wait(3500); shot("accessibility-settings"); say("windows in settings", windows());
   let found = false; for (let i = 0; i < 4 && !found; i += 1) { found = tapText(/تحكم آسو/); if (!found) { sh("input swipe 540 1700 540 700 300"); await wait(1200); } }
   say("service row", found); await wait(2500); shot("service-page");
-  say("switch", tapText(/^Use |استخدام/)); await wait(2500); shot("service-warning"); say("allow", tapText(/^Allow$|^السماح$/)); await wait(2500); shot("service-enabled");
+  say("switch", tapText(/^Use |استخدام/)); await wait(2500); shot("service-warning"); say("allow", tapText(/^Allow$|^السماح$|^سماح$/)); await wait(2500); shot("service-enabled");
   say("enabled services", shTry("settings get secure enabled_accessibility_services"));
   sh("input keyevent 4"); await wait(1500); sh("input keyevent 4"); await wait(1500); sh("input keyevent 4"); await wait(2500); shot("back-in-chat");
   say("control state after", await page.eval("window.TmdAndroid.phoneControlState()"), await page.eval("window.__tmdFloatingAssistant.state.messages.slice(-1)[0]")); say("windows", windows()); page.close();
