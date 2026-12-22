@@ -1,0 +1,75 @@
+# مؤقت: يجرّب النسخة المنشورة بعد دمج PR #57، ويُحذف بعد انتهاء الفحص.
+name: Live check
+on:
+  push:
+    branches: ['arena/f05da255-t-m-d-ai']
+    paths: ['.github/live-check/**', '.github/workflows/live-check.yml']
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p out && OUT="$PWD/out" ROOT="$PWD" node .github/live-check/server.mjs
+      - name: Send the results back
+        if: always()
+        run: |
+          cd out && sha=$(base64 -w0 server.txt | jq -Rs '{encoding:"base64",content:.}' | gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha)
+          tree=$(jq -nc --arg s "$sha" '{tree:[{path:"server.txt",mode:"100644",type:"blob",sha:$s}]}' | gh api "repos/$GITHUB_REPOSITORY/git/trees" --input - --jq .sha)
+          echo "::notice title=results-server::$tree"
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Download the APKs from the website
+        run: |
+          mkdir -p /tmp/site && for f in TMD-AI.apk TMD-AI-Control.apk; do curl -fsSL "https://t-m-d-ai.vercel.app/$f" -o "/tmp/site/$f"; done
+          git show c9c16ba:TMD-AI.apk > /tmp/old.apk && ls -la /tmp/site /tmp/old.apk
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          (sudo apt-get install -y imagemagick > /tmp/apt.log 2>&1 || (sudo apt-get update > /dev/null && sudo apt-get install -y imagemagick)) > /dev/null 2>&1 || true
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          img="system-images;android-34;google_apis;x86_64"
+          yes | sdkmanager --install emulator platform-tools "$img" > /tmp/sdk.log 2>&1 || { tail -5 /tmp/sdk.log; exit 1; }
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n phone -k "$img" -d pixel_6 --force
+          nohup bash -c 'emulator -avd phone -no-window -gpu swangle_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back none -memory 4096; echo "EMULATOR EXIT $?"' > /tmp/emulator.log 2>&1 &
+          for i in $(seq 1 100); do
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "booted after $((i*3))s"; sleep 10; exit 0; }
+            pgrep -f 'qemu-system|emulator64|/emulator ' > /dev/null || { echo "::error title=emulator::$(tail -c 900 /tmp/emulator.log | tr '\n' ' ')"; exit 1; }
+            sleep 3
+          done
+          echo "::error title=emulator boot timeout::$(tail -c 900 /tmp/emulator.log | tr '\n' ' ')"; exit 1
+      - name: Run the checks
+        run: |
+          mkdir -p out; (while :; do adb logcat -v time '*:I' >> /tmp/logcat-all.txt 2>/dev/null; sleep 1; done) &
+          cd .github/live-check && npm init -y > /dev/null && npm i ws > /dev/null 2>&1
+          OUT="$GITHUB_WORKSPACE/out" ROOT="$GITHUB_WORKSPACE" SITE=/tmp/site timeout 1900 node phone.mjs > "$GITHUB_WORKSPACE/out/driver.txt" 2>&1; echo "driver exit $?" >> "$GITHUB_WORKSPACE/out/driver.txt"
+      - name: Send the results back
+        if: always()
+        timeout-minutes: 5
+        run: |
+          mkdir -p out && cp /tmp/emulator.log out/emulator.log 2>/dev/null || true
+          cd out && grep -a -E "ai\.tmd|AndroidRuntime|chromium|AsoOverlay|AsoPhone|cr_|ANR" /tmp/logcat-all.txt | grep -a -v "PackageManager\|avc:" | tail -n 4000 > logcat.txt || true
+          entries='[]'
+          while read -r f; do
+            sha=$(base64 -w0 "$f" | jq -Rs '{encoding:"base64",content:.}' | gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha)
+            entries=$(jq -c --arg p "$f" --arg s "$sha" '. + [{path:$p,mode:"100644",type:"blob",sha:$s}]' <<< "$entries")
+          done < <(find . -type f -size +0 | sed 's|^\./||' | sort)
+          tree=$(jq -c '{tree:.}' <<< "$entries" | gh api "repos/$GITHUB_REPOSITORY/git/trees" --input - --jq .sha)
+          echo "::notice title=results-phone::$tree"
