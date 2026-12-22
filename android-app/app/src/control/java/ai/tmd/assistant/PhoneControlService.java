@@ -40,7 +40,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
     private static final long SETTLE_STEP_MS = 280;
     private static final long REACTION_MS = 2500;
     private static final long SETTLE_MAX_MS = 5000;
-    private static final long APP_START_MAX_MS = 7000;
+    private static final long APP_START_MAX_MS = 8000;
     private static final int MAX_LISTED_APPS = 90;
 
     private static final class StepFailed extends Exception {
@@ -211,7 +211,8 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
             long waited = SystemClock.uptimeMillis() - started;
             boolean settled = !now.isEmpty() && seen.equals(last);
             boolean reacted = !seen.equals(before) || waited >= REACTION_MS;
-            if ((settled && reacted) || waited >= SETTLE_MAX_MS) return now;
+            // شاشة فارغة تعني تطبيقًا ما زال يحمّل، ولا تفيد النموذج في شيء.
+            if ((settled && reacted) || waited >= (now.isEmpty() ? APP_START_MAX_MS : SETTLE_MAX_MS)) return now;
             last = seen;
         }
     }
@@ -245,7 +246,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
             if (names.size() < MAX_LISTED_APPS && !names.contains(label)) names.add(label);
         }
         if (best == null) {
-            throw new StepFailed("No installed app is called \"" + app + "\". Installed apps: "
+            throw new StepFailed("No installed app is called \"" + app + "\". Use open_app again with one of: "
                     + String.join(", ", names) + ".");
         }
 

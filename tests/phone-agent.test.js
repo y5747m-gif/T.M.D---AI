@@ -177,6 +177,21 @@ test("model replies are read even when wrapped in text or broken by newlines", (
   assert.ok(parseStep('{"action":"tap"}').error);
 });
 
+test("a button named by its text is found, unless the name is ambiguous", async () => {
+  const done = { action: "done", message: "تم." };
+  const named = await run({ replies: [{ action: "look" }, { action: "tap", id: "أحمد" }, done] });
+  assert.deepEqual(named.requests.map((r) => r.id), [undefined, 2]);
+  assert.equal("label" in named.requests[1], false);
+
+  const twins = { app: "تطبيق", elements: [{ id: 1, kind: "button", text: "إعجاب" }, { id: 2, kind: "button", text: "إعجاب" }] };
+  const vague = await run({ replies: [{ action: "look" }, { action: "tap", id: "إعجاب" }, { action: "tap", id: 2 }, done], results: [on(twins)] });
+  assert.deepEqual(vague.requests.map((r) => r.id), [undefined, 2]);
+  assert.match(vague.prompts[2], /must be the number in brackets/);
+
+  const send = await run({ replies: [{ action: "look" }, { action: "tap", id: "إرسال" }, done], results: [on(CHAT)], approve: false });
+  assert.equal(send.outcome.status, "refused", "naming the button must not skip the approval");
+});
+
 test("the fixed instructions come first so repeated steps can reuse the provider cache", () => {
   const first = buildPrompt({ task: "أ", screen: CHAT_LIST });
   const second = buildPrompt({ task: "ب", screen: CHAT, steps: ["open_app -> ok"] });

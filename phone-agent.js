@@ -18,19 +18,20 @@
      المؤقتة ولا يحسبه من حد التوكنات. */
   const INSTRUCTIONS = `You operate the user's Android phone. Each turn you get the task, the steps already done and the elements now on the screen. Choose the single next step.
 
-Reply with one JSON object and nothing else:
-{"say":"short progress note in the user's language, at most 8 words","action":"...", other fields}
+Reply with one JSON object and nothing else, for example:
+{"say":"short progress note in the user's language, at most 8 words","action":"tap","id":9}
+"id" is always the number in brackets before the element, never its text.
 
-Actions:
+Actions and their fields:
 - chat: the request is a question or a writing request that needs nothing done on the phone
-- look: read the open screen, when it is not listed below and the task depends on it
-- open_app: "app" (name), "package" (optional, for example com.whatsapp)
+- open_app: "app" (its name), "package" (its Android id, for example com.whatsapp or com.android.settings; always add it when you know it)
+- look: read the screen that is open now. Only when the task is about what is already open
 - tap: "id"
 - long_press: "id"
 - type: "id", "text" (replaces what is in the field), "enter": true to press search/go after typing
 - scroll: "direction" down|up|left|right, "id" of a scroll area (optional)
 - back, home, recents, notifications
-- wait: the screen is still loading
+- wait: the screen is empty or still loading
 - ask: "question", when only the user can answer, several people or items match, or the user must do a part themself
 - done: "message" with the result for the user, in their language
 
@@ -81,7 +82,7 @@ Rules:
       if (item.state && item.state.length) line += `, ${item.state.join(", ")}`;
       lines.push(line);
     });
-    if (!elements.length) lines.push("(nothing readable on this screen)");
+    if (!elements.length) lines.push("(nothing readable yet. Use wait if it is loading)");
     if (screen.more) lines.push("(there is more content than listed; scroll to see it)");
     return lines.join("\n");
   }
@@ -140,9 +141,13 @@ Rules:
     const step = { action, say: clip(oneLine(raw.say), 90) };
     if (raw.confirm) step.confirm = raw.confirm === true ? true : clip(raw.confirm, 900);
 
+    /* النموذج يكتب أحيانًا نص الزر بدل رقمه: نبحث عنه بالنص (targetOf) بدل أن نضيّع طلبًا */
     const id = Number(raw.id);
     if (Number.isInteger(id) && id > 0) step.id = id;
-    if ((action === "tap" || action === "long_press") && !step.id) return { error: `${action} needs the "id" of an element.` };
+    else if (typeof raw.id === "string" && raw.id.trim()) step.label = clip(oneLine(raw.id), 160);
+    if ((action === "tap" || action === "long_press") && !step.id && !step.label) {
+      return { error: `${action} needs "id": the number in brackets before the element.` };
+    }
 
     if (action === "open_app") {
       step.app = clip(oneLine(raw.app), 80);
@@ -200,6 +205,12 @@ Rules:
   /* العنصر المقصود بالخطوة؛ والكتابة بلا رقم تعني الحقل المفتوح للكتابة الآن */
   function targetOf(step, screen) {
     if (step.id) return elementsOf(screen).find((item) => item.id === step.id) || null;
+    if (step.label) {
+      const wanted = normalize(step.label);
+      const named = elementsOf(screen).filter((item) => item.id &&
+        [item.text, oneLine(item.text).split(" · ")[0], item.res].some((name) => normalize(oneLine(name)) === wanted));
+      return named.length === 1 ? named[0] : null;
+    }
     if (step.action !== "type") return null;
     return elementsOf(screen).find((item) => item.kind === "field" && (item.state || []).includes("focused")) || null;
   }
@@ -331,6 +342,7 @@ Rules:
       const target = step ? targetOf(step, screen) : null;
       const problem = error ||
         (step.id && !target ? `there is no [${step.id}] on the current screen.` : "") ||
+        (step.label && !target ? `"id" must be the number in brackets, not ${quote(step.label)}.` : "") ||
         (step.action === "chat" && steps.length ? "chat is only for the first step; use done." : "") ||
         (step.action === "done" && !steps.length ? "nothing has been done on the phone yet. Take the first step, or use chat." : "");
       if (problem) {
@@ -368,7 +380,7 @@ Rules:
       }
 
       ui.step(stepLabel(step, target));
-      const { say, confirm, ...request } = step;
+      const { say, confirm, label, ...request } = step;
       if (target) request.id = target.id;
       const result = await device(request);
       checkStopped();

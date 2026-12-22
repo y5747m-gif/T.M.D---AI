@@ -20,6 +20,7 @@ jobs:
       API: ${{ matrix.api }}-${{ matrix.gpu }}-${{ matrix.n }}
       REAL_MODEL: ${{ matrix.real }}
       ONLY_REAL: ${{ matrix.real }}
+      MODEL: openai/gpt-oss-20b
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

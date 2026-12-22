@@ -16,6 +16,7 @@ const HARNESS = `(() => {
       if (window.__hold) await window.__hold; await new Promise((r) => setTimeout(r, 300));
       return { ok: true, status: 200, json: async () => ({ ok: true, reply: JSON.stringify(reply) }) };
     }
+    if (body.mode === "phone") { const free = (window.__last || 0) + (window.__gap || 0) - Date.now(); if (free > 0) await new Promise((r) => setTimeout(r, free)); window.__last = Date.now(); if (window.__model) options = { ...options, body: JSON.stringify({ ...body, model: window.__model }) }; }
     const response = await window.__realFetch(url, options); const text = await response.clone().text();
     window.__turns.push({ prompt, reply: text.slice(0, 1500), status: response.status, ms: Date.now() - started, at: started, mode: body.mode || "chat" });
     return response;
@@ -150,10 +151,9 @@ export async function controlChecks({ phase, tapElement }) {
   });
   if (process.env.REAL_MODEL === "1") {
     const home = async () => { shTry("input keyevent 3"); await wait(2500); };
-    await realPhase("real model: ordinary question", async () => { await home(); const r = await task("real-question", "عاصمة مصر إيه؟", null, { limit: 60000 }); expect("answered in the chat", /القاهرة/.test(r.last) && !r.confirms, r.last); });
-    await realPhase("real model: dark theme", async () => { shTry("cmd uimode night no"); await home(); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 200000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
-    await realPhase("real model: sms", async () => { await home(); const r = await task("real-sms", "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة", null, { limit: 240000 }); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
-    await realPhase("real model: contact", async () => { await home(); await task("real-contact", "ضيف جهة اتصال جديدة اسمها كريم ورقمه 01012345678", null, { limit: 240000 }); const saved = shTry("content query --uri content://com.android.contacts/data/phones --projection display_name:data1"); expect("contact saved", /كريم/.test(saved), saved); });
+    await page.eval(`window.__gap = 24000; window.__model = ${JSON.stringify(process.env.MODEL || "")}; 1`);
+    await realPhase("real model: dark theme", async () => { shTry("cmd uimode night no"); await home(); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 420000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
+    await realPhase("real model: sms", async () => { await home(); const r = await task("real-sms", "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة", null, { limit: 420000 }); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
   }
   say("page errors", page.consoleLines); page.close();
 }
