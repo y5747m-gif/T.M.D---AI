@@ -169,7 +169,7 @@ test("which steps need approval", () => {
   const screen = (label, extra = {}) => ({ app: "تطبيق", elements: [{ id: 1, kind: "button", text: label, ...extra }] });
   const asks = (label) => Boolean(confirmationFor({ action: "tap", id: 1 }, screen(label)));
 
-  for (const label of ["إرسال", "Send", "نشر", "حذف", "ادفع الآن", "إتمام الطلب", "تأكيد", "Place order", "Call", "تثبيت", "سماح", "تسجيل الخروج", "إعادة ضبط المصنع"]) {
+  for (const label of ["إرسال", "\u200Fإرسال رسائل قصيرة SMS", "Send", "نشر", "حذف", "ادفع الآن", "إتمام الطلب", "تأكيد", "Place order", "Call", "تثبيت", "سماح", "تسجيل الخروج", "إعادة ضبط المصنع"]) {
     assert.equal(asks(label), true, label);
   }
   for (const label of ["بحث", "رجوع", "الإعدادات", "Sender info", "التالي", "أحمد"]) {

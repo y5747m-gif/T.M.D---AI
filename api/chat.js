@@ -145,7 +145,7 @@ function getChatRateLimitPerHour() {
  */
 const PHONE_SYSTEM_PROMPT =
   "You operate an Android phone for its owner. Reply with exactly one JSON object.";
-const PHONE_MAX_COMPLETION_TOKENS = 1200;
+const PHONE_MAX_COMPLETION_TOKENS = 2000;
 
 function isPhoneRequest(req) {
   try {
@@ -933,7 +933,6 @@ async function callGroq(
     payload.messages[0].content = PHONE_SYSTEM_PROMPT;
     payload.temperature = 0.2;
     payload.max_completion_tokens = PHONE_MAX_COMPLETION_TOKENS;
-    if (payload.reasoning_format) payload.reasoning_effort = "low";
   }
 
   return fetch(

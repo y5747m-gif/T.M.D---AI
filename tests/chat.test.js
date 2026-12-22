@@ -557,10 +557,9 @@ test("phone mode sends a short prompt, skips web search, and moves on when a mod
   assert.equal(answered.body.reply, step);
   assert.ok(requests.every((request) => request.url.includes("groq")), "no web search request");
   assert.deepEqual(requests.map((request) => request.body.model), ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
-  const { messages, reasoning_effort: effort } = requests[0].body;
+  const { messages } = requests[0].body;
   assert.ok(messages[0].content.length < 200, "the site's long instructions would exhaust the tokens per minute");
   assert.equal(messages.at(-1).content, "# Task\nافتح واتساب");
-  assert.equal(effort, "low");
 
   const exhausted = await ask([limited]);
   assert.equal(exhausted.status, 429);
