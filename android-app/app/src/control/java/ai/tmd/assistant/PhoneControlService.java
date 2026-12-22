@@ -16,6 +16,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
@@ -37,8 +38,8 @@ import java.util.concurrent.TimeUnit;
  */
 public class PhoneControlService extends AccessibilityService implements PhoneControl.Handler {
     private static final long SETTLE_STEP_MS = 280;
-    private static final long REACTION_MS = 1300;
-    private static final long SETTLE_MAX_MS = 3400;
+    private static final long REACTION_MS = 2500;
+    private static final long SETTLE_MAX_MS = 5000;
     private static final long APP_START_MAX_MS = 7000;
     private static final int MAX_LISTED_APPS = 90;
 
@@ -94,6 +95,11 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
         worker.post(() -> reply.send(run(request)));
     }
 
+    @Override
+    public WindowManager windows() {
+        return getSystemService(WindowManager.class);
+    }
+
     private JSONObject run(JSONObject request) {
         JSONObject result = new JSONObject();
         try {
@@ -102,7 +108,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
             String before = looking || current == null ? "" : current.fingerprint();
             String failure = "";
             try {
-                perform(request);
+                perform(request, before);
             } catch (StepFailed failed) {
                 failure = failed.getMessage();
             } catch (RuntimeException error) {
@@ -128,7 +134,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
         return power.isInteractive() && !lock.isKeyguardLocked();
     }
 
-    private void perform(JSONObject request) throws StepFailed {
+    private void perform(JSONObject request, String before) throws StepFailed {
         String action = request.optString("action");
         switch (action) {
             case "look":
@@ -149,7 +155,7 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
                 type(targetOf(request), request.optString("text"), request.optBoolean("enter"));
                 return;
             case "scroll":
-                scroll(targetOf(request), request.optString("direction", "down"));
+                scroll(targetOf(request), request.optString("direction", "down"), before);
                 return;
             case "back":
                 global(GLOBAL_ACTION_BACK);
@@ -332,24 +338,26 @@ public class PhoneControlService extends AccessibilityService implements PhoneCo
         }
     }
 
-    private void scroll(AccessibilityNodeInfo node, String direction) throws StepFailed {
+    private void scroll(AccessibilityNodeInfo node, String direction, String before) throws StepFailed {
         AccessibilityNodeInfo area = node != null && node.isScrollable() ? node
                 : current == null ? null : current.mainScrollArea();
-        boolean forward = "down".equals(direction) || "right".equals(direction);
-        if (area != null && area.refresh()) {
-            AccessibilityAction exact = "down".equals(direction) ? AccessibilityAction.ACTION_SCROLL_DOWN
-                    : "up".equals(direction) ? AccessibilityAction.ACTION_SCROLL_UP
-                    : "left".equals(direction) ? AccessibilityAction.ACTION_SCROLL_LEFT
-                    : AccessibilityAction.ACTION_SCROLL_RIGHT;
-            AccessibilityAction page = forward ? AccessibilityAction.ACTION_SCROLL_FORWARD
-                    : AccessibilityAction.ACTION_SCROLL_BACKWARD;
-            boolean vertical = "down".equals(direction) || "up".equals(direction);
-            List<AccessibilityAction> offered = area.getActionList();
-            if (offered.contains(exact) && area.performAction(exact.getId())) return;
-            // للأعلى والأسفل فقط: اتجاه «التالي» أفقيًا ينعكس في الواجهات العربية.
-            if (vertical && offered.contains(page) && area.performAction(page.getId())) return;
-        }
+        // بعض الشاشات تقبل أمر التمرير ولا تتحرك، فتأتي بعده سحبة حقيقية.
+        if (scrollByCommand(area, direction) && !readSettledScreen(before).fingerprint().equals(before)) return;
         swipe(area, direction);
+    }
+
+    private static boolean scrollByCommand(AccessibilityNodeInfo area, String direction) {
+        if (area == null || !area.refresh()) return false;
+        AccessibilityAction exact = "down".equals(direction) ? AccessibilityAction.ACTION_SCROLL_DOWN
+                : "up".equals(direction) ? AccessibilityAction.ACTION_SCROLL_UP
+                : "left".equals(direction) ? AccessibilityAction.ACTION_SCROLL_LEFT
+                : AccessibilityAction.ACTION_SCROLL_RIGHT;
+        List<AccessibilityAction> offered = area.getActionList();
+        if (offered.contains(exact) && area.performAction(exact.getId())) return true;
+        // للأعلى والأسفل فقط: اتجاه «التالي» أفقيًا ينعكس في الواجهات العربية.
+        AccessibilityAction page = "down".equals(direction) ? AccessibilityAction.ACTION_SCROLL_FORWARD
+                : "up".equals(direction) ? AccessibilityAction.ACTION_SCROLL_BACKWARD : null;
+        return page != null && offered.contains(page) && area.performAction(page.getId());
     }
 
     private void swipe(AccessibilityNodeInfo area, String direction) throws StepFailed {

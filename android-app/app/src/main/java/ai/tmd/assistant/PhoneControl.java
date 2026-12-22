@@ -1,6 +1,7 @@
 package ai.tmd.assistant;
 
 import android.content.Context;
+import android.view.WindowManager;
 
 import org.json.JSONObject;
 
@@ -13,6 +14,9 @@ final class PhoneControl {
     interface Handler {
         /** ينفّذ خطوة واحدة خارج الخيط الرئيسي ثم يرد بالشاشة الجديدة. */
         void handle(JSONObject request, Reply reply);
+
+        /** يعرض نوافذ باسم خدمة الوصول نفسها: لا تخفيها إعدادات أندرويد ولا نوافذ الأذونات. */
+        WindowManager windows();
     }
 
     interface Reply {

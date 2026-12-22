@@ -14,16 +14,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, image: google_apis, gpu: guest }
-          - { api: 30, image: google_apis, gpu: swiftshader_indirect }
+          - { api: 34, image: google_apis, gpu: guest, real: 1 }
+          - { api: 30, image: google_apis, gpu: swiftshader_indirect, real: 0 }
     env:
       GH_TOKEN: ${{ github.token }}
-      API: ${{ matrix.api }}-${{ matrix.gpu }}
+      API: ${{ matrix.api }}
+      REAL_MODEL: ${{ matrix.real }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - uses: actions/cache/restore@v4
+        with: { path: android-app/release.keystore, key: aso-ai-apk-keystore-v1 }
+      - name: Build the APKs from this commit
+        working-directory: android-app
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android-app/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: aso-ai-apk
+          ANDROID_KEY_ALIAS: asoai
+          ANDROID_KEY_PASSWORD: aso-ai-apk
+        run: |
+          gradle assembleRelease -q
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk ../TMD-AI.apk
+          cp app/build/outputs/apk/control/release/app-control-release.apk ../TMD-AI-Control.apk
       - name: Start the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

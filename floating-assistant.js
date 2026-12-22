@@ -173,7 +173,7 @@
     bursting: false,
     phoneControl: "none",
     phoneWanted: true,
-    taskBar: false,
+    taskMode: "off",
     pinned: false,
     enabled: true,
     abortReason: "",
@@ -454,7 +454,7 @@
 
   /* ============ مزامنة الإضاءة المحيطة بالشاشة + ارتفاع شريط Android ============ */
   function currentAuraMode() {
-    if (!state.enabled || state.taskBar || (!state.open && !state.sharing)) return "hidden";
+    if (!state.enabled || state.taskMode === "strip" || (!state.open && !state.sharing)) return "hidden";
     if (state.bursting) return "burst";
     if (state.busy) return "thinking";
     if (state.listening) return "listening";
@@ -547,7 +547,7 @@
     /* النافذة ما زالت بمقاس الفقاعة: القياس الآن يلفّ النص في عرض ضيق فيعطي ارتفاعًا خاطئًا */
     if (window.innerWidth && window.innerWidth < 160) return;
     try {
-      androidBridge.setDockHeightDp(Math.max(state.taskBar ? 56 : 128, measureDockHeight()));
+      androidBridge.setDockHeightDp(Math.max(state.taskMode === "strip" ? 56 : 128, measureDockHeight()));
     } catch (e) { /* تجاهل */ }
   }
 
@@ -676,17 +676,16 @@
     });
   }
 
-  /* أثناء التنفيذ يصير الشريط سطرًا أعلى الشاشة، فتبقى التطبيقات ظاهرة وقابلة للاستخدام */
-  function showTaskBar(active) {
-    if (active && !state.open) openWin();
-    if (state.taskBar === active) return;
-    state.taskBar = active;
-    if (active) el.taskBox.hidden = false;
-    win.classList.toggle("is-task", active);
+  /* strip: سطر أعلى الشاشة أثناء التنفيذ، فتبقى التطبيقات ظاهرة وقابلة للاستخدام
+     chat: المحادثة كاملة لسؤال المستخدم · off: انتهت المهمة */
+  function setTaskMode(mode) {
+    if (mode === "strip" && !state.open) openWin();
+    if (state.taskMode === mode) return;
+    state.taskMode = mode;
+    el.taskBox.hidden = mode === "off";
+    win.classList.toggle("is-task", mode === "strip");
     syncEdgeAura();
-    if (typeof androidBridge.setTaskMode === "function") {
-      try { androidBridge.setTaskMode(active, measureDockHeight()); } catch (e) { /* تجاهل */ }
-    }
+    try { androidBridge.setTaskMode(mode, measureDockHeight()); } catch (e) { /* تجاهل */ }
     scheduleAndroidDockSync();
   }
 
@@ -723,7 +722,7 @@
 
   async function runPhoneRequest(task, signal, typing) {
     const device = async (request) => {
-      showTaskBar(true);
+      setTaskMode("strip");
       phoneRequestCount += 1;
       const id = "p" + phoneRequestCount;
       const reply = await waitFor(signal, { fatal: "silent" }, PHONE_STEP_TIMEOUT_MS, (settle) => {
@@ -740,7 +739,7 @@
         setStatus(text);
       },
       async confirm({ question, facts }) {
-        showTaskBar(true);
+        setTaskMode("strip");
         ui.step("ينتظر موافقتك");
         el.taskQuestion.textContent = question;
         el.taskFacts.innerHTML = "";
@@ -763,8 +762,7 @@
         return approved;
       },
       async ask(question) {
-        showTaskBar(false);
-        el.taskBox.hidden = false;
+        setTaskMode("chat");
         ui.step("ينتظر ردك");
         typing.remove();
         showReply(question);
@@ -792,8 +790,7 @@
       throw error;
     } finally {
       el.taskAsk.hidden = true;
-      el.taskBox.hidden = true;
-      showTaskBar(false);
+      setTaskMode("off");
     }
   }
 

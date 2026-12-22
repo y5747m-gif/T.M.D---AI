@@ -195,7 +195,14 @@ Rules:
   );
   const SEARCH_WORDS = /بحث|ابحث|search|find|url|address|عنوان الويب/;
 
-  const findElement = (screen, id) => ((screen && screen.elements) || []).find((item) => item.id === id) || null;
+  const elementsOf = (screen) => (screen && screen.elements) || [];
+
+  /* العنصر المقصود بالخطوة؛ والكتابة بلا رقم تعني الحقل المفتوح للكتابة الآن */
+  function targetOf(step, screen) {
+    if (step.id) return elementsOf(screen).find((item) => item.id === step.id) || null;
+    if (step.action !== "type") return null;
+    return elementsOf(screen).find((item) => item.kind === "field" && (item.state || []).includes("focused")) || null;
+  }
 
   function isRisky(element, screen) {
     if (!element) return false;
@@ -204,11 +211,11 @@ Rules:
     if (label) return label.length <= 32 && RISKY_WORDS.test(normalize(label));
     if (element.res) return RISKY_WORDS.test(normalize(element.res).replace(/_/g, " "));
     /* زر مجهول تمامًا بجوار نص مكتوب: الأغلب أنه زر الإرسال */
-    return element.kind !== "field" && screen.elements.some((item) => item.kind === "field" && item.value);
+    return element.kind !== "field" && elementsOf(screen).some((item) => item.kind === "field" && item.value);
   }
 
   function confirmationFor(step, screen) {
-    const target = findElement(screen, step.id);
+    const target = targetOf(step, screen);
     const label = target ? oneLine(target.text) || oneLine(target.res) : "";
     const pressesRisky = (step.action === "tap" || step.action === "long_press") && isRisky(target, screen);
     const submitsText = step.action === "type" && step.enter &&
@@ -224,7 +231,7 @@ Rules:
     if (step.action === "type") {
       facts.push(`النص: ${clip(step.text, 600)}`);
     } else {
-      ((screen && screen.elements) || [])
+      elementsOf(screen)
         .filter((item) => item.kind === "field" && item.value)
         .slice(0, 4)
         .forEach((item) => facts.push(`${clip(oneLine(item.text), 30) || "النص المكتوب"}: ${clip(item.value, 600)}`));
@@ -321,7 +328,7 @@ Rules:
       checkStopped();
 
       const { step, error } = parseStep(reply);
-      const target = step && step.id ? findElement(screen, step.id) : null;
+      const target = step ? targetOf(step, screen) : null;
       const problem = error ||
         (step.id && !target ? `there is no [${step.id}] on the current screen.` : "") ||
         (step.action === "chat" && steps.length ? "chat is only for the first step; use done." : "") ||
@@ -362,6 +369,7 @@ Rules:
 
       ui.step(stepLabel(step, target));
       const { say, confirm, ...request } = step;
+      if (target) request.id = target.id;
       const result = await device(request);
       checkStopped();
       if (result.fatal) return fatal(result);

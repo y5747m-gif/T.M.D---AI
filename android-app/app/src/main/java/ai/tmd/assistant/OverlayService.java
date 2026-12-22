@@ -36,6 +36,7 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -92,8 +93,10 @@ public class OverlayService extends Service {
     private FrameLayout overlay;
     private WebView web;
     private WindowManager.LayoutParams params;
+    private WindowManager overlayHost;
     private boolean expanded;
-    private boolean taskMode;
+    private boolean taskRunning;
+    private boolean taskStrip;
     private boolean webLoaded;
     private boolean pendingOpenDock;
     private int dockHeightDp = DEFAULT_DOCK_DP;
@@ -331,8 +334,7 @@ public class OverlayService extends Service {
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         compactX = dp(10);
         compactY = dp(88);
-        applyOverlaySize(false, false);
-        windowManager.addView(overlay, params);
+        applyOverlaySize(false);
     }
 
     private class LocalAssistantWebClient extends WebViewClient {
@@ -391,28 +393,60 @@ public class OverlayService extends Service {
 
     private void setExpanded(boolean shouldExpand) {
         if (overlay == null || params == null) return;
-        applyOverlaySize(shouldExpand, true);
+        applyOverlaySize(shouldExpand);
     }
 
     /** الواجهة تحسب الارتفاع من محتوى المحادثة ومن شاشة الهاتف؛ السقف هنا للأمان فقط. */
     private void updateDockHeightDp(int requestedDp) {
-        int clamped = Math.max(taskMode ? MIN_TASK_BAR_DP : MIN_DOCK_DP, requestedDp);
+        int clamped = Math.max(taskStrip ? MIN_TASK_BAR_DP : MIN_DOCK_DP, requestedDp);
         if (Math.abs(clamped - dockHeightDp) < 2) return;
         dockHeightDp = clamped;
         if (expanded && overlay != null && params != null) {
-            applyOverlaySize(true, true);
+            applyOverlaySize(true);
         }
     }
 
     /**
-     * أثناء مهمة على الهاتف يصير الشريط سطر حالة وزر إيقاف، ولا يأخذ التركيز فتستقبل
-     * التطبيقات الكتابة والرجوع. مكانه أعلى الشاشة لأن لوحة المفاتيح تغطي النوافذ العائمة
-     * أسفلها، وتحت شريط العنوان ليبقى اسم الشخص أو الصفحة ظاهرًا وقت الموافقة.
+     * strip: أثناء التنفيذ يصير الشريط سطر حالة وزر إيقاف، ولا يأخذ التركيز فتستقبل
+     * التطبيقات الكتابة والرجوع. مكانه أعلى الشاشة لأن لوحة المفاتيح تغطي أسفلها، وتحت
+     * شريط العنوان ليبقى اسم الشخص أو الصفحة ظاهرًا وقت الموافقة.
+     * chat: المحادثة كاملة لسؤال المستخدم في منتصف المهمة. off: انتهت المهمة.
      */
-    private void setTaskMode(boolean active, int heightDp) {
-        taskMode = active;
-        dockHeightDp = Math.max(active ? MIN_TASK_BAR_DP : MIN_DOCK_DP, heightDp);
-        if (expanded && overlay != null && params != null) applyOverlaySize(true, true);
+    private void setTaskMode(String mode, int heightDp) {
+        taskRunning = !"off".equals(mode);
+        taskStrip = "strip".equals(mode);
+        dockHeightDp = Math.max(taskStrip ? MIN_TASK_BAR_DP : MIN_DOCK_DP, heightDp);
+        if (expanded && overlay != null && params != null) applyOverlaySize(true);
+    }
+
+    /**
+     * إعدادات أندرويد ونوافذ الأذونات تخفي النوافذ العائمة، ومعها زر «إيقاف» وبطاقة الموافقة.
+     * لذلك ينتقل الشريط طوال المهمة إلى نافذة تملكها خدمة الوصول، وهي لا تُخفى.
+     */
+    private void placeOverlay() {
+        PhoneControl.Handler control = expanded && taskRunning ? PhoneControl.active() : null;
+        if (control != null && placeOverlay(control.windows(),
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)) return;
+        placeOverlay(windowManager, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+    }
+
+    private boolean placeOverlay(WindowManager host, int type) {
+        try {
+            if (host == overlayHost) {
+                host.updateViewLayout(overlay, params);
+                return true;
+            }
+            if (overlayHost != null) overlayHost.removeViewImmediate(overlay);
+            overlayHost = null;
+            params.type = type;
+            params.token = null;
+            host.addView(overlay, params);
+            overlayHost = host;
+            return true;
+        } catch (RuntimeException unavailable) {
+            Log.w("AsoOverlay", "window type " + type + " unavailable", unavailable);
+            return false;
+        }
     }
 
     /** إخفاء مؤقت: لحظة اللمسة حتى تصل إلى التطبيق، وأثناء بطاقة الموافقة وتفعيل الخدمة. */
@@ -430,20 +464,20 @@ public class OverlayService extends Service {
         new Handler(Looper.getMainLooper()).postDelayed(() -> setOverlayHidden(false), SETUP_HIDE_MS);
     }
 
-    private void applyOverlaySize(boolean shouldExpand, boolean update) {
+    private void applyOverlaySize(boolean shouldExpand) {
         expanded = shouldExpand;
         DisplayMetrics display = Resources.getSystem().getDisplayMetrics();
         if (shouldExpand) {
             int maxHeight = Math.round(display.heightPixels * MAX_DOCK_SCREEN_SHARE);
             params.width = display.widthPixels;
             params.height = Math.min(dp(dockHeightDp), maxHeight);
-            params.gravity = (taskMode ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
+            params.gravity = (taskStrip ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
             params.x = 0;
-            params.y = taskMode ? dp(TASK_BAR_TOP_DP) : 0;
+            params.y = taskStrip ? dp(TASK_BAR_TOP_DP) : 0;
             // يسمح بظهور لوحة مفاتيح الهاتف عند الكتابة في الأسفل، مع تمرير أي لمسة أعلى الشريط للتطبيق المفتوح
             params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
-            if (taskMode) {
+            if (taskStrip) {
                 // أوامر خدمة التحكم لا تُحسب لمسًا، فتنطفئ الشاشة وتُقفل في منتصف المهمة بدون هذا.
                 params.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
@@ -460,11 +494,7 @@ public class OverlayService extends Service {
                     | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
                     | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
         }
-        if (update && overlay != null) {
-            try {
-                windowManager.updateViewLayout(overlay, params);
-            } catch (IllegalArgumentException ignored) { }
-        }
+        placeOverlay();
     }
 
     private void moveCompactBubble(float dx, float dy) {
@@ -739,9 +769,11 @@ public class OverlayService extends Service {
 
     static void notifyPhoneControlChanged() {
         setOverlayHidden(false);
-        if (instance != null) instance.callJs(
-                "window.tmdAndroidPhoneControlChanged&&window.tmdAndroidPhoneControlChanged("
-                        + (PhoneControl.active() != null) + ")");
+        if (instance == null) return;
+        // أوقف المستخدم الخدمة أثناء مهمة: نافذتها تُزال معها، فيرجع الشريط إلى نافذته الأصلية.
+        if (instance.taskRunning && instance.overlay != null) instance.placeOverlay();
+        instance.callJs("window.tmdAndroidPhoneControlChanged&&window.tmdAndroidPhoneControlChanged("
+                + (PhoneControl.active() != null) + ")");
     }
 
     private int dp(int value) {
@@ -887,8 +919,8 @@ public class OverlayService extends Service {
         }
 
         @JavascriptInterface
-        public void setTaskMode(final boolean active, final int heightDp) {
-            new Handler(Looper.getMainLooper()).post(() -> OverlayService.this.setTaskMode(active, heightDp));
+        public void setTaskMode(final String mode, final int heightDp) {
+            new Handler(Looper.getMainLooper()).post(() -> OverlayService.this.setTaskMode(mode, heightDp));
         }
 
         /** خطوة واحدة على الهاتف؛ الرد يعود إلى tmdAndroidPhoneReply بالرقم نفسه. */
@@ -931,8 +963,9 @@ public class OverlayService extends Service {
             edgeGlowView = null;
         }
         if (overlay != null) {
-            try { windowManager.removeView(overlay); } catch (IllegalArgumentException ignored) { }
+            try { overlayHost.removeView(overlay); } catch (RuntimeException ignored) { }
             overlay = null;
+            overlayHost = null;
         }
         if (web != null) {
             web.destroy();
@@ -946,7 +979,7 @@ public class OverlayService extends Service {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        if (expanded && overlay != null && params != null) applyOverlaySize(true, true);
+        if (expanded && overlay != null && params != null) applyOverlaySize(true);
     }
 
     @Override

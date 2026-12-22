@@ -326,7 +326,7 @@ function bootPhoneTask(steps) {
   const env = bootAssistantEnv({
     phone: {
       phoneControlState: () => "on",
-      setTaskMode: (active) => taskModes.push(active),
+      setTaskMode: (mode) => taskModes.push(mode),
       phoneRequest(id, json) {
         performed.push(JSON.parse(json));
         setTimeout(() => global.window.tmdAndroidPhoneReply(id, JSON.stringify({ ok: true, changed: true, screen: chatScreen })), 0);
@@ -369,7 +369,7 @@ test("phone task shows a status strip, waits for approval before sending, then r
     await finished;
     assert.deepEqual(phone.performed.at(-1).action, "tap");
     assert.equal(phone.lastMessage().content, "أرسلت الرسالة لأحمد.");
-    assert.deepEqual(phone.taskModes, [true, false], "the dock must come back when the task ends");
+    assert.deepEqual(phone.taskModes, ["strip", "off"], "the dock must come back when the task ends");
     assert.equal(phone.part("taskBox").hidden, true);
   } finally {
     phone.cleanup();

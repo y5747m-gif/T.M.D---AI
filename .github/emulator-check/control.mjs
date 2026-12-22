@@ -28,18 +28,20 @@ export async function controlChecks({ phase, tapElement }) {
   const save = async (name) => { const turns = await page.eval("window.__turns"); fs.appendFileSync(`${OUT}/turns.txt`, `\n\n################ ${name}\n` + turns.map((t, i) => `--- turn ${i + 1} ${t.status || ""} ${t.ms ? t.ms + "ms" : ""} ${t.mode || ""}\n${i === 0 ? t.prompt.slice(Math.max(0, t.prompt.indexOf("# Task"))) : t.prompt.slice(Math.max(0, t.prompt.indexOf("# Steps done")))}\n>>> ${t.reply}`).join("\n")); return turns; };
   // Runs one task to its end; onTick can press the real buttons.
   const task = async (name, text, script, { approve = true, limit = 90000, onTick, shots = [] } = {}) => {
-    await page.eval(`window.__script = ${script ? `[${script}]` : "null"}; window.__turns = []; window.__hold = null; window.__done = false; window.__tmdFloatingAssistant.ask(${JSON.stringify(text)}).then(() => { window.__done = true; }); 1`);
-    const started = Date.now(); let lastStep = "", confirms = 0, seen = new Set();
+    say(`> ${text}`);
+    await page.eval(`window.__script = ${script ? `[${script}]` : "null"}; window.__turns = []; window.__hold = null; window.__done = false; document.querySelector(".tmd-task__step").textContent = ""; window.__tmdFloatingAssistant.ask(${JSON.stringify(text)}).then(() => { window.__done = true; }); 1`);
+    const started = Date.now(); let lastStep = "", confirms = 0, seen = new Set(), finished = false;
     while (Date.now() - started < limit) {
       const s = await state(page); if (s.step && s.step !== lastStep) { say("  step:", s.step); lastStep = s.step; }
       if (onTick) await onTick(s, page);
-      if (s.confirm && !seen.has(s.turns)) { seen.add(s.turns); confirms += 1; say("  CONFIRM", s.question, s.facts, windows().filter((w) => w.name === PKG || /InputMethod/.test(w.name))); shot(`${name}-confirm${confirms}`); if (approve !== null) await tapElement(page, approve ? ".tmd-task__yes" : ".tmd-task__no"); }
+      if (s.confirm && !seen.has(s.turns)) { seen.add(s.turns); confirms += 1; await wait(700); say("  CONFIRM", s.question, s.facts, windows().filter((w) => w.name === PKG && !/0x8/.test(w.visible))); shot(`${name}-confirm${confirms}`); if (approve !== null) await tapElement(page, approve ? ".tmd-task__yes" : ".tmd-task__no"); }
       else if (s.bar && !s.confirm && shots.includes(s.turns) && !seen.has("s" + s.turns)) { seen.add("s" + s.turns); shot(`${name}-turn${s.turns}`); }
-      if (await page.eval("window.__done")) break; await wait(250);
+      if (await page.eval("window.__done")) { finished = true; break; } await wait(250);
     }
-    await wait(900); const s = await state(page); const turns = await save(name);
-    say("  =>", s.last, `| turns ${turns.length}, confirms ${confirms}, ${((Date.now() - started) / 1000).toFixed(1)}s, front ${front()}`); shot(`${name}-end`);
-    return { ...s, turns, confirms };
+    if (!finished) { say("  NOT FINISHED, stopping"); shot(`${name}-stuck`); await page.eval("if (window.__release) window.__release(); document.querySelector('.tmd-task__stop').click(); 1"); await wait(2500); }
+    const seconds = ((Date.now() - started) / 1000).toFixed(1); await wait(3000); const s = await state(page); const turns = await save(name);
+    say("  =>", s.last, `| turns ${turns.length}, confirms ${confirms}, ${seconds}s, front ${front()}`); shot(`${name}-end`);
+    return { ...s, turns, confirms, finished };
   };
   const expect = (label, ok, extra = "") => say(ok ? "  PASS" : "  **FAIL**", label, extra);
 
@@ -80,15 +82,16 @@ export async function controlChecks({ phase, tapElement }) {
     say(r.turns[r.turns.length - 1].prompt.split("# Current screen")[0].split("# Steps done")[1]);
   });
   await phase("contact: fill a form and save", async () => {
-    const r = await task("contact", "ضيف كريم في جهات الاتصال", `
-      () => ({ action: "open_app", app: "Contacts" }),
-      (p) => window.__pick(p, /Allow|سماح/) ? ({ action: "tap", id: window.__pick(p, /Allow/) }) : ({ action: "tap", id: window.__pick(p, /Create|Add/) }),
-      (p) => window.__pick(p, /First name/) ? ({ action: "type", id: window.__pick(p, /First name/), text: "كريم" }) : ({ action: "tap", id: window.__pick(p, /Create|Device|Cancel|Skip|Continue/) }),
-      (p) => window.__pick(p, /field.*First name.*contains/) ? ({ action: "type", id: window.__pick(p, /field.*Phone/), text: "01012345678" }) : ({ action: "type", id: window.__pick(p, /First name/), text: "كريم" }),
-      (p) => window.__pick(p, /field.*Phone.*contains/) ? ({ action: "tap", id: window.__pick(p, /Save/) }) : ({ action: "type", id: window.__pick(p, /field.*Phone/), text: "01012345678" }),
-      (p) => window.__pick(p, /Save/) ? ({ action: "tap", id: window.__pick(p, /Save/) }) : ({ action: "done", message: "تم." }),
-      () => ({ action: "done", message: "تم." })`, { shots: [4, 5] });
-    say("saved contacts:", shTry("content query --uri content://com.android.contacts/data/phones --projection display_name:data1"));
+    const decide = `(p) => { const pick = (re) => window.__pick(p, re);
+      if (/Not read yet/.test(p)) return { action: "open_app", app: "Contacts" };
+      if (pick(/field.*First name.*contains/)) return pick(/field.*Phone.*contains/) ? { action: "tap", id: pick(/Save/) } : { action: "type", id: pick(/field.*Phone/), text: "01012345678" };
+      if (pick(/field.*First name/)) return { action: "type", id: pick(/field.*First name/), text: "كريم" };
+      if (/01012345678|010 1234 5678|0101 234 5678/.test(window.__screen(p))) return { action: "done", message: "أضفت كريم." };
+      if (pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/)) return { action: "tap", id: pick(/Skip|Cancel|DEVICE|Device$|Don.t allow/) };
+      if (pick(/tooltip/)) return { action: "tap", id: pick(/tooltip/) };
+      return { action: "tap", id: pick(/Create contact|Create new contact|Add contact/) }; }`;
+    await task("contact", "ضيف كريم في جهات الاتصال", decide, { shots: [4, 6, 7] });
+    const saved = shTry("content query --uri content://com.android.contacts/data/phones --projection display_name:data1"); expect("contact saved", /كريم/.test(saved), saved);
   });
   const sms = `
       () => ({ action: "look" }),
@@ -111,6 +114,26 @@ export async function controlChecks({ phase, tapElement }) {
     await run("same app, other page", "am start -a android.settings.DISPLAY_SETTINGS", /changed or left the screen/);
   });
   await phase("locked phone", async () => { sh("input keyevent 26"); await wait(2500); const r = await task("locked", "افتح الإعدادات", `() => ({ action: "open_app", app: "Settings" })`); expect("reported as locked", /مقفول/.test(r.last), r.last); sh("input keyevent 224"); await wait(1500); shTry("wm dismiss-keyguard"); await wait(1500); });
+  await phase("question in the middle of a task, inside Settings", async () => {
+    let answered = false; const r = await task("ask", "شغّل الواي فاي", `() => ({ action: "open_app", app: "Settings" }), () => ({ action: "ask", question: "تقصد أنهي شبكة؟" }), () => ({ action: "done", message: "تم." })`, { limit: 60000, onTick: async (s, pg) => {
+      if (answered || !/أنهي/.test(s.last)) return; answered = true; await wait(3000); say("windows", windows().filter((w) => w.name === PKG)); shot("ask-question");
+      await tapElement(pg, ".tmd-mini__input"); await wait(3000); say("page with keyboard", await metrics(pg)); say("windows", windows()); shot("ask-keyboard"); sh("input text home"); await wait(1200); shot("ask-typed"); await tapElement(pg, ".tmd-mini__send"); } });
+    expect("answer reached the task", /they answered "home"/.test(r.turns[r.turns.length - 1].prompt), r.last);
+  });
+  await phase("permission dialog", async () => {
+    shTry("pm revoke com.google.android.youtube android.permission.POST_NOTIFICATIONS"); shTry("pm clear com.google.android.youtube");
+    const r = await task("permission", "افتح يوتيوب", `() => ({ action: "open_app", app: "YouTube" }), (p) => window.__pick(p, /Allow/) ? { action: "tap", id: window.__pick(p, /Allow/) } : { action: "done", message: "مفيش نافذة إذن." }, () => ({ action: "done", message: "تم." })`, { approve: false, limit: 60000 }); say("asked", r.confirms, r.last);
+  });
+  await phase("service switched off during a task", async () => {
+    let off = false; const services = shTry("settings get secure enabled_accessibility_services");
+    const r = await task("switched-off", "افتح الساعة", `() => ({ action: "open_app", app: "Clock" }), () => { window.__hold = new Promise((r) => { window.__release = r; }); return { action: "home" }; }`, { limit: 60000, onTick: async (s, pg) => { if (!off && s.turns >= 2) { off = true; shTry("settings put secure enabled_accessibility_services null"); await wait(3000); say("windows", windows().filter((w) => w.name === PKG)); await pg.eval("window.__release(); 1"); } } });
+    expect("says the service is off", /خدمة التحكم متوقفة/.test(r.last), r.last); shTry(`settings put secure enabled_accessibility_services ${services}`); await wait(3000); say("state again", await page.eval("window.TmdAndroid.phoneControlState()"));
+  });
   await phase("what other apps look like to the model", async () => { for (const [name, app] of [["chrome", "Chrome"], ["youtube", "YouTube"], ["clock", "Clock"], ["maps", "Maps"], ["missing", "واتساب"]]) await task("app-" + name, "افتح " + app, `() => ({ action: "open_app", app: ${JSON.stringify(app)} }), () => ({ action: "done", message: "تم." })`, { limit: 40000 }); });
+  if (process.env.REAL_MODEL === "1") {
+    await phase("real model: dark theme", async () => { shTry("cmd uimode night no"); shTry("input keyevent 3"); await wait(2000); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 170000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
+    await phase("real model: sms", async () => { shTry("input keyevent 3"); await wait(2000); const text = "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة"; const r = await task("real-sms", text, null, { limit: 200000 }); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
+    await phase("real model: ordinary question", async () => { const r = await task("real-question", "عاصمة مصر إيه؟", null, { limit: 60000 }); expect("answered in the chat", /القاهرة/.test(r.last), r.last); });
+  }
   say("page errors", page.consoleLines); page.close();
 }

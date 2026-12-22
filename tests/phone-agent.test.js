@@ -166,6 +166,9 @@ test("which steps need approval", () => {
   assert.ok(confirmationFor({ action: "type", id: 1, text: "أهلا", enter: true }, field("رسالة")));
   assert.equal(confirmationFor({ action: "type", id: 1, text: "قهوة", enter: true }, field("بحث")), null);
   assert.equal(confirmationFor({ action: "type", id: 1, text: "أهلا", enter: false }, field("رسالة")), null);
+
+  const open = { app: "تطبيق", elements: [{ id: 4, kind: "field", text: "بحث", state: ["focused"] }] };
+  assert.equal(confirmationFor({ action: "type", text: "قهوة", enter: true }, open), null, "without an id, the open field counts");
 });
 
 test("model replies are read even when wrapped in text or broken by newlines", () => {

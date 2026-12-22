@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private LinearLayout glassCard() {
+    private LinearLayout glassCard(int topColor, int bottomColor) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
 
         GradientDrawable glassBg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{0xD80D142B, 0xE2080B1A});
+                new int[]{topColor, bottomColor});
         glassBg.setCornerRadius(dp(28));
         glassBg.setStroke(dp(1), 0x6600F2FE);
         card.setBackground(glassBg);
@@ -189,7 +189,8 @@ public class MainActivity extends Activity {
     /** موافقة التحكم في الهاتف: ماذا يفعل وماذا يُرسل، قبل فتح إعدادات الوصول. */
     private void showControlSheet() {
         controlSheetShown = true;
-        LinearLayout card = glassCard();
+        // شبه معتمة: نص الموافقة يجب أن يُقرأ مهما كان التطبيق المفتوح خلفه.
+        LinearLayout card = glassCard(0xFA0D142B, 0xFA080B1A);
 
         TextView title = new TextView(this);
         title.setText("السماح لآسو بالتحكم في الهاتف");
@@ -252,7 +253,7 @@ public class MainActivity extends Activity {
 
     private void showGlassSheet(boolean manageMode) {
         controlSheetShown = false;
-        LinearLayout card = glassCard();
+        LinearLayout card = glassCard(0xD80D142B, 0xE2080B1A);
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_app_logo);

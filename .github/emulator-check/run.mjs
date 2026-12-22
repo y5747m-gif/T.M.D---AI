@@ -12,10 +12,10 @@ say("launcher apps", shTry("cmd package query-activities -a android.intent.actio
 
 await phase("old app (main): the reported problem", async () => {
   install("/tmp/old.apk"); shTry(`appops set ${PKG} SYSTEM_ALERT_WINDOW allow`); shTry(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
-  shTry("am start -a android.settings.SETTINGS"); await wait(4000);
+  shTry("am start -n com.google.android.deskclock/com.android.deskclock.DeskClock"); await wait(5000);
   const page = await launch(); await wait(1500); shot("old-bubble");
   await stubChat(page); await page.eval("window.tmdAndroidOpenDock(); 1"); await wait(1500);
-  await page.eval(`(async () => { const a = window.__tmdFloatingAssistant; await a.ask("ساعدني أنظم يومي"); await a.ask("طيب ابدأ منين النهاردة؟"); })()`); await wait(1800);
+  await page.eval(`(async () => { const a = window.__tmdFloatingAssistant; await a.ask("ساعدني أنظم يومي"); await a.ask("طيب ابدأ منين النهاردة؟"); })()`); await wait(3500);
   await report(page, "old"); shot("old-chat"); page.close();
 });
 
@@ -24,8 +24,8 @@ await phase("new app installs over the old one", async () => {
   const page = await launch(); await wait(1500);
   await stubChat(page); await page.eval("window.__tmdFloatingAssistant.state.messages.length = 0; document.querySelector('.tmd-mini__body').innerHTML = ''; window.tmdAndroidOpenDock(); 1"); await wait(1500);
   await report(page, "empty"); shot("new-empty");
-  await page.eval(`window.__tmdFloatingAssistant.ask("ساعدني أنظم يومي")`); await wait(1500); await report(page, "one answer"); shot("new-one");
-  await page.eval(`window.__tmdFloatingAssistant.ask("طيب ابدأ منين النهاردة؟")`); await wait(1500); await report(page, "two answers"); shot("new-two");
+  await page.eval(`window.__tmdFloatingAssistant.ask("ساعدني أنظم يومي")`); await wait(3500); await report(page, "one answer"); shot("new-one");
+  await page.eval(`window.__tmdFloatingAssistant.ask("طيب ابدأ منين النهاردة؟")`); await wait(3500); await report(page, "two answers"); shot("new-two");
   say("tap input", await tapElement(page, ".tmd-mini__input")); await wait(2500); await report(page, "keyboard"); shot("new-keyboard");
   sh("input text hello"); await wait(800); shot("new-typing"); say("typed", await page.eval("document.querySelector('.tmd-mini__input').value"));
   sh("input keyevent 4"); await wait(1500); await report(page, "after back"); shot("new-after-back");
