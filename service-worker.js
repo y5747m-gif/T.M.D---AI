@@ -40,12 +40,13 @@ const NEVER_CACHE_PREFIXES = [
   "/api/"
 ];
 
-// Encrypted letters and the Android installer are always handled by the network,
+// Encrypted letters and the Android installers are always handled by the network,
 // never written to an offline cache.
 const NEVER_CACHE_PATHS = [
   "/dedication-letter.enc.json",
   "/soul-dedication.enc.json",
-  "/TMD-AI.apk"
+  "/TMD-AI.apk",
+  "/TMD-AI-Control.apk"
 ];
 
 self.addEventListener("install", (event) => {

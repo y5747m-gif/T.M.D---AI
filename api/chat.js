@@ -137,6 +137,30 @@ function getChatRateLimitPerHour() {
 }
 
 
+/*
+ * وضع التحكم في الهاتف (mode: "phone") — نسخة التحكم من تطبيق أندرويد.
+ * كل خطوة على الشاشة طلب مستقل، والتعليمات ووصف الشاشة يأتيان من التطبيق نفسه
+ * (phone-agent.js). لذلك لا نضيف تعليمات الموقع الطويلة ونطلب ردًا قصيرًا، وإلا
+ * تجاوزت الخطوة الواحدة حد التوكنات في الدقيقة على خطة Groq المجانية.
+ */
+const PHONE_SYSTEM_PROMPT =
+  "You operate an Android phone for its owner. Reply with exactly one JSON object.";
+const PHONE_MAX_COMPLETION_TOKENS = 1200;
+
+function isPhoneRequest(req) {
+  try {
+    return parseBody(req).mode === "phone";
+  } catch {
+    return false; // جسم طلب غير صالح: يرد عليه المسار العادي برسالة واضحة
+  }
+}
+
+function getPhoneRateLimitPerHour() {
+  const n = Number(process.env.PHONE_MAX_REQUESTS_PER_HOUR);
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 120;
+}
+
+
 const MAX_TEXT_CHARS = 120000;
 const MAX_TOTAL_TEXT_CHARS = 160000;
 const MAX_IMAGE_DATA_URL_CHARS = 2700000;
@@ -874,7 +898,8 @@ function injectWebContext(messages, context) {
 async function callGroq(
   apiKey,
   model,
-  messages
+  messages,
+  phoneMode = false
 ) {
 
   const payload = {
@@ -902,6 +927,13 @@ async function callGroq(
     model === "qwen/qwen3.8-27b"
   ) {
     payload.reasoning_effort = "none";
+  }
+
+  if (phoneMode) {
+    payload.messages[0].content = PHONE_SYSTEM_PROMPT;
+    payload.temperature = 0.2;
+    payload.max_completion_tokens = PHONE_MAX_COMPLETION_TOKENS;
+    if (payload.reasoning_format) payload.reasoning_effort = "low";
   }
 
   return fetch(
@@ -970,12 +1002,13 @@ function callProvider(
   provider,
   apiKey,
   model,
-  messages
+  messages,
+  phoneMode
 ) {
 
   return provider === "minimax"
     ? callMiniMax(apiKey, model, messages)
-    : callGroq(apiKey, model, messages);
+    : callGroq(apiKey, model, messages, phoneMode);
 
 }
 
@@ -984,7 +1017,8 @@ async function runProviderChain(
   provider,
   apiKey,
   candidates,
-  messages
+  messages,
+  phoneMode = false
 ) {
 
   let response = null;
@@ -1004,7 +1038,8 @@ async function runProviderChain(
         provider,
         apiKey,
         usedModel,
-        messages
+        messages,
+        phoneMode
       );
 
     data =
@@ -1018,10 +1053,13 @@ async function runProviderChain(
     /*
      * Retry a single rate-limited request
      * using the provider's Retry-After header.
+     * Phone steps move on to the next model instead: each
+     * Groq model has its own quota and the user is watching.
      */
 
     if (
-      response.status === 429
+      response.status === 429 &&
+      !phoneMode
     ) {
 
       const retryAfter =
@@ -1088,7 +1126,8 @@ async function runProviderChain(
       [
         400,
         403,
-        404
+        404,
+        ...(phoneMode ? [413, 429] : [])
       ].includes(
         response.status
       );
@@ -1613,11 +1652,14 @@ module.exports =
      * Rate limit — حماية ذاكرية لكل IP (انظر api/_ratelimit.js)
      */
 
+    const phoneMode =
+      isPhoneRequest(req);
+
     const rate = enforceRateLimit(
       req,
       {
-        name: "chat",
-        limit: getChatRateLimitPerHour(),
+        name: phoneMode ? "phone" : "chat",
+        limit: phoneMode ? getPhoneRateLimitPerHour() : getChatRateLimitPerHour(),
         windowMs: 60 * 60 * 1000
       }
     );
@@ -1755,7 +1797,7 @@ module.exports =
           ? MINIMAX_MODEL
           : VISION_MODEL;
       } else {
-        model = ALLOWED_MODELS.has(requestedModel)
+        model = ALLOWED_MODELS.has(requestedModel) && !(phoneMode && requestedModelIsMiniMax)
           ? requestedModel
           : DEFAULT_TEXT_MODEL;
       }
@@ -1888,7 +1930,7 @@ module.exports =
       let webResult = null;
       let webContext = "";
 
-      if (body.web === true || body.web === "true") {
+      if (!phoneMode && (body.web === true || body.web === "true")) {
         const queryText = extractLatestUserText(messages);
         if (queryText.trim()) {
           try {
@@ -1931,7 +1973,8 @@ module.exports =
           provider,
           apiKey,
           candidates,
-          providerMessages
+          providerMessages,
+          phoneMode
         );
 
       response = primaryRun.response;
@@ -2143,6 +2186,13 @@ module.exports =
 
             model:
               usedModel,
+
+            ...(phoneMode && upstreamStatus === 429
+              ? {
+                  retryAfterSeconds:
+                    Number(response.headers.get("retry-after")) || undefined
+                }
+              : {}),
 
             ...(minimaxBillingIssue &&
               isMiniMaxFallbackEnabled()

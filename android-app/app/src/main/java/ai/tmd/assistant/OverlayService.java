@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -19,6 +20,7 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
+import android.hardware.input.InputManager;
 import android.media.Image;
 import android.media.ImageReader;
 import android.media.projection.MediaProjection;
@@ -47,6 +49,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -75,6 +78,11 @@ public class OverlayService extends Service {
     private static final int NOTIFICATION_ID = 7;
     private static final int COMPACT_DP = 76;
     private static final int DEFAULT_DOCK_DP = 168;
+    private static final int MIN_DOCK_DP = 124;
+    private static final int MIN_TASK_BAR_DP = 56;
+    private static final int TASK_BAR_TOP_DP = 64;
+    private static final long SETUP_HIDE_MS = 60_000L;
+    private static final float MAX_DOCK_SCREEN_SHARE = 0.92f;
     private static final long MIN_FRAME_INTERVAL_MS = 380L;
 
     private static OverlayService instance;
@@ -85,6 +93,7 @@ public class OverlayService extends Service {
     private WebView web;
     private WindowManager.LayoutParams params;
     private boolean expanded;
+    private boolean taskMode;
     private boolean webLoaded;
     private boolean pendingOpenDock;
     private int dockHeightDp = DEFAULT_DOCK_DP;
@@ -280,6 +289,12 @@ public class OverlayService extends Service {
                 glowParams.layoutInDisplayCutoutMode =
                         WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // أندرويد 12+ يحجب أي لمسة تمر عبر نافذة عتامتها أعلى من حد النظام (0.8 افتراضيًا)،
+                // فكانت الإضاءة تعطّل لمس التطبيقات المفتوحة طالما هي ظاهرة.
+                InputManager input = getSystemService(InputManager.class);
+                glowParams.alpha = input == null ? 0.8f : input.getMaximumObscuringOpacityForTouch();
+            }
             windowManager.addView(edgeGlowView, glowParams);
         }
 
@@ -331,6 +346,12 @@ public class OverlayService extends Service {
             }
         }
 
+        /** جسر TmdAndroid يقدر يتحكم في الهاتف، فلا تُفتح أي صفحة أخرى داخل هذه النافذة. */
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            return true;
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             WebResourceResponse local = localAsset(request == null ? null : request.getUrl());
@@ -353,6 +374,7 @@ public class OverlayService extends Service {
         if (!("assistant.html".equals(file)
                 || "floating-assistant.css".equals(file)
                 || "floating-assistant.js".equals(file)
+                || "phone-agent.js".equals(file)
                 || "aura-bubble-logo.svg".equals(file))) {
             return null;
         }
@@ -372,28 +394,60 @@ public class OverlayService extends Service {
         applyOverlaySize(shouldExpand, true);
     }
 
+    /** الواجهة تحسب الارتفاع من محتوى المحادثة ومن شاشة الهاتف؛ السقف هنا للأمان فقط. */
     private void updateDockHeightDp(int requestedDp) {
-        int clamped = Math.max(124, Math.min(540, requestedDp));
-        if (Math.abs(clamped - dockHeightDp) < 4) return;
+        int clamped = Math.max(taskMode ? MIN_TASK_BAR_DP : MIN_DOCK_DP, requestedDp);
+        if (Math.abs(clamped - dockHeightDp) < 2) return;
         dockHeightDp = clamped;
         if (expanded && overlay != null && params != null) {
             applyOverlaySize(true, true);
         }
     }
 
+    /**
+     * أثناء مهمة على الهاتف يصير الشريط سطر حالة وزر إيقاف، ولا يأخذ التركيز فتستقبل
+     * التطبيقات الكتابة والرجوع. مكانه أعلى الشاشة لأن لوحة المفاتيح تغطي النوافذ العائمة
+     * أسفلها، وتحت شريط العنوان ليبقى اسم الشخص أو الصفحة ظاهرًا وقت الموافقة.
+     */
+    private void setTaskMode(boolean active, int heightDp) {
+        taskMode = active;
+        dockHeightDp = Math.max(active ? MIN_TASK_BAR_DP : MIN_DOCK_DP, heightDp);
+        if (expanded && overlay != null && params != null) applyOverlaySize(true, true);
+    }
+
+    /** إخفاء مؤقت: لحظة اللمسة حتى تصل إلى التطبيق، وأثناء بطاقة الموافقة وتفعيل الخدمة. */
+    static void setOverlayHidden(boolean hidden) {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (instance != null && instance.overlay != null) {
+                instance.overlay.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+            }
+        });
+    }
+
+    /** زر «السماح» في إعدادات الوصول يتجاهل اللمس إذا غطّت نافذة عائمة جزءًا منه، فتختفي الفقاعة دقيقة. */
+    static void hideDuringSetup() {
+        setOverlayHidden(true);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> setOverlayHidden(false), SETUP_HIDE_MS);
+    }
+
     private void applyOverlaySize(boolean shouldExpand, boolean update) {
         expanded = shouldExpand;
         DisplayMetrics display = Resources.getSystem().getDisplayMetrics();
         if (shouldExpand) {
-            int maxHeight = Math.round(display.heightPixels * 0.66f);
+            int maxHeight = Math.round(display.heightPixels * MAX_DOCK_SCREEN_SHARE);
             params.width = display.widthPixels;
             params.height = Math.min(dp(dockHeightDp), maxHeight);
-            params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            params.gravity = (taskMode ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
             params.x = 0;
-            params.y = 0;
+            params.y = taskMode ? dp(TASK_BAR_TOP_DP) : 0;
             // يسمح بظهور لوحة مفاتيح الهاتف عند الكتابة في الأسفل، مع تمرير أي لمسة أعلى الشريط للتطبيق المفتوح
             params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED;
+            if (taskMode) {
+                // أوامر خدمة التحكم لا تُحسب لمسًا، فتنطفئ الشاشة وتُقفل في منتصف المهمة بدون هذا.
+                params.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            }
         } else {
             params.width = dp(COMPACT_DP);
             params.height = dp(COMPACT_DP);
@@ -683,6 +737,13 @@ public class OverlayService extends Service {
         }
     }
 
+    static void notifyPhoneControlChanged() {
+        setOverlayHidden(false);
+        if (instance != null) instance.callJs(
+                "window.tmdAndroidPhoneControlChanged&&window.tmdAndroidPhoneControlChanged("
+                        + (PhoneControl.active() != null) + ")");
+    }
+
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
@@ -809,6 +870,42 @@ public class OverlayService extends Service {
             return projection != null;
         }
 
+        /** none: النسخة العادية · off: الخدمة غير مفعّلة من الإعدادات · on: جاهزة. */
+        @JavascriptInterface
+        public String phoneControlState() {
+            if (!PhoneControl.isBundled(OverlayService.this)) return "none";
+            return PhoneControl.active() == null ? "off" : "on";
+        }
+
+        @JavascriptInterface
+        public void openPhoneControlSetup() {
+            startActivity(new Intent(OverlayService.this, MainActivity.class)
+                    .setAction(MainActivity.ACTION_CONTROL_SETUP)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+        }
+
+        @JavascriptInterface
+        public void setTaskMode(final boolean active, final int heightDp) {
+            new Handler(Looper.getMainLooper()).post(() -> OverlayService.this.setTaskMode(active, heightDp));
+        }
+
+        /** خطوة واحدة على الهاتف؛ الرد يعود إلى tmdAndroidPhoneReply بالرقم نفسه. */
+        @JavascriptInterface
+        public void phoneRequest(final String id, final String requestJson) {
+            PhoneControl.Reply reply = result -> callJs(
+                    "window.tmdAndroidPhoneReply&&window.tmdAndroidPhoneReply("
+                            + JSONObject.quote(id) + "," + JSONObject.quote(result.toString()) + ")");
+            try {
+                PhoneControl.Handler control = PhoneControl.active();
+                if (control == null) reply.send(new JSONObject().put("ok", false).put("fatal", "off"));
+                else control.handle(new JSONObject(requestJson), reply);
+            } catch (JSONException invalid) {
+                reply.send(new JSONObject());
+            }
+        }
+
         @JavascriptInterface
         public void closeAssistant() {
             new Handler(Looper.getMainLooper()).post(() -> {
@@ -843,6 +940,13 @@ public class OverlayService extends Service {
         }
         instance = null;
         super.onDestroy();
+    }
+
+    /** عرض الشريط محسوب بالبكسل، فيُعاد ضبطه عند تدوير الهاتف أو تغيير مقاس الشاشة. */
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (expanded && overlay != null && params != null) applyOverlaySize(true, true);
     }
 
     @Override

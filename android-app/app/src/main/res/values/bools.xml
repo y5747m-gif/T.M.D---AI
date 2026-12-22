@@ -1,0 +1,4 @@
+<resources>
+    <!-- نسخة control تجعلها true: انظر src/control/res/values/control.xml -->
+    <bool name="phone_control">false</bool>
+</resources>

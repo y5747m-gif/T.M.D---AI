@@ -19,6 +19,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public class MainActivity extends Activity {
     public static final String ACTION_PICK_IMAGE = "ai.tmd.assistant.PICK_IMAGE";
     public static final String ACTION_VOICE = "ai.tmd.assistant.VOICE_INPUT";
     public static final String ACTION_MANAGE = "ai.tmd.assistant.MANAGE";
+    public static final String ACTION_CONTROL_SETUP = "ai.tmd.assistant.CONTROL_SETUP";
 
     private static final int OVERLAY_REQUEST = 100;
     private static final int CAPTURE_REQUEST = 101;
@@ -44,6 +46,8 @@ public class MainActivity extends Activity {
     private static final int MICROPHONE_REQUEST = 105;
 
     private String pendingAction;
+    private boolean controlSheetShown;
+    private boolean enablingControl;
 
     @Override
     public void onCreate(Bundle state) {
@@ -79,6 +83,8 @@ public class MainActivity extends Activity {
             requestVoice();
         } else if (ACTION_MANAGE.equals(action)) {
             showGlassSheet(true);
+        } else if (ACTION_CONTROL_SETUP.equals(action)) {
+            showControlSheet();
         } else {
             // التشغيل الفوري: إن كانت الصلاحية ممنوحة تنزل الفقاعة مباشرة فوق النظام بلا نافذة معتمة
             if (hasOverlayPermission()) {
@@ -88,6 +94,32 @@ public class MainActivity extends Activity {
                 showGlassSheet(false);
             }
         }
+    }
+
+    /** الفقاعة نافذة فوق كل شيء وتغطي أزرار البطاقة، فتختفي طالما البطاقة ظاهرة. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        enablingControl = false;
+        if (!controlSheetShown) return;
+        if (PhoneControl.active() != null) returnToDock();
+        else OverlayService.setOverlayHidden(true);
+    }
+
+    @Override
+    protected void onPause() {
+        if (controlSheetShown) {
+            if (enablingControl) OverlayService.hideDuringSetup();
+            else OverlayService.setOverlayHidden(false);
+        }
+        super.onPause();
+    }
+
+    private void returnToDock() {
+        if (hasOverlayPermission()) {
+            startAssistantService(OverlayService.ACTION_OPEN_DOCK, RESULT_CANCELED, null);
+        }
+        dismissSilently();
     }
 
     @SuppressWarnings("deprecation")
@@ -120,15 +152,7 @@ public class MainActivity extends Activity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private void showGlassSheet(boolean manageMode) {
-        FrameLayout backdrop = new FrameLayout(this);
-        backdrop.setBackgroundColor(Color.TRANSPARENT);
-        backdrop.setOnClickListener(v -> {
-            if (hasOverlayPermission() && OverlayService.isRunning()) {
-                dismissSilently();
-            }
-        });
-
+    private LinearLayout glassCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -141,6 +165,94 @@ public class MainActivity extends Activity {
         glassBg.setCornerRadius(dp(28));
         glassBg.setStroke(dp(1), 0x6600F2FE);
         card.setBackground(glassBg);
+        return card;
+    }
+
+    private void showCard(View card) {
+        FrameLayout backdrop = new FrameLayout(this);
+        backdrop.setBackgroundColor(Color.TRANSPARENT);
+        backdrop.setFitsSystemWindows(true);
+        backdrop.setOnClickListener(v -> {
+            if (hasOverlayPermission() && OverlayService.isRunning()) {
+                dismissSilently();
+            }
+        });
+        FrameLayout.LayoutParams cardParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        cardParams.setMargins(dp(14), dp(14), dp(14), dp(22));
+        backdrop.addView(card, cardParams);
+        setContentView(backdrop);
+    }
+
+    /** موافقة التحكم في الهاتف: ماذا يفعل وماذا يُرسل، قبل فتح إعدادات الوصول. */
+    private void showControlSheet() {
+        controlSheetShown = true;
+        LinearLayout card = glassCard();
+
+        TextView title = new TextView(this);
+        title.setText("السماح لآسو بالتحكم في الهاتف");
+        title.setTextSize(20);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(Color.WHITE);
+        title.setGravity(Gravity.CENTER);
+        card.addView(title);
+
+        card.addView(paragraph(
+                "بعد التفعيل يفتح آسو التطبيقات ويضغط ويكتب ويمرّر بدلًا منك، في المهام التي تطلبها منه فقط.\n\n"
+                        + "• أثناء المهمة يُرسل النص الظاهر على شاشتك إلى خادم Aso AI ومزوّد الذكاء الاصطناعي ليختار الخطوة التالية، وإذا لم يجد تطبيقًا بالاسم يُرسل أسماء تطبيقاتك المثبتة.\n"
+                        + "• يسألك قبل الإرسال والشراء والحذف، ولا يقرأ كلمات المرور ولا يكتبها.\n"
+                        + "• زر «إيقاف» يظهر طوال المهمة."));
+
+        Button agree = styledButton(
+                "موافق، افتح إعدادات الوصول",
+                new int[]{0xFF00D2FF, 0xFF6366F1, 0xFFEC4899},
+                Color.WHITE);
+        agree.setOnClickListener(v -> {
+            enablingControl = true;
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        });
+        card.addView(agree, buttonLayout());
+        card.addView(paragraph("في الصفحة التالية اختر «" + getString(R.string.control_service_label)
+                + "» وشغّل المفتاح. قد تجده داخل «التطبيقات المنزّلة» أو «الخدمات المثبتة»."));
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Button restricted = styledButton(
+                    "ظهرت رسالة «إعداد مقيّد»؟",
+                    new int[]{0x4400F2FE, 0x44A855F7},
+                    0xFFEAF6FF);
+            restricted.setOnClickListener(v -> startActivity(new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName()))));
+            card.addView(restricted, buttonLayout());
+            card.addView(paragraph("يفتح هذا الزر معلومات التطبيق: اضغط ⋮ ثم «السماح بالإعدادات المقيّدة»، ثم ارجع وشغّل المفتاح."));
+        }
+
+        Button later = styledButton("ليس الآن", new int[]{0x22FFFFFF, 0x22FFFFFF}, 0xFFD2E0FF);
+        later.setOnClickListener(v -> returnToDock());
+        card.addView(later, buttonLayout());
+
+        // الشاشات القصيرة والخط الكبير: البطاقة أطول من الشاشة، فتُمرَّر.
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(card);
+        showCard(scroll);
+    }
+
+    private TextView paragraph(String text) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(13.5f);
+        view.setLineSpacing(0, 1.15f);
+        view.setTextColor(0xFFD2E0FF);
+        view.setPadding(dp(4), dp(6), dp(4), dp(8));
+        return view;
+    }
+
+    private void showGlassSheet(boolean manageMode) {
+        controlSheetShown = false;
+        LinearLayout card = glassCard();
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_app_logo);
@@ -211,14 +323,7 @@ public class MainActivity extends Activity {
             });
             card.addView(stopBtn, buttonLayout());
         }
-
-        FrameLayout.LayoutParams cardParams = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        cardParams.setMargins(dp(14), dp(14), dp(14), dp(22));
-        backdrop.addView(card, cardParams);
-        setContentView(backdrop);
+        showCard(card);
     }
 
     private Button styledButton(String label, int[] colors, int textColor) {

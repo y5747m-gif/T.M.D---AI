@@ -4,4 +4,5 @@
     <string name="notification_title">فقاعة AURA الذكية عائمة على الشاشة</string>
     <string name="stop_assistant">إيقاف الفقاعة</string>
     <string name="open_dock">فتح الشات</string>
+    <string name="control_service_label">تحكم آسو في الهاتف</string>
 </resources>

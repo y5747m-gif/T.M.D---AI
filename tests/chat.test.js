@@ -526,3 +526,43 @@ test("also falls back when MiniMax reports the empty balance with HTTP 200", asy
   assert.equal(result.body.reply, "رد Groq البديل");
   assert.equal(result.body.notice.type, "billing");
 });
+
+test("phone mode sends a short prompt, skips web search, and moves on when a model is out of quota", async (t) => {
+  const previousFetch = global.fetch;
+  const previousGroqKey = process.env.GROQ_API_KEY;
+  t.after(() => {
+    global.fetch = previousFetch;
+    if (previousGroqKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = previousGroqKey;
+  });
+  process.env.GROQ_API_KEY = "groq-test-key";
+
+  const step = '{"action":"open_app","app":"WhatsApp"}';
+  const limited = {
+    ...mockFetchResponse({ error: { message: "Rate limit reached" } }, 429),
+    headers: { get: (name) => (name.toLowerCase() === "retry-after" ? "12" : null) }
+  };
+  let requests = [];
+  const ask = async (replies) => {
+    requests = [];
+    global.fetch = async (url, options) => {
+      requests.push({ url, body: JSON.parse(options.body) });
+      return replies[Math.min(requests.length, replies.length) - 1];
+    };
+    return invoke({ mode: "phone", model: "openai/gpt-oss-120b", web: true, messages: [{ role: "user", content: "# Task\nافتح واتساب" }] });
+  };
+
+  const answered = await ask([limited, mockFetchResponse({ choices: [{ message: { content: step } }] })]);
+  assert.equal(answered.status, 200);
+  assert.equal(answered.body.reply, step);
+  assert.ok(requests.every((request) => request.url.includes("groq")), "no web search request");
+  assert.deepEqual(requests.map((request) => request.body.model), ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
+  const { messages, reasoning_effort: effort } = requests[0].body;
+  assert.ok(messages[0].content.length < 200, "the site's long instructions would exhaust the tokens per minute");
+  assert.equal(messages.at(-1).content, "# Task\nافتح واتساب");
+  assert.equal(effort, "low");
+
+  const exhausted = await ask([limited]);
+  assert.equal(exhausted.status, 429);
+  assert.equal(exhausted.body.retryAfterSeconds, 12, "the app counts down and continues the task");
+});
