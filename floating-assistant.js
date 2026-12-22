@@ -563,6 +563,9 @@
     });
   }
 
+  /* حقل الكتابة قيس وعرض النافذة بمقاس الفقاعة، فيلتف نصه ويبقى أطول من اللازم */
+  if (isAndroidApp) window.addEventListener("resize", autoGrow);
+
   /* تدوير الهاتف أو تغيير مقاس الشاشة: أندرويد يرسل الارتفاع الجديد */
   window.tmdAndroidScreenChanged = (heightDp) => {
     phoneHeight = Number(heightDp) || 0;

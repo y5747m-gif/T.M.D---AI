@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { OUT, ROOT, PKG, say, wait, adb, sh, shTry, shot, attach, install, launch, windows, metrics } from "./lib.mjs";
-const phase = async (name, run) => { if (process.env.ONLY_PROFILE === "1" && /reported problem|installs over/.test(name)) return; say(`\n##### ${name} (pid ${shTry(`pidof ${PKG}`)})`); try { await run(); } catch (e) { say("PHASE FAILED", name, String(e && e.stack || e).slice(0, 900)); try { shot("failed-" + name.replace(/\W+/g, "-")); } catch { /* no screen */ } } };
+const phase = async (name, run) => { if (process.env.ONLY_REAL === "1" && /reported problem|installs over/.test(name)) return; say(`\n##### ${name} (pid ${shTry(`pidof ${PKG}`)})`); try { await run(); } catch (e) { say("PHASE FAILED", name, String(e && e.stack || e).slice(0, 900)); try { shot("failed-" + name.replace(/\W+/g, "-")); } catch { /* no screen */ } } };
 const REPLY = "أهلًا بيك! دي نقطة البداية اللي أنصحك بيها:\n\n1. رتّب المهام حسب الأولوية.\n2. ابدأ بالأصعب وانت مركز.\n3. خد راحة كل ٤٥ دقيقة.\n\nلو حابب أعمل لك جدول كامل للأسبوع قولي مواعيدك وأنا أظبطه معاك خطوة بخطوة.";
 const stubChat = (page) => page.eval(`window.__realFetch = window.__realFetch || window.fetch.bind(window); window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, reply: ${JSON.stringify(REPLY)} }) }); 1`);
 const pid = () => shTry(`pidof ${PKG}`);

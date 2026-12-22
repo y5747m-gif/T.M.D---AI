@@ -49,7 +49,7 @@ export async function controlChecks({ phase, tapElement }) {
   };
   const expect = (label, ok, extra = "") => say(ok ? "  PASS" : "  **FAIL**", label, extra);
 
-  if (process.env.ONLY_PROFILE === "1") phase = async (name, run) => { if (/blocks the main/.test(name)) await realPhase(name, run); };
+  if (process.env.ONLY_REAL === "1") phase = async () => {};
   await phase("settings: open, tap, back, scroll, home", async () => {
     const r = await task("settings", "افتح الإعدادات", `
       () => ({ say: "يفتح الإعدادات", action: "open_app", app: "Settings" }),
@@ -127,8 +127,8 @@ export async function controlChecks({ phase, tapElement }) {
     expect("answer reached the task", /they answered "home"/.test(r.turns[r.turns.length - 1].prompt), r.last);
   });
   await phase("permission dialog", async () => {
-    shTry("pm revoke com.google.android.youtube android.permission.POST_NOTIFICATIONS"); shTry("pm clear com.google.android.youtube");
-    const r = await task("permission", "افتح يوتيوب", `() => ({ action: "open_app", app: "YouTube" }), () => ({ action: "wait" }), (p) => window.__pick(p, /Allow/) ? { action: "tap", id: window.__pick(p, /Allow/) } : { action: "done", message: "مفيش نافذة إذن." }, () => ({ action: "done", message: "تم." })`, { approve: false, limit: 60000 }); say("asked", r.confirms, r.last);
+    shTry("pm clear com.google.android.youtube"); shTry("monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1"); for (let i = 0; i < 25 && !/permissioncontroller/.test(front() || ""); i += 1) await wait(1500); say("front", front());
+    const r = await task("sms-permission", "اسمح ليوتيوب بالإشعارات", `() => ({ action: "look" }), (p) => ({ action: "tap", id: window.__pick(p, /"Allow"/) }), () => ({ action: "done", message: "تم." })`, { approve: true, limit: 60000 }); const granted = shTry("dumpsys package com.google.android.youtube | grep POST_NOTIFICATIONS"); expect("asked, then allowed", r.confirms === 1 && /granted=true/.test(granted), r.last + " " + granted.trim().slice(0, 120));
   });
   await phase("service switched off during a task", async () => {
     let off = false; const services = shTry("settings get secure enabled_accessibility_services");
@@ -149,9 +149,11 @@ export async function controlChecks({ phase, tapElement }) {
     sampling = false; await sampler; fs.writeFileSync(`${OUT}/main-thread.txt`, samples.join("\n\n"));
   });
   if (process.env.REAL_MODEL === "1") {
-    await phase("real model: dark theme", async () => { shTry("cmd uimode night no"); shTry("input keyevent 3"); await wait(2000); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 170000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
-    await phase("real model: sms", async () => { shTry("input keyevent 3"); await wait(2000); const text = "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة"; const r = await task("real-sms", text, null, { limit: 200000 }); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
-    await phase("real model: ordinary question", async () => { const r = await task("real-question", "عاصمة مصر إيه؟", null, { limit: 60000 }); expect("answered in the chat", /القاهرة/.test(r.last), r.last); });
+    const home = async () => { shTry("input keyevent 3"); await wait(2500); };
+    await realPhase("real model: ordinary question", async () => { await home(); const r = await task("real-question", "عاصمة مصر إيه؟", null, { limit: 60000 }); expect("answered in the chat", /القاهرة/.test(r.last) && !r.confirms, r.last); });
+    await realPhase("real model: dark theme", async () => { shTry("cmd uimode night no"); await home(); await task("real-dark", "افتح الإعدادات وشغّل الوضع الداكن", null, { limit: 200000, shots: [2, 3, 4] }); expect("dark theme is on", /yes/.test(shTry("cmd uimode night"))); shTry("cmd uimode night no"); await wait(1500); });
+    await realPhase("real model: sms", async () => { await home(); const r = await task("real-sms", "ابعت رسالة SMS للرقم 5558 قول له أنا في الطريق وهوصل بعد ربع ساعة", null, { limit: 240000 }); await wait(3000); expect("sent once, after approval", (sent().match(/5558/g) || []).length === 1 && r.confirms >= 1, sent()); });
+    await realPhase("real model: contact", async () => { await home(); await task("real-contact", "ضيف جهة اتصال جديدة اسمها كريم ورقمه 01012345678", null, { limit: 240000 }); const saved = shTry("content query --uri content://com.android.contacts/data/phones --projection display_name:data1"); expect("contact saved", /كريم/.test(saved), saved); });
   }
   say("page errors", page.consoleLines); page.close();
 }
