@@ -48,8 +48,12 @@ jobs:
       - name: Tests on the Windows desktop
         env:
           PYTHONUTF8: '1'
-        run: python -m pytest -q --maxfail=40 -p no:cacheprovider
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q --tb=short --show-capture=no -p no:cacheprovider 2>&1 | tee report.txt || { python tests/annotate.py report.txt; exit 1; }
       - name: The installer, as a user runs it
+        if: success() || failure()
         shell: powershell
         env:
           ASO_DESKTOP_NO_START: '1'
@@ -83,4 +87,5 @@ jobs:
           sleep 2
           openbox >/dev/null 2>&1 &
           sleep 2
-          python -m pytest -q --maxfail=40 -p no:cacheprovider
+          set -o pipefail
+          python -m pytest -q --tb=short --show-capture=no -p no:cacheprovider 2>&1 | tee report.txt || { python tests/annotate.py report.txt; exit 1; }
