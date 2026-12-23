@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -m pytest -q --tb=short --show-capture=no -p no:cacheprovider 2>&1 | tee report.txt || { python tests/annotate.py report.txt; exit 1; }
+          python -m pytest -q --tb=short --show-capture=stderr -p no:cacheprovider 2>&1 | tee report.txt || { python tests/annotate.py report.txt; exit 1; }
       - name: The installer, as a user runs it
         if: success() || failure()
         shell: powershell
@@ -88,4 +88,4 @@ jobs:
           openbox >/dev/null 2>&1 &
           sleep 2
           set -o pipefail
-          python -m pytest -q --tb=short --show-capture=no -p no:cacheprovider 2>&1 | tee report.txt || { python tests/annotate.py report.txt; exit 1; }
+          python -m pytest -q --tb=short --show-capture=stderr -p no:cacheprovider 2>&1 | tee report.txt || { python tests/annotate.py report.txt; exit 1; }

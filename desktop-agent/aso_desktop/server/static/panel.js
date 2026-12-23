@@ -433,7 +433,7 @@ ui.settings.addEventListener("change", async (event) => {
   paintSettings(); // shows what was really accepted
 });
 ui.mode.onchange = async (event) => { state.settings = (await post("/api/settings", { mode: event.target.value })).settings; };
-$("quit").onclick = async () => { quitting = true; await post("/api/quit"); ui.settings.close(); setLost(); };
+$("quit").onclick = async () => { quitting = true; await post("/api/quit"); ui.settings.close(); setLost(); setTimeout(() => window.close(), 700); };
 $("open-tasks").onclick = async () => {
   const { tasks } = await (await fetch("/api/tasks")).json();
   ui["task-list"].replaceChildren(...tasks.map((task) => {

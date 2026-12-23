@@ -9,7 +9,7 @@ LIMIT, SIZE = 9, 3800
 def main() -> None:
     text = open(sys.argv[1], encoding="utf-8", errors="replace").read()
     start = re.search(r"^=+ (FAILURES|ERRORS) =+$", text, re.M)
-    lines = [line[:260] for line in text[start.start() if start else 0:].splitlines() if not re.match(r"^\s*$", line)]
+    lines = [line[:260] for line in text[start.start() if start else 0:].splitlines() if not re.match(r"^\s*$|^\s*File .*(socketserver|http.server)|^\s+self\.|^-+$", line)]
     parts, part = [], ""
     for line in lines:
         if len(part) + len(line) > SIZE:

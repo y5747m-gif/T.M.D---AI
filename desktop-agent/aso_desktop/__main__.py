@@ -174,9 +174,10 @@ def doctor(_args: argparse.Namespace) -> int:
         started = time.monotonic()
         image = backend.grab()
         screens = ", ".join(f"{s.rect.w}x{s.rect.h}" for s in backend.screens())
-        blank = image.max() == image.min()
-        lines.append(("screen", not blank, "the picture is blank" if blank else f"{screens}, captured in {(time.monotonic() - started) * 1000:.0f} ms"))
-        lines.append(("windows", True, f"{len(backend.windows())} open"))
+        seconds, count = time.monotonic() - started, len(backend.windows())
+        blank = image.max() == image.min() and count > 0  # with nothing open, one plain colour is a normal desktop
+        lines.append(("screen", not blank, "the picture is blank although windows are open" if blank else f"{screens}, captured in {seconds * 1000:.0f} ms"))
+        lines.append(("windows", True, f"{count} open"))
         x, y = backend.cursor()
         backend.move(x + (3 if x < 50 else -3), y)
         moved = backend.cursor() != (x, y)

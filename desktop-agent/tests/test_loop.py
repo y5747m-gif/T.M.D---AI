@@ -158,6 +158,20 @@ def test_moving_the_mouse_hands_over_control(app, session, model, log):
     assert record.status == "done" and "had control" in model.prompts[1]
 
 
+def test_the_mouse_is_watched_while_only_typing(session, app, model):
+    """The field already has the focus, so the agent never touched the mouse itself. The user's hand still counts."""
+    app("notes", "Test Notes")
+    session.hands.begin()
+    session.backend.move(400, 300)
+    from aso_desktop.runtime.hands import UserTookOver
+
+    try:
+        session.hands.type("this must not be typed")
+        raise AssertionError("the user's hand was not noticed")
+    except UserTookOver:
+        pass
+
+
 def test_crash_is_noticed(app, session, model):
     process = app("notes", "Test Notes")
     app("form", "Order form")
@@ -228,8 +242,8 @@ def test_an_approval_survives_a_menu_that_closed(session, app, model, log):
     """Asking for approval can take the focus, and then an open menu closes. The same step runs once without a second question."""
     app("panel", "ASO AI Desktop")
     app("ask", "Cleaner")
-    in_menu = lambda prompt: {"action": "click", "id": ref(prompt, "'Delete old photos'")}
-    open_menu = lambda prompt: {"action": "click", "id": ref(prompt, "'Tools'")}
+    in_menu = lambda prompt: {"action": "click", "id": ref(prompt, "Delete old photos")}
+    open_menu = lambda prompt: {"action": "click", "id": ref(prompt, "Tools")}
     model.replies = [open_menu, in_menu, open_menu, in_menu, open_menu, in_menu]
     session.command("Explain the menu and delete the old photos")
     card = wait_for(lambda: session.agent.desk.open, 30)

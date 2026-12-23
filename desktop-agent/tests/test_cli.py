@@ -15,7 +15,8 @@ pytestmark = desktop
 
 
 @pytest.fixture
-def program(home, model):
+def program(home, model, monkeypatch):
+    monkeypatch.setenv("ASO_BROWSER", sys.executable)  # it leaves at once, so no window stays behind for the next test
     write_json(data_dir() / "settings.json", {"server_url": model.url, "language": "en"})
     running = []
 

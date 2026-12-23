@@ -76,7 +76,7 @@ def resolve(value: str, writing: bool = True) -> Path:
         raise PathError("The path is outside the user's own folders.")
     if Path(os.path.realpath(data_dir())) in (path, *path.parents):
         raise PathError("ASO's own settings are not part of any task.")
-    base = next((root for root in roots if path == root or root in path.parents), home)
+    base = max((root for root in roots if path == root or root in path.parents), key=lambda root: len(root.parts))
     inner = path.relative_to(base).parts
     if any(part.startswith(".") for part in inner) or any(re.fullmatch(r"AppData|Library", part, re.I) for part in inner[:1]):
         raise PathError("Hidden and system folders are off limits.")

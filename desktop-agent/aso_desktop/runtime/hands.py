@@ -82,6 +82,8 @@ class Hands:
     def begin(self) -> None:
         """A new step starts. If the user moved the mouse since the last one, it does not."""
         self._ready()
+        if self._last is None:  # a step that only types must notice the user's hand too
+            self._last = self.backend.cursor()
 
     def forget(self) -> None:
         """The user was expected to move the mouse: they answered a question or had control."""
