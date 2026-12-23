@@ -263,6 +263,60 @@
       border-color: rgba(232, 199, 102, 0.45);
     }
 
+    .desktop-agent {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 28px;
+      align-items: center;
+    }
+
+    .desktop-agent h2 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .desktop-agent p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.9;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .desktop-agent kbd,
+    .desktop-agent code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.78rem;
+      color: #E8C766;
+    }
+
+    .desktop-agent__command {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .desktop-agent__command code {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: #0A0A0A;
+      overflow-x: auto;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .desktop-agent .apk-note a {
+      color: #E8C766;
+    }
+
+    @media (max-width: 760px) {
+      .desktop-agent {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
     .aura-steps {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -481,6 +535,21 @@
         </div>
       </div>
     </section>
+
+    <section class="aura-glass-panel desktop-agent" id="desktop" aria-labelledby="desktopTitle">
+      <div class="desktop-agent__text">
+        <h2 id="desktopTitle">آسو على الكمبيوتر</h2>
+        <p>برنامج لويندوز 10 و11 يرى الشاشة ويستخدم الماوس ولوحة المفاتيح لينجز ما تطلبه بالكتابة أو بالصوت، ويتأكد من نتيجة كل خطوة قبل التالية. يستأذنك قبل أي إرسال أو شراء أو حذف، ويتوقف فورًا بالضغط على <kbd dir="ltr">Ctrl+Alt+Shift+Esc</kbd>.</p>
+      </div>
+      <div class="desktop-agent__install">
+        <p>افتح «PowerShell» من قائمة ابدأ، والصق هذا السطر:</p>
+        <div class="desktop-agent__command">
+          <code id="desktopCommand" dir="ltr" tabindex="0">irm https://t-m-d-ai.vercel.app/desktop-agent/install.ps1 | iex</code>
+          <button type="button" class="aura-btn-secondary" id="copyDesktopCommandBtn">نسخ</button>
+        </div>
+        <p class="apk-note">لا يحتاج صلاحية المسؤول. يثبّت بايثون إن لم يكن موجودًا، ويضع اختصارًا على سطح المكتب. أثناء المهمة يُرسَل نص النافذة وصورة الشاشة إلى آسو لاختيار الخطوة التالية؛ <a href="/privacy">التفاصيل في سياسة الخصوصية</a>.</p>
+      </div>
+    </section>
   </main>
 
   <script defer src="/pwa.js"></script>
@@ -539,6 +608,19 @@
             window.__tmdFloatingAssistant.ask(prompt);
           }
         });
+      });
+
+      const copyBtn = document.getElementById("copyDesktopCommandBtn");
+      copyBtn?.addEventListener("click", async () => {
+        const command = document.getElementById("desktopCommand");
+        try {
+          await navigator.clipboard.writeText(command.textContent.trim());
+          copyBtn.textContent = "تم النسخ";
+        } catch {
+          window.getSelection()?.selectAllChildren(command);
+          copyBtn.textContent = "انسخ المحدد";
+        }
+        setTimeout(() => { copyBtn.textContent = "نسخ"; }, 2200);
       });
 
       // زر التنزيل الأساسي يرتبط مباشرةً بالنسخة الكاملة الموقعة على نطاق الموقع

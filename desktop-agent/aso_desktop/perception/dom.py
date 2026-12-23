@@ -177,7 +177,7 @@ class PageView:
 def find_browser() -> Optional[str]:
     override = os.environ.get("ASO_BROWSER")
     if override:
-        return override
+        return override if Path(override).is_file() else None
     if sys.platform == "win32":
         roots = [os.environ.get(name) for name in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")]
         for tail in (r"Google\Chrome\Application\chrome.exe", r"Microsoft\Edge\Application\msedge.exe", r"BraveSoftware\Brave-Browser\Application\brave.exe"):

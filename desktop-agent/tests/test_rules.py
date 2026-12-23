@@ -1,5 +1,6 @@
 """Rules that need no desktop: the safety guardian, file paths, hostile text and the simple command reader."""
 
+import cv2
 import numpy as np
 import pytest
 
@@ -66,6 +67,33 @@ def test_ok_means_what_the_dialog_says():
     warning = item("text", "Delete 12 files permanently?", 340, 330)
     assert judge({"action": "click", "x": 1, "y": 1}, warning, item("button", "OK", 400, 420), dialog=True, rect=small)[1] == {"r_delete"}
     assert judge({"action": "click", "x": 1, "y": 1}, item("text", "Spelling check is complete.", 340, 330), item("button", "OK", 400, 420), dialog=True, rect=small)[0] == "allow"
+
+
+def test_a_misread_ok_still_means_what_the_dialog_says():
+    """An icon in the button or a poor font: the caption arrives with a letter too many, or as nonsense."""
+    small = Rect(300, 300, 400, 200)
+    warning, fine = item("text", "Delete 12 files permanently?", 340, 330), item("text", "Spelling check is complete.", 340, 330)
+    for label in ("@ok", "7 OK", "V Yes", "OK 1", "0K"):
+        button = item("button", label, 400, 420, source="cv")
+        assert judge({"action": "click", "x": 1, "y": 1}, warning, button, dialog=True, rect=small)[1] == {"r_delete"}, label
+        assert judge({"action": "click", "x": 1, "y": 1}, fine, button, dialog=True, rect=small)[0] == "allow", label
+    for label in ("236 Cancel", "x No", "X Close"):
+        assert judge({"action": "click", "x": 1, "y": 1}, warning, item("button", label, 400, 420, source="cv"), dialog=True, rect=small)[0] == "allow", label
+
+
+def test_icons_in_buttons_are_not_read_as_letters():
+    """A picture has colours of its own; a caption, black or blue, is one ink on its paper."""
+    from aso_desktop.perception.vision import find_shapes
+
+    for ink in ((30, 30, 30), (200, 90, 20)):
+        image = np.full((80, 260, 3), 240, np.uint8)
+        cv2.rectangle(image, (40, 20), (180, 50), (150, 150, 150), 1)
+        cv2.putText(image, "Cancel", (92, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.5, ink, 1, cv2.LINE_AA)
+        plain = [s for s in find_shapes(image) if s.kind == "button"][0].content
+        cv2.line(image, (70, 28), (82, 42), (40, 30, 160), 3)
+        cv2.line(image, (82, 28), (70, 42), (90, 60, 90), 3)
+        with_icon = [s for s in find_shapes(image) if s.kind == "button"][0].content
+        assert with_icon == plain, (ink, with_icon, plain)
 
 
 def test_secrets_are_never_typed():

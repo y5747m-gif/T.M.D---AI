@@ -67,27 +67,41 @@ def _box(marks: np.ndarray, x: int, y: int) -> Optional[Rect]:
 
 
 def _strip_icon(marks: np.ndarray, inner: np.ndarray) -> None:
-    """Remove a coloured picture before or after the caption of a button. OCR reads it as letters."""
-    pixels = inner.astype(np.int16)
-    coloured = (pixels.max(axis=2) - pixels.min(axis=2) > 18) & marks
-    count, _, stats, _ = cv2.connectedComponentsWithStats(marks.astype(np.uint8), connectivity=8)
-    for number in range(1, count):
-        x, y, w, h = (int(value) for value in stats[number][:4])
-        if w < 9 or h < 9 or w > 2.2 * h:
+    """Remove a small picture before or after the caption of a button. OCR reads it as letters.
+
+    Every pixel of a caption is a mix of two colours, the paper and the ink. A picture has more than those."""
+    background = np.median(inner.reshape(-1, 3), axis=0)
+    offset = inner.astype(np.float32) - background
+    filled = np.flatnonzero(marks.any(axis=0))
+    if filled.size < 9:
+        return
+    runs = np.split(filled, np.flatnonzero(np.diff(filled) > 2) + 1)
+    for run in (runs[0], runs[-1]) if len(runs) > 1 else ():
+        left, right = int(run[0]), int(run[-1]) + 1
+        rows = np.flatnonzero(marks[:, left:right].any(axis=1))
+        height = int(rows[-1]) - int(rows[0]) + 1 if rows.size else 0
+        if right - left < 9 or height < 9 or not 0.5 <= (right - left) / height <= 2:
             continue
         others = marks.copy()
-        others[:, x : x + w] = False
-        # The caption must have another colour; otherwise this is a letter of a coloured caption.
-        if others.sum() >= 12 and coloured[:, x : x + w].sum() > 0.4 * marks[:, x : x + w].sum() and (coloured & others).sum() < 0.25 * others.sum():
-            marks[:, x : x + w] = False
+        others[:, left:right] = False
+        if others.sum() < 12:
+            continue
+        ink = offset[others]
+        strength = np.linalg.norm(ink, axis=1)
+        ink = np.median(ink[strength >= np.quantile(strength, 0.75)], axis=0)
+        ink /= max(1.0, float(np.linalg.norm(ink)))
+        foreign = np.linalg.norm(offset - (offset @ ink)[..., None] * ink, axis=2) > 18
+        inside, outside = float(foreign[:, left:right][marks[:, left:right]].mean()), float(foreign[others].mean())
+        if inside > 0.3 and outside < 0.4 * inside:
+            marks[:, left:right] = False
 
 
 def _content(marks: np.ndarray, inner: np.ndarray, x: int, y: int) -> Optional[Rect]:
     """The box around what is written inside a control."""
     marks = marks.copy()
-    _strip_caret(marks)
     if color_name(np.median(inner.reshape(-1, 3), axis=0)) == "":
-        _strip_icon(marks, inner)
+        _strip_icon(marks, inner)  # first: the caret filter would take a stroke of the picture for a caret
+    _strip_caret(marks)
     return _box(marks, x, y)
 
 

@@ -255,7 +255,7 @@ class SafetyGuardian:
             if risk == "r_message" and self._is(_MAIL, window, scene):
                 return ["r_email"]
             return [risk]
-        if name and _AFFIRM.match(normalize(name)):
+        if name and (_AFFIRM.match(normalize(name)) or pixels and self._maybe_affirm(name, target, window)):
             about = self._around(scene, target, window)
             found = risk_in_text(about) if about else None
             if found:
@@ -266,6 +266,18 @@ class SafetyGuardian:
             if target.color == "red":
                 return ["r_delete"]
         return []
+
+    @staticmethod
+    def _maybe_affirm(name: str, target: Element, window: Optional[WindowInfo]) -> bool:
+        """A caption read from pixels: "@ok" or "7 Yes" is still OK or Yes, and in a dialog a doubtful one counts as such."""
+        words = normalize(re.sub(r"[^\w\s]+", " ", name)).split()
+        bare = " ".join(words)
+        for text in (bare, " ".join(words[1:]) if words and len(words[0]) <= 3 else "", " ".join(words[:-1]) if words and len(words[-1]) <= 3 else ""):
+            if text and _SAFE_LABEL.match(text):
+                return False
+            if text and _AFFIRM.match(text):
+                return True
+        return bool(window and window.dialog and target.kind == "button" and (len(bare) <= 4 or target.confidence < 0.55))
 
     def _around(self, scene: Scene, target: Element, window: Optional[WindowInfo]) -> str:
         """The words of the dialog that holds this button. A whole page or app window is not a dialog."""

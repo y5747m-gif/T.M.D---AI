@@ -67,7 +67,7 @@ def test_doctor_checks_this_computer(program):
     output, _ = process.communicate(timeout=40)
     for line in ("OK   screen", "OK   mouse", "OK   reading (OCR)", "OK   accessibility" if sys.platform == "win32" else "OK   window manager"):
         assert line in output, output
-    print(output)
+    assert "FAIL browser" in output  # the one it was told to use does not exist
 
 
 def test_a_start_without_a_console_leaves_a_log(home):
