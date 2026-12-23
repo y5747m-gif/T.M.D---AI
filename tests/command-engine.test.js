@@ -127,3 +127,10 @@ test("confirmation rule covers send/share/delete/pay/call vocabulary", () => {
   }
   assert.equal(engine.analyzeCommand("افتح واتساب").requiresConfirmation, false);
 });
+
+test("a request for directions builds a real link instead of crashing", () => {
+  const links = engine.analyzeCommand("اتجاهات إلى المطار").googleLinks;
+  assert.ok(links.some((link) => link.url.startsWith("https://www.google.com/maps/dir/?api=1&destination=")));
+  assert.match(engine.mapsDirectionsUrl("المطار", { lat: 38.6, lng: -90.2 }), /&origin=38\.6%2C-90\.2$/);
+  assert.doesNotMatch(engine.mapsDirectionsUrl("المطار", null), /origin/);
+});

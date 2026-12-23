@@ -138,26 +138,42 @@ function getChatRateLimitPerHour() {
 
 
 /*
- * وضع التحكم في الهاتف (mode: "phone") — نسخة التحكم من تطبيق أندرويد.
- * كل خطوة على الشاشة طلب مستقل، والتعليمات ووصف الشاشة يأتيان من التطبيق نفسه
- * (phone-agent.js). لذلك لا نضيف تعليمات الموقع الطويلة ونطلب ردًا قصيرًا، وإلا
- * تجاوزت الخطوة الواحدة حد التوكنات في الدقيقة على خطة Groq المجانية.
+ * أوضاع التحكم في الأجهزة (mode): كل خطوة على الشاشة طلب مستقل، والتعليمات ووصف
+ * الشاشة يأتيان من التطبيق نفسه:
+ *  - "phone"   نسخة التحكم من تطبيق أندرويد (phone-agent.js).
+ *  - "desktop" تطبيق سطح المكتب (desktop-agent/).
+ * لذلك لا نضيف تعليمات الموقع الطويلة ونطلب ردًا قصيرًا، وإلا تجاوزت الخطوة
+ * الواحدة حد التوكنات في الدقيقة على خطة Groq المجانية. حد سطح المكتب أعلى لأن
+ * خطوة كتابة التقرير تحمل نص الملف كاملًا.
  */
-const PHONE_SYSTEM_PROMPT =
-  "You operate an Android phone for its owner. Reply with exactly one JSON object.";
-const PHONE_MAX_COMPLETION_TOKENS = 2000;
+const DEVICE_MODES = {
+  phone: {
+    systemPrompt: "You operate an Android phone for its owner. Reply with exactly one JSON object.",
+    maxCompletionTokens: 2000,
+    rateLimitVariable: "PHONE_MAX_REQUESTS_PER_HOUR",
+    requestsPerHour: 120
+  },
+  desktop: {
+    systemPrompt: "You operate a desktop computer for its owner. Reply with exactly one JSON object.",
+    maxCompletionTokens: 3000,
+    rateLimitVariable: "DESKTOP_MAX_REQUESTS_PER_HOUR",
+    requestsPerHour: 240
+  }
+};
 
-function isPhoneRequest(req) {
+function getDeviceMode(req) {
   try {
-    return parseBody(req).mode === "phone";
+    const mode = parseBody(req).mode;
+    return typeof mode === "string" && Object.hasOwn(DEVICE_MODES, mode) ? mode : "";
   } catch {
-    return false; // جسم طلب غير صالح: يرد عليه المسار العادي برسالة واضحة
+    return ""; // جسم طلب غير صالح: يرد عليه المسار العادي برسالة واضحة
   }
 }
 
-function getPhoneRateLimitPerHour() {
-  const n = Number(process.env.PHONE_MAX_REQUESTS_PER_HOUR);
-  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 120;
+function getDeviceRateLimitPerHour(mode) {
+  const settings = DEVICE_MODES[mode];
+  const n = Number(process.env[settings.rateLimitVariable]);
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : settings.requestsPerHour;
 }
 
 
@@ -934,7 +950,7 @@ async function callGroq(
   apiKey,
   model,
   messages,
-  phoneMode = false
+  deviceMode = ""
 ) {
 
   const payload = {
@@ -964,10 +980,10 @@ async function callGroq(
     payload.reasoning_effort = "none";
   }
 
-  if (phoneMode) {
-    payload.messages[0].content = PHONE_SYSTEM_PROMPT;
+  if (deviceMode) {
+    payload.messages[0].content = DEVICE_MODES[deviceMode].systemPrompt;
     payload.temperature = 0.2;
-    payload.max_completion_tokens = PHONE_MAX_COMPLETION_TOKENS;
+    payload.max_completion_tokens = DEVICE_MODES[deviceMode].maxCompletionTokens;
   }
 
   return fetchWithTimeout(
@@ -1037,12 +1053,12 @@ function callProvider(
   apiKey,
   model,
   messages,
-  phoneMode
+  deviceMode
 ) {
 
   return provider === "minimax"
     ? callMiniMax(apiKey, model, messages)
-    : callGroq(apiKey, model, messages, phoneMode);
+    : callGroq(apiKey, model, messages, deviceMode);
 
 }
 
@@ -1052,7 +1068,7 @@ async function runProviderChain(
   apiKey,
   candidates,
   messages,
-  phoneMode = false
+  deviceMode = ""
 ) {
 
   let response = null;
@@ -1074,7 +1090,7 @@ async function runProviderChain(
           apiKey,
           usedModel,
           messages,
-          phoneMode
+          deviceMode
         );
     } catch (networkError) {
       /* انقطاع شبكة أو مهلة مزود: جرّب النموذج التالي بدل إسقاط الطلب كله */
@@ -1098,13 +1114,13 @@ async function runProviderChain(
     /*
      * Retry a single rate-limited request
      * using the provider's Retry-After header.
-     * Phone steps move on to the next model instead: each
+     * Device steps move on to the next model instead: each
      * Groq model has its own quota and the user is watching.
      */
 
     if (
       response.status === 429 &&
-      !phoneMode
+      !deviceMode
     ) {
 
       const retryAfter =
@@ -1176,7 +1192,7 @@ async function runProviderChain(
         502,
         503,
         504,
-        ...(phoneMode ? [413, 429] : [])
+        ...(deviceMode ? [413, 429] : [])
       ].includes(
         response.status
       );
@@ -1701,14 +1717,14 @@ module.exports =
      * Rate limit — حماية ذاكرية لكل IP (انظر api/_ratelimit.js)
      */
 
-    const phoneMode =
-      isPhoneRequest(req);
+    const deviceMode =
+      getDeviceMode(req);
 
     const rate = enforceRateLimit(
       req,
       {
-        name: phoneMode ? "phone" : "chat",
-        limit: phoneMode ? getPhoneRateLimitPerHour() : getChatRateLimitPerHour(),
+        name: deviceMode || "chat",
+        limit: deviceMode ? getDeviceRateLimitPerHour(deviceMode) : getChatRateLimitPerHour(),
         windowMs: 60 * 60 * 1000
       }
     );
@@ -1846,7 +1862,7 @@ module.exports =
           ? MINIMAX_MODEL
           : VISION_MODEL;
       } else {
-        model = ALLOWED_MODELS.has(requestedModel) && !(phoneMode && requestedModelIsMiniMax)
+        model = ALLOWED_MODELS.has(requestedModel) && !(deviceMode && requestedModelIsMiniMax)
           ? requestedModel
           : DEFAULT_TEXT_MODEL;
       }
@@ -1979,7 +1995,7 @@ module.exports =
       let webResult = null;
       let webContext = "";
 
-      if (!phoneMode && (body.web === true || body.web === "true")) {
+      if (!deviceMode && (body.web === true || body.web === "true")) {
         const queryText = extractLatestUserText(messages);
         if (queryText.trim()) {
           try {
@@ -2031,7 +2047,7 @@ module.exports =
           apiKey,
           candidates,
           providerMessages,
-          phoneMode
+          deviceMode
         );
 
       response = primaryRun.response;
@@ -2244,7 +2260,7 @@ module.exports =
             model:
               usedModel,
 
-            ...(phoneMode && upstreamStatus === 429
+            ...(deviceMode && upstreamStatus === 429
               ? {
                   retryAfterSeconds:
                     Number(response.headers.get("retry-after")) || undefined

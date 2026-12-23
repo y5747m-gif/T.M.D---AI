@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aso-desktop"
+version = "1.0.0"
+description = "ASO AI Desktop: sees the screen, plans, controls the mouse and keyboard, and verifies every step."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+  "Pillow>=10.3",
+  "mss>=9.0.2",
+  "tesserocr>=2.8",
+  "certifi>=2024.2.2",
+  "python-xlib>=0.33; sys_platform == 'linux'",
+  "comtypes>=1.4.6; sys_platform == 'win32'",
+]
+
+[project.scripts]
+aso-desktop = "aso_desktop.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["aso_desktop*"]
+
+[tool.setuptools.package-data]
+aso_desktop = ["server/static/*"]
+
+[tool.ruff]
+line-length = 200
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E9", "F", "B"]
+ignore = ["B905"]
