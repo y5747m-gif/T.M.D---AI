@@ -66,42 +66,49 @@ def _box(marks: np.ndarray, x: int, y: int) -> Optional[Rect]:
     return Rect(x + left, y + top, right - left, bottom - top) if bottom - top >= 4 and right - left >= 2 else None
 
 
-def _strip_icon(marks: np.ndarray, inner: np.ndarray) -> None:
-    """Remove a small picture before or after the caption of a button. OCR reads it as letters.
+def _tint(offset: np.ndarray, marks: np.ndarray) -> Tuple[float, float]:
+    """The colour of a drawing as a whole, and how much of it is no mix of its paper and one ink. Black text: 0 and 0.
 
-    Every pixel of a caption is a mix of two colours, the paper and the ink. A picture has more than those."""
-    background = np.median(inner.reshape(-1, 3), axis=0)
-    offset = inner.astype(np.float32) - background
+    As a whole, because smoothed letters have red and blue edges on many screens, which cancel each other out."""
+    total = offset[cv2.dilate(marks.astype(np.uint8), np.ones((1, 5), np.uint8)).astype(bool)].sum(axis=0)
+    drawn = offset[marks]
+    strength = np.linalg.norm(drawn, axis=1)
+    ink = np.median(drawn[strength >= np.quantile(strength, 0.75)], axis=0)
+    ink /= max(1.0, float(np.linalg.norm(ink)))
+    foreign = np.linalg.norm(drawn - (drawn @ ink)[:, None] * ink, axis=1) > 18
+    return float((total.max() - total.min()) / max(1.0, float(np.abs(total).max()))), float(foreign.mean())
+
+
+def _strip_icon(marks: np.ndarray, inner: np.ndarray) -> None:
+    """Remove a small picture before or after the caption of a button. OCR reads it as letters."""
     filled = np.flatnonzero(marks.any(axis=0))
-    if filled.size < 9:
-        return
     runs = np.split(filled, np.flatnonzero(np.diff(filled) > 2) + 1)
-    for run in (runs[0], runs[-1]) if len(runs) > 1 else ():
+    if len(runs) < 2:
+        return
+    offset = inner.astype(np.float32) - np.median(inner.reshape(-1, 3), axis=0).astype(np.float32)
+    for run in (runs[0], runs[-1]):
         left, right = int(run[0]), int(run[-1]) + 1
         rows = np.flatnonzero(marks[:, left:right].any(axis=1))
         height = int(rows[-1]) - int(rows[0]) + 1 if rows.size else 0
         if right - left < 9 or height < 9 or not 0.5 <= (right - left) / height <= 2:
             continue
-        others = marks.copy()
-        others[:, left:right] = False
-        if others.sum() < 12:
+        picture, caption = marks.copy(), marks.copy()
+        picture[:, :left] = picture[:, right:] = False
+        caption[:, left:right] = False
+        if caption.sum() < 12:
             continue
-        ink = offset[others]
-        strength = np.linalg.norm(ink, axis=1)
-        ink = np.median(ink[strength >= np.quantile(strength, 0.75)], axis=0)
-        ink /= max(1.0, float(np.linalg.norm(ink)))
-        foreign = np.linalg.norm(offset - (offset @ ink)[..., None] * ink, axis=2) > 18
-        inside, outside = float(foreign[:, left:right][marks[:, left:right]].mean()), float(foreign[others].mean())
-        if inside > 0.3 and outside < 0.4 * inside:
+        (colour, foreign), (caption_colour, caption_foreign) = _tint(offset, picture), _tint(offset, caption)
+        if colour > 0.12 and caption_colour < 0.55 * colour or foreign > 0.3 and caption_foreign < 0.4 * foreign:
             marks[:, left:right] = False
 
 
-def _content(marks: np.ndarray, inner: np.ndarray, x: int, y: int) -> Optional[Rect]:
+def _content(marks: np.ndarray, inner: np.ndarray, x: int, y: int, button: bool) -> Optional[Rect]:
     """The box around what is written inside a control."""
     marks = marks.copy()
     if color_name(np.median(inner.reshape(-1, 3), axis=0)) == "":
-        _strip_icon(marks, inner)  # first: the caret filter would take a stroke of the picture for a caret
-    _strip_caret(marks)
+        _strip_icon(marks, inner)
+    if not button:  # nobody types in a button, and the stem of a K looks like a caret
+        _strip_caret(marks)
     return _box(marks, x, y)
 
 
@@ -261,7 +268,7 @@ def find_shapes(image: np.ndarray) -> List[Shape]:
         if kind and light and _lines(marks) > 1:  # an open menu or a small text box: its lines are read one by one
             kind = "area" if w >= 200 and kind == "field" else ""
         if kind:
-            candidates.append(Shape(kind, rect, color, content=_content(marks, inner, x + 3, y + 3)))
+            candidates.append(Shape(kind, rect, color, content=_content(marks, inner, x + 3, y + 3, kind == "button")))
     # The inner and outer outline of one control are one control.
     result: List[Shape] = []
     for shape in sorted(candidates, key=lambda s: -s.rect.area):

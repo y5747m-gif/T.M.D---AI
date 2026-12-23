@@ -180,6 +180,7 @@ dialog footer { padding: 16px 20px 20px; }
   .talk:has(.request:not([hidden])) .thread { display: none; }
   .request { max-height: none; min-height: 0; margin-block-start: auto; }
   .strip { flex-wrap: wrap; min-height: 0; gap: 8px; }
-  .controls button { padding: 7px 12px; }
+  .controls { flex-wrap: wrap; }
+  .controls button { padding: 7px 11px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; } }

@@ -94,6 +94,15 @@ def test_icons_in_buttons_are_not_read_as_letters():
         cv2.line(image, (82, 28), (70, 42), (90, 60, 90), 3)
         with_icon = [s for s in find_shapes(image) if s.kind == "button"][0].content
         assert with_icon == plain, (ink, with_icon, plain)
+    # Letters smoothed for the red, green and blue stripes of a flat screen, next to a green icon.
+    image = np.full((80, 260, 3), 240, np.uint8)
+    cv2.rectangle(image, (55, 20), (145, 50), (150, 150, 150), 1)
+    for channel, shift in enumerate((1, 0, -1)):
+        layer = image[:, :, channel].copy()
+        cv2.putText(layer, "OK", (100 + shift, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.5, 30, 1, cv2.LINE_AA)
+        image[:, :, channel] = layer
+    cv2.circle(image, (84, 35), 7, (90, 150, 110), -1)
+    assert [s for s in find_shapes(image) if s.kind == "button"][0].content.x >= 97
 
 
 def test_secrets_are_never_typed():
