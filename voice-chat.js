@@ -156,6 +156,18 @@
       ear = null;
       ready = false;
 
+      // A device without an Arabic speech model still hears "Okay Asu" and
+      // "Yalla ya Asu" in English, so the conversation switches instead of dying.
+      if (mine.error === "language-not-supported" && lang !== ENGLISH) {
+        lang = ENGLISH;
+        onLanguage(lang);
+        if (phase === "listening" && text) { submit(); return; }
+        if (phase === "listening" || phase === "wake") {
+          if (allowed()) wait("restart", RESTART_MS, openEar);
+          emit();
+          return;
+        }
+      }
       if (["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"].includes(mine.error)) {
         problem(mine.error);
         return;
@@ -379,7 +391,7 @@
     "not-allowed": "الميكروفون غير مسموح لهذا الموقع. اسمح به من أيقونة القفل بجانب العنوان ثم أعد المحاولة.",
     "service-not-allowed": "المتصفح أوقف خدمة التعرف على الكلام في هذه الصفحة. افتح الموقع في نافذة مستقلة.",
     "audio-capture": "لم أجد ميكروفونًا. وصّل واحدًا ثم أعد المحاولة.",
-    "language-not-supported": "التعرف على الكلام في هذا المتصفح لا يدعم العربية.",
+    "language-not-supported": "التعرف على الكلام في هذا المتصفح لا يدعم العربية ولا الإنجليزية.",
     network: "تعذر الوصول إلى خدمة التعرف على الكلام في متصفحك. تحقق من الاتصال، أو جرّب Chrome أو Edge."
   };
 

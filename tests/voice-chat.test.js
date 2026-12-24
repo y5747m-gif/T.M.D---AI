@@ -197,6 +197,20 @@ test("an Arabic wake phrase switches an English ear back to Arabic", async () =>
   voice.finish();
 });
 
+test("a device without Arabic speech still wakes in English", async () => {
+  const { voice, mic, log, pass } = setup();
+  voice.setWake(true);
+  mic.ears[0].end("language-not-supported");
+  await pass(400);
+  assert.equal(voice.view().phase, "wake", "the ear stays open");
+  assert.equal(voice.view().lang, "en-US");
+  assert.ok(mic.now()[0], "a new English session is running");
+  assert.equal(mic.now()[0].lang, "en-US");
+  mic.hear(true, "Yalla ya Asu open Chrome");
+  assert.equal(log.woke, 1);
+  voice.finish();
+});
+
 test("the phrase alone waits for the request", async () => {
   const { voice, mic, log, pass } = setup();
   voice.setWake(true);
