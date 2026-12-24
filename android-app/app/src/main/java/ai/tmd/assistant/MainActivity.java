@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     public static final String ACTION_MANAGE = "ai.tmd.assistant.MANAGE";
     public static final String ACTION_CONTROL_SETUP = "ai.tmd.assistant.CONTROL_SETUP";
     public static final String ACTION_LOCATION = "ai.tmd.assistant.LOCATION";
+    public static final String ACTION_WAKE = "ai.tmd.assistant.WAKE";
 
     private static final int OVERLAY_REQUEST = 100;
     private static final int CAPTURE_REQUEST = 101;
@@ -46,6 +47,7 @@ public class MainActivity extends Activity {
     private static final int VOICE_REQUEST = 104;
     private static final int MICROPHONE_REQUEST = 105;
     private static final int LOCATION_REQUEST = 106;
+    private static final int WAKE_MICROPHONE_REQUEST = 107;
 
     private String pendingAction;
     private boolean controlSheetShown;
@@ -89,6 +91,8 @@ public class MainActivity extends Activity {
             showControlSheet();
         } else if (ACTION_LOCATION.equals(action)) {
             requestLocationPermission();
+        } else if (ACTION_WAKE.equals(action)) {
+            requestWakePermission();
         } else {
             // التشغيل الفوري: إن كانت الصلاحية ممنوحة تنزل الفقاعة مباشرة فوق النظام بلا نافذة معتمة
             if (hasOverlayPermission()) {
@@ -149,6 +153,10 @@ public class MainActivity extends Activity {
                 OverlayService.notifyVoiceError("تم رفض إذن الميكروفون. فعّله لاستخدام التحدث الصوتي.");
                 dismissSilently();
             }
+        } else if (requestCode == WAKE_MICROPHONE_REQUEST) {
+            boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            OverlayService.notifyWakePermission(granted);
+            dismissSilently();
         }
     }
 
@@ -428,6 +436,17 @@ public class MainActivity extends Activity {
         if (hasOverlayPermission()) {
             startAssistantService(OverlayService.ACTION_SHOW, RESULT_CANCELED, null);
         }
+    }
+
+    /** نداء آسو يحتاج الميكروفون؛ يُطلب مرة واحدة صراحةً ثم يبدأ المحرك في الخدمة. */
+    private void requestWakePermission() {
+        if (Build.VERSION.SDK_INT >= 23
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, WAKE_MICROPHONE_REQUEST);
+            return;
+        }
+        OverlayService.notifyWakePermission(true);
+        dismissSilently();
     }
 
     private void launchVoiceRecognizer() {

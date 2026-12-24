@@ -105,6 +105,12 @@ test("the wake phrase is found in what Chrome really hears", () => {
     "OK آسو": "",
     "Okay Asu what time is it": "what time is it",
     "Yalla ya Aso": "",
+    "Yalla ya Asu, open Chrome": "open Chrome",
+    "Okay Asu, summarize this page": "summarize this page",
+    "OK Asu": "",
+    "ok aso": "",
+    "YALA YA ASU": "",
+    "yalla ya aso, play music": "play music",
     "كنت أقول له يلا يا اسو ترجم هذا": "ترجم هذا",
     "يلا يا اسو يلا يا اسو ابدأ": "ابدأ"
   };
@@ -117,7 +123,8 @@ test("everyday sentences do not wake ASO", () => {
   for (const text of [
     "يلا يا احمد نمشي", "هذا اسوء يوم في حياتي", "هذا أسوأ يوم", "اوكي يا ساره اكلمك بكره",
     "اوكي اسوي لك قهوة", "اوكي ياسر", "يلا يا سوسو", "يلا نمشي", "اوكي", "اسو", "يا اسو",
-    "آسو برنامج جميل", "ولا يا اسو", "okay also", "okay as you like", "يلا يا اسود", ""
+    "آسو برنامج جميل", "ولا يا اسو", "okay also", "okay as you like", "يلا يا اسود", "",
+    "okay astronaut", "yalla habibi", "hey as you like"
   ]) {
     assert.equal(findWake(text), null, text);
   }
@@ -126,6 +133,16 @@ test("everyday sentences do not wake ASO", () => {
 test("only a whole goodbye ends the conversation", () => {
   for (const text of ["خلاص", "خلاص يا آسو", "شكرًا يا آسو.", "إلغاء", "مع السلامة"]) assert.ok(isGoodbye(text), text);
   for (const text of ["اكتب رسالة شكر", "خلاص المشروع خلص، لخّصه", "شكرا على ماذا"]) assert.ok(!isGoodbye(text), text);
+});
+
+test("the shared wake matcher reads the language of what was said", () => {
+  const { createVoice: _, ...helpers } = require("../aso-wake.js");
+  assert.equal(helpers.scriptOf("Okay Asu open Chrome"), "en");
+  assert.equal(helpers.scriptOf("يلا يا آسو افتح كروم"), "ar");
+  assert.equal(helpers.scriptOf("Okay Asu افتح"), "mixed");
+  assert.equal(helpers.languageFor("Okay Asu open Chrome", helpers.ARABIC), helpers.ENGLISH);
+  assert.equal(helpers.languageFor("يلا يا آسو افتح كروم", helpers.ENGLISH), helpers.ARABIC);
+  assert.equal(helpers.languageFor("123", helpers.ENGLISH), helpers.ENGLISH);
 });
 
 /* ---------- The conversation ---------- */
@@ -153,6 +170,31 @@ test("phrase and request in one breath: only the request reaches ASO", async () 
   await pass(9100);
   assert.equal(voice.view().phase, "wake", "silence returns to waiting for the phrase");
   assert.deepEqual(log.asked.length, 1);
+});
+
+test("an English wake phrase keeps the next request in English", async () => {
+  const { voice, mic, log, pass, spoken } = setup();
+  voice.setWake(true);
+  mic.hear(true, "Okay Asu what is the weather today");
+  await pass(330);
+  assert.equal(voice.view().lang, "en-US", "the ear follows the language that woke ASO");
+  await pass(950);
+  assert.deepEqual(log.asked, ["what is the weather today"]);
+  await spoken();
+  assert.equal(mic.now()[0].lang, "en-US", "the following turn listens in English too");
+  voice.finish();
+});
+
+test("an Arabic wake phrase switches an English ear back to Arabic", async () => {
+  const { voice, mic, log, pass } = setup({ language: "en-US" });
+  assert.equal(voice.view().lang, "en-US");
+  voice.setWake(true);
+  mic.hear(true, "يلا يا اسو افتح كروم");
+  await pass(330);
+  assert.equal(voice.view().lang, "ar-SA");
+  await pass(950);
+  assert.deepEqual(log.asked, ["افتح كروم"]);
+  voice.finish();
 });
 
 test("the phrase alone waits for the request", async () => {
@@ -346,9 +388,27 @@ test("the chat offers the button, the phrase and its settings", () => {
     assert.ok(js.includes(`byId("${id}")`), id);
   }
   assert.match(html, /تحدث مع آسو/);
+  assert.match(html, /Talk to Asu/);
+  assert.match(html, /class="talk-button__glow"/);
+  assert.match(html, /class="talk-button__copy"/);
+  assert.match(html, /data-state="idle"/);
+  assert.match(html, /Yalla ya Asu/);
+  assert.match(html, /Okay Asu/);
+  assert.match(read("voice-chat.css"), /data-state="listening"/);
+  assert.match(read("voice-chat.css"), /data-state="thinking"/);
+  assert.match(read("voice-chat.css"), /data-state="wake"/);
+  assert.match(read("voice-chat.css"), /prefers-reduced-motion/);
+  assert.match(read("voice-chat.js"), /onLanguage/);
+  assert.match(read("voice-chat.js"), /dataset\.asoVoiceLang/);
+  assert.match(html, /src="\/aso-wake\.js"/);
   assert.match(html, /src="\/voice-chat\.js"/);
+  assert.ok(html.indexOf('src="/aso-wake.js"') < html.indexOf('src="/voice-chat.js"'),
+    "the shared wake matcher must load before the voice chat");
   assert.match(html, /href="\/voice-chat\.css"/);
-  assert.match(read("service-worker.js"), /"\/voice-chat\.css",\s*"\/voice-chat\.js"/);
+  const shell = read("service-worker.js");
+  assert.match(shell, /"\/voice-chat\.css"/);
+  assert.match(shell, /"\/voice-chat\.js"/);
+  assert.match(shell, /"\/aso-wake\.js"/);
   assert.match(read("vercel.json"), /microphone=\(self\)/);
   assert.match(read("privacy.html"), /نداء «يلا يا آسو»/);
 });

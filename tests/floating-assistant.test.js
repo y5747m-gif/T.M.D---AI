@@ -105,14 +105,17 @@ function createFakeElement(tag) {
   return node;
 }
 
-function bootAssistantEnv({ android = true, fetchHandler = null, phone = null } = {}) {
+function bootAssistantEnv({ android = true, fetchHandler = null, phone = null, speech = null } = {}) {
   const bridgeCalls = {
     auraStates: [],
     expanded: [],
     dockHeights: [],
     locationPermissionRequests: 0,
     spoken: [],
-    baselineMarked: 0
+    baselineMarked: 0,
+    wakeStarts: 0,
+    wakeStops: 0,
+    wakePaused: []
   };
 
   const storage = new Map();
@@ -172,11 +175,16 @@ function bootAssistantEnv({ android = true, fetchHandler = null, phone = null } 
           startScreenShare: () => {},
           stopScreenShare: () => {},
           requestLocationPermission: () => { bridgeCalls.locationPermissionRequests += 1; },
+          startWakeListening: () => { bridgeCalls.wakeStarts += 1; },
+          stopWakeListening: () => { bridgeCalls.wakeStops += 1; },
+          setWakePaused: (value) => { bridgeCalls.wakePaused.push(Boolean(value)); },
           ...phone
         }
       : undefined,
+    SpeechRecognition: speech || undefined,
     AsoPhoneAgent: phone ? require("../phone-agent.js") : undefined,
-    AsoCommandEngine: require("../command-engine.js")
+    AsoCommandEngine: require("../command-engine.js"),
+    AsoWake: require("../aso-wake.js")
   };
 
   global.window = winObj;
@@ -500,7 +508,7 @@ test("56dp circular bubble, Aso branding, and Control-first download are enforce
   assert.doesNotMatch(strings, /AURA AI/, "product name must be Aso AI everywhere user-visible");
 
   const gradle = read("android-app/app/build.gradle.kts");
-  assert.match(gradle, /versionName = "2\.2\.0"/);
+  assert.match(gradle, /versionName = "2\.3\.0"/);
 
   const landing = read("assistant.html");
   assert.match(landing, /id="downloadApkBtn" href="\/TMD-AI-Control\.apk"/, "primary download is the full Control version");
@@ -547,5 +555,191 @@ test("CSS and Android native sources enforce 100% transparent background, edge a
   ]) {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.ok(content.includes(expectedCredit), `${rel} must contain designer signature "${expectedCredit}"`);
+  }
+});
+
+
+/* ---------- نداء آسو في تطبيق الهاتف: «يلا يا آسو» / Okay Asu ---------- */
+
+function bootWakeEnv() {
+  const requests = [];
+  const env = bootAssistantEnv({
+    android: true,
+    fetchHandler: async (url, options) => {
+      requests.push(JSON.parse(options.body));
+      return {
+        ok: true,
+        status: 200,
+        async json() { return { ok: true, reply: "تم" }; }
+      };
+    }
+  });
+  return { ...env, requests };
+}
+
+const tick = () => new Promise((done) => setTimeout(done, 0));
+
+test("the phone bubble wakes on Okay Asu / Yalla ya Asu and sends the request to ASO", async () => {
+  const env = bootWakeEnv();
+  try {
+    const { api, winObj, bridgeCalls, requests } = env;
+    assert.equal(api.wakeAvailable(), true, "the shared wake module is bundled");
+    assert.equal(api.setWake(true), true);
+    assert.equal(bridgeCalls.wakeStarts, 1, "the native recognizer starts only after the switch");
+    assert.equal(api.state.wake, true);
+
+    winObj.tmdAndroidWake("Okay Asu, open WhatsApp");
+    await tick();
+    await tick();
+
+    assert.ok(requests.length >= 1, "the request after the phrase reaches /api/chat");
+    const last = requests.at(-1).messages.at(-1).content;
+    assert.match(String(last), /open WhatsApp/);
+    assert.equal(api.state.wakeArmed, false, "speaking the phrase and the request together is one turn");
+  } finally {
+    env.cleanup();
+  }
+});
+
+test("the phrase alone arms the ear, and the next sentence is the request", async () => {
+  const env = bootWakeEnv();
+  try {
+    const { api, winObj, requests } = env;
+    api.setWake(true);
+    winObj.tmdAndroidWake("Yalla ya Asu");
+    assert.equal(api.state.wakeArmed, true);
+    assert.equal(requests.length, 0);
+
+    winObj.tmdAndroidWake("افتح كروم وابحث عن الطقس");
+    await tick();
+    await tick();
+
+    assert.equal(api.state.wakeArmed, false);
+    assert.ok(requests.length >= 1);
+    assert.match(String(requests.at(-1).messages.at(-1).content), /افتح كروم/);
+  } finally {
+    env.cleanup();
+  }
+});
+
+test("ASO does not wake on ordinary speech, its own voice, or while it runs a task", async () => {
+  const env = bootWakeEnv();
+  try {
+    const { api, winObj, requests } = env;
+    api.setWake(true);
+
+    winObj.tmdAndroidWake("هذا كلام عادي في الغرفة");
+    await tick();
+    assert.equal(requests.length, 0);
+    assert.equal(api.state.wakeArmed, false);
+
+    winObj.tmdAndroidSpeechStarted();
+    winObj.tmdAndroidWake("Okay Asu are you there");
+    await tick();
+    assert.equal(requests.length, 0, "the bubble must not answer its own text-to-speech");
+    winObj.tmdAndroidSpeechEnded();
+
+    api.state.busy = true;
+    winObj.tmdAndroidWake("Okay Asu do something else");
+    await tick();
+    assert.equal(requests.length, 0, "a running task keeps the ear shut");
+    api.state.busy = false;
+  } finally {
+    env.cleanup();
+  }
+});
+
+test("speaking pauses the wake ear and stopping the voice resumes it", () => {
+  const env = bootWakeEnv();
+  try {
+    const { api, bridgeCalls } = env;
+    api.setWake(true);
+    api.speak("مرحبا بك");
+    assert.equal(bridgeCalls.wakePaused.at(-1), true, "microphone pauses while ASO speaks");
+    api.stopSpeaking();
+    assert.equal(bridgeCalls.wakePaused.at(-1), false, "microphone resumes after the voice stops");
+    api.setWake(false);
+    assert.equal(bridgeCalls.wakeStops, 1);
+  } finally {
+    env.cleanup();
+  }
+});
+
+test("the phone APK ships the shared wake module, the microphone service and the new button", () => {
+  const root = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+  const assistantWeb = root("android-app/app/src/main/android-web/assistant.html");
+  assert.ok(assistantWeb.indexOf("aso-wake.js") < assistantWeb.indexOf("floating-assistant.js"),
+    "the wake matcher loads before the bubble");
+  assert.match(root("android-app/app/build.gradle.kts"), /aso-wake\.js/);
+
+  const manifest = root("android-app/app/src/main/AndroidManifest.xml");
+  assert.match(manifest, /FOREGROUND_SERVICE_MICROPHONE/);
+  assert.match(manifest, /foregroundServiceType="specialUse\|mediaProjection\|microphone"/);
+
+  const engine = root("android-app/app/src/main/java/ai/tmd/assistant/WakeWordEngine.java");
+  assert.match(engine, /SpeechRecognizer/);
+  assert.match(engine, /onHeard/);
+  assert.match(engine, /setPaused/);
+  assert.match(engine, /ERROR_INSUFFICIENT_PERMISSIONS/);
+
+  const overlay = root("android-app/app/src/main/java/ai/tmd/assistant/OverlayService.java");
+  assert.match(overlay, /startWakeListening/);
+  assert.match(overlay, /stopWakeListening/);
+  assert.match(overlay, /setWakePaused/);
+  assert.match(overlay, /FOREGROUND_SERVICE_TYPE_MICROPHONE/);
+  assert.match(overlay, /aso-wake\.js/);
+
+  const assistant = root("floating-assistant.js");
+  assert.match(assistant, /das?el="wakeBtn"|data-el="wakeBtn"/);
+  assert.match(assistant, /Talk to Asu/);
+  assert.match(assistant, /tmdAndroidWake/);
+  assert.match(root("floating-assistant.css"), /\.tmd-talk-btn/);
+  assert.match(root("floating-assistant.css"), /\.tmd-wake-toggle\.is-active/);
+});
+
+
+/* ---------- بديل المتصفح: Web Speech يقظ للنداء داخل الفقاعة ---------- */
+
+test("the bubble's browser fallback wakes on Okay Asu too", async () => {
+  class FakeRecognition {
+    constructor() {
+      this.onstart = null;
+      this.onresult = null;
+      this.onerror = null;
+      this.onend = null;
+      FakeRecognition.last = this;
+    }
+    start() { this.started = true; this.onstart?.({}); }
+    abort() { this.aborted = true; }
+  }
+  const requests = [];
+  const env = bootAssistantEnv({
+    android: false,
+    speech: FakeRecognition,
+    fetchHandler: async (url, options) => {
+      requests.push(JSON.parse(options.body));
+      return { ok: true, status: 200, async json() { return { ok: true, reply: "حاضر" }; } };
+    }
+  });
+  try {
+    const { api, winObj } = env;
+    winObj.tmdAndroidWake = undefined;
+    assert.equal(api.setWake(true), true);
+    assert.equal(api.state.wakeMode, "web");
+    const rec = FakeRecognition.last;
+    assert.equal(rec.started, true);
+    assert.equal(rec.lang, "ar-SA");
+
+    const result = [{ transcript: "Okay Asu open Chrome" }];
+    result.isFinal = true;
+    rec.onresult({ results: [result], resultIndex: 0 });
+    await tick();
+    await tick();
+
+    assert.ok(requests.length >= 1);
+    assert.match(String(requests.at(-1).messages.at(-1).content), /open Chrome/);
+    assert.equal(api.wakeLanguage(), "en-US", "an English wake phrase switches the browser ear to English");
+  } finally {
+    env.cleanup();
   }
 });

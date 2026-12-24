@@ -4,7 +4,7 @@ val generatedAssistantAssets = layout.buildDirectory.dir("generated/tmdAssistant
 val bundleAssistantAssets by tasks.registering(Copy::class) {
     // تضمين واجهة الفقاعة والشعار الجديد داخل APK لتعمل فوراً بشفافية كاملة.
     from(rootProject.projectDir.parentFile) {
-        include("floating-assistant.css", "floating-assistant.js", "phone-agent.js", "command-engine.js")
+        include("floating-assistant.css", "floating-assistant.js", "phone-agent.js", "command-engine.js", "aso-wake.js")
     }
     from(File(rootProject.projectDir.parentFile, "images")) {
         include("aso-bubble-icon.svg", "aura-bubble-logo.svg")
@@ -21,8 +21,8 @@ android {
         applicationId = "ai.tmd.assistant"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "2.2.0"
+        versionCode = 7
+        versionName = "2.3.0"
     }
 
     // نسختان بالمعرّف والتوقيع نفسهما، فتُثبَّت إحداهما فوق الأخرى دون فقد شيء:

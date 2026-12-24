@@ -12,72 +12,134 @@
 /* ---------- The button ---------- */
 
 .talk-button {
-  --talk-ink: #F0D695;
+  --talk-ink: #F3E0A6;
   --talk-face: #14120C;
+  --talk-edge: #C9A227;
   position: relative;
-  height: 44px;
-  max-width: 44px;
+  height: 46px;
+  max-width: 46px;
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
   gap: 9px;
-  padding: 0 5px;
+  padding: 0 6px;
   overflow: hidden;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: 999px;
   color: var(--talk-ink);
   background:
-    linear-gradient(var(--talk-face), var(--talk-face)) padding-box,
-    conic-gradient(from var(--talk-turn), #6B531A, #C9A227 22%, #FFF1C4 34%, #C9A227 46%, #6B531A 68%, #6B531A) border-box;
-  box-shadow: 0 0 20px rgba(201, 162, 39, 0.2);
+    radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.11), transparent 62%) padding-box,
+    linear-gradient(148deg, rgba(255, 255, 255, 0.04), transparent 45%) padding-box,
+    var(--talk-face) padding-box,
+    conic-gradient(from var(--talk-turn), #6B531A, #C9A227 20%, #FFF1C4 31%, #C9A227 43%, #6B531A 66%, #6B531A) border-box;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.42),
+    0 0 18px rgba(201, 162, 39, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   font: inherit;
   font-size: 0.86rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: max-width 320ms cubic-bezier(0.22, 0.9, 0.3, 1), padding 320ms ease, box-shadow 200ms ease, transform 160ms ease, color 200ms ease;
-  animation: talk-turn 6s linear infinite;
+  transition:
+    max-width 360ms cubic-bezier(0.22, 0.9, 0.3, 1),
+    padding 320ms ease,
+    box-shadow 240ms ease,
+    transform 160ms ease,
+    color 200ms ease;
+  animation: talk-turn 7s linear infinite;
+}
+
+/* The warm light that breathes behind the button while ASO is listening. */
+.talk-button__glow {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 214, 149, 0.3), transparent 62%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
 }
 
 .input-shell.is-empty .talk-button {
-  max-width: 210px;
-  padding-inline: 5px 14px;
+  max-width: 196px;
+  padding-inline: 6px 15px;
 }
 
 .talk-button__coin {
-  width: 31px;
-  height: 31px;
+  position: relative;
+  width: 33px;
+  height: 33px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
   border-radius: 50%;
   color: #14110A;
   background:
-    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.55), transparent 34%),
-    linear-gradient(140deg, #F0D695, #C9A227 62%, #9C7A2A);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.6), transparent 36%),
+    linear-gradient(140deg, #F6E3AE, #C9A227 60%, #9C7A2A);
+  box-shadow:
+    0 2px 9px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 248, 219, 0.6);
+  transition: transform 240ms ease, box-shadow 240ms ease;
 }
 
-.talk-button__coin svg {
+.talk-button__mic {
   width: 17px;
   height: 17px;
 }
 
-.talk-button__label,
-.talk-button__wave {
+/* A soft ring that leaves the coin when the microphone is open. */
+.talk-button__pulse {
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid rgba(246, 227, 174, 0.85);
+  border-radius: 50%;
   opacity: 0;
-  transition: opacity 180ms ease;
+  pointer-events: none;
 }
 
-.input-shell.is-empty .talk-button__label,
-.input-shell.is-empty .talk-button__wave {
+.talk-button__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.05;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 180ms ease, transform 220ms ease;
+}
+
+.input-shell.is-empty .talk-button__copy {
   opacity: 1;
-  transition-delay: 110ms;
+  transform: none;
+  transition-delay: 90ms;
+}
+
+/* While typing, the button becomes just the gold microphone coin. */
+.input-shell:not(.is-empty) .talk-button__copy {
+  display: none;
+}
+
+.talk-button__label {
+  color: currentColor;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.talk-button__sub {
+  color: rgba(243, 224, 166, 0.62);
+  font-family: "Inter", "Cairo", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .talk-button__wave {
-  height: 18px;
-  display: inline-flex;
+  height: 17px;
+  display: none;
   align-items: center;
   gap: 2.5px;
 }
@@ -94,16 +156,84 @@
 .talk-button__wave i:nth-child(2) { animation-delay: -0.4s; }
 .talk-button__wave i:nth-child(3) { animation-delay: -0.95s; }
 .talk-button__wave i:nth-child(4) { animation-delay: -0.65s; }
+.talk-button__wave i:nth-child(5) { animation-delay: -0.2s; }
 
 .talk-button:hover {
   --talk-ink: #FFF6DA;
-  --talk-face: #241E0E;
-  box-shadow: 0 0 30px rgba(232, 199, 102, 0.4);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    0 0 30px rgba(232, 199, 102, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateY(-1px);
+}
+
+.talk-button:hover .talk-button__coin {
+  transform: scale(1.05);
 }
 
 .talk-button:active {
   transform: scale(0.97);
+}
+
+/* Waiting for «يلا يا آسو» / “Okay Asu”: quiet heartbeat. */
+.talk-button[data-state="wake"] .talk-button__glow {
+  opacity: 0.55;
+  animation: talk-breathe 3.2s ease-in-out infinite;
+}
+
+.talk-button[data-state="wake"] .talk-button__coin {
+  box-shadow: 0 0 14px rgba(232, 199, 102, 0.42), inset 0 0 0 1px rgba(255, 248, 219, 0.6);
+}
+
+/* Listening: full gold light, pulsing ring, live bars. */
+.talk-button[data-state="listening"] {
+  --talk-ink: #FFF6DA;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.46),
+    0 0 34px rgba(232, 199, 102, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.talk-button[data-state="listening"] .talk-button__glow {
+  opacity: 0.85;
+  animation: talk-breathe 1.6s ease-in-out infinite;
+}
+
+.talk-button[data-state="listening"] .talk-button__pulse {
+  animation: voice-ripple 1.8s ease-out infinite;
+}
+
+.talk-button[data-state="listening"] .talk-button__coin {
+  transform: scale(1.06);
+  box-shadow: 0 0 20px rgba(240, 214, 149, 0.66), inset 0 0 0 1px rgba(255, 252, 232, 0.9);
+}
+
+.talk-button[data-state="listening"] .talk-button__wave,
+.talk-button[data-state="speaking"] .talk-button__wave {
+  display: inline-flex;
+}
+
+/* Thinking: the ring spins faster while the answer is on its way. */
+.talk-button[data-state="thinking"] {
+  animation-duration: 1.1s;
+}
+
+.talk-button[data-state="thinking"] .talk-button__coin {
+  animation: voice-breathe 1.3s ease-in-out infinite;
+}
+
+/* Speaking: the microphone waits, the bars move with ASO's voice. */
+.talk-button[data-state="speaking"] .talk-button__glow {
+  opacity: 0.45;
+}
+
+.talk-button[data-state="speaking"] .talk-button__wave i {
+  animation-duration: 0.9s;
+}
+
+.talk-button[data-state="listening"] .talk-button__sub,
+.talk-button[data-state="speaking"] .talk-button__sub {
+  color: rgba(255, 246, 218, 0.86);
 }
 
 .talk-button:focus-visible,
@@ -368,6 +498,14 @@
   --talk-face: #FBF3DC;
 }
 
+:root[data-theme="light"] .talk-button__sub {
+  color: rgba(117, 89, 26, 0.62);
+}
+
+:root[data-theme="light"] .talk-button__glow {
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.22), transparent 62%);
+}
+
 :root[data-theme="light"] .voice-panel,
 :root[data-theme="light"] .voice-consent {
   border-color: rgba(138, 109, 31, 0.4);
@@ -394,13 +532,18 @@
   }
 
   .input-shell.is-empty .talk-button {
+    max-width: 172px;
     gap: 7px;
-    padding-inline: 5px 11px;
+    padding-inline: 5px 12px;
     font-size: 0.8rem;
   }
 
-  .input-shell.is-empty .talk-button__wave {
+  .input-shell.is-empty .talk-button__sub {
     display: none;
+  }
+
+  .talk-button__wave {
+    display: none !important;
   }
 
   .voice-panel {
@@ -445,6 +588,7 @@
 @keyframes voice-spin { to { transform: rotate(360deg); } }
 @keyframes voice-open { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
 @keyframes voice-breathe { 50% { transform: scale(1.12); } }
+@keyframes talk-breathe { 50% { opacity: 0.32; transform: scale(0.94); } }
 @keyframes voice-dots { 50% { opacity: 1; transform: scaleY(0.3); } }
 
 @keyframes voice-bar {

@@ -1,5 +1,6 @@
 package ai.tmd.assistant;
 
+import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -13,6 +14,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -35,6 +37,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
@@ -132,6 +135,10 @@ public class OverlayService extends Service {
 
     private TextToSpeech tts;
     private volatile boolean ttsReady;
+
+    /* نداء آسو: «يلا يا آسو» / «أوكي آسو» / Yalla ya Asu / Okay Asu */
+    private WakeWordEngine wakeEngine;
+    private boolean wakeRequested;
 
     public static void setBubbleEnabledPref(Context context, boolean active) {
         if (context == null) return;
@@ -257,6 +264,8 @@ public class OverlayService extends Service {
                 .setContentTitle(getString(R.string.notification_title))
                 .setContentText(sharing
                         ? "البث المباشر للشاشة نشط — الذكاء الاصطناعي يرى شاشتك الآن"
+                        : wakeRequested
+                        ? "أسمع نداءك: «يلا يا آسو» أو «أوكي آسو» — Yalla ya Asu / Okay Asu"
                         : "اضغط على الفقاعة العائمة في أي وقت للإضاءة والتحدث")
                 .setContentIntent(managePending)
                 .setOngoing(true)
@@ -280,9 +289,100 @@ public class OverlayService extends Service {
         if (Build.VERSION.SDK_INT >= 34) {
             int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
             if (sharing) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
-            startForeground(NOTIFICATION_ID, note, type);
+            if (wakeRequested) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+            try {
+                startForeground(NOTIFICATION_ID, note, type);
+            } catch (SecurityException blocked) {
+                // بعض الهواتف تمنع فتح الميكروفون من خدمة خلفية. نبقى في الواجهة
+                // الأمامية، ونبلّغ الصفحة بدل أن يتوقف التطبيق أو يدّعي الاستماع.
+                Log.w("AsoOverlay", "microphone foreground type refused", blocked);
+                try {
+                    startForeground(NOTIFICATION_ID, note,
+                            type & ~ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+                } catch (RuntimeException fatal) {
+                    Log.e("AsoOverlay", "foreground service refused", fatal);
+                }
+                callJs("window.tmdAndroidWakeError&&window.tmdAndroidWakeError('busy')");
+            }
         } else {
             startForeground(NOTIFICATION_ID, note);
+        }
+    }
+
+    private boolean hasMicrophonePermission() {
+        return Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** The switch in the dock asked for the wake phrase. */
+    @SuppressLint("MissingPermission")
+    private void startWakeEngine() {
+        if (!hasMicrophonePermission()) {
+            requestWakePermission();
+            return;
+        }
+        if (wakeEngine == null) {
+            wakeEngine = new WakeWordEngine(this, new WakeWordEngine.Listener() {
+                @Override
+                public void onHeard(String text) {
+                    try {
+                        callJs("window.tmdAndroidWake&&window.tmdAndroidWake(" + JSONObject.quote(text) + ")");
+                    } catch (JSONException ignored) { }
+                }
+
+                @Override
+                public void onListening(boolean listening) {
+                    if (wakeRequested) startAssistantForeground(projection != null);
+                    callJs("window.tmdAndroidWakeState&&window.tmdAndroidWakeState("
+                            + (listening ? "'listening'" : "'on'") + ")");
+                }
+
+                @Override
+                public void onProblem(String code) {
+                    try {
+                        callJs("window.tmdAndroidWakeError&&window.tmdAndroidWakeError(" + JSONObject.quote(code) + ")");
+                    } catch (JSONException ignored) { }
+                }
+            });
+        }
+        wakeRequested = true;
+        // The foreground notification declares the microphone type before the
+        // recognizer opens the microphone (Android 14 requirement).
+        startAssistantForeground(projection != null);
+        wakeEngine.setPaused(false);
+        wakeEngine.start();
+        if (wakeEngine.isRunning()) {
+            callJs("window.tmdAndroidWakeState&&window.tmdAndroidWakeState('on')");
+        }
+    }
+
+    private void stopWakeEngine() {
+        wakeRequested = false;
+        if (wakeEngine != null) wakeEngine.stop();
+        startAssistantForeground(projection != null);
+        callJs("window.tmdAndroidWakeState&&window.tmdAndroidWakeState('off')");
+    }
+
+    /** Called after the runtime microphone permission dialog closes. */
+    public static void notifyWakePermission(boolean granted) {
+        final OverlayService service = instance;
+        if (service == null) return;
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (granted) service.startWakeEngine();
+            else service.callJs("window.tmdAndroidWakeError&&window.tmdAndroidWakeError('permission')");
+        });
+    }
+
+    private void requestWakePermission() {
+        Intent intent = new Intent(this, MainActivity.class)
+                .setAction(MainActivity.ACTION_WAKE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        try {
+            startActivity(intent);
+        } catch (RuntimeException error) {
+            callJs("window.tmdAndroidWakeError&&window.tmdAndroidWakeError('permission')");
         }
     }
 
@@ -397,6 +497,9 @@ public class OverlayService extends Service {
     }
 
     private void removeOverlay() {
+        // No visible bubble, no microphone: the page that decides on the phrase
+        // is gone, so the ear waits instead of listening to nobody.
+        if (wakeEngine != null) wakeEngine.setPaused(true);
         if (overlay != null) {
             try { overlayHost.removeView(overlay); } catch (RuntimeException ignored) { }
             overlay = null;
@@ -460,6 +563,7 @@ public class OverlayService extends Service {
                 || "floating-assistant.css".equals(file)
                 || "floating-assistant.js".equals(file)
                 || "phone-agent.js".equals(file)
+                || "aso-wake.js".equals(file)
                 || "command-engine.js".equals(file)
                 || "aso-bubble-icon.svg".equals(file)
                 || "aura-bubble-logo.svg".equals(file))) {
@@ -1021,6 +1125,28 @@ public class OverlayService extends Service {
         }
 
         @JavascriptInterface
+        public void startWakeListening() {
+            new Handler(Looper.getMainLooper()).post(() -> startWakeEngine());
+        }
+
+        @JavascriptInterface
+        public void stopWakeListening() {
+            new Handler(Looper.getMainLooper()).post(() -> stopWakeEngine());
+        }
+
+        @JavascriptInterface
+        public void setWakePaused(final boolean paused) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (wakeEngine != null) wakeEngine.setPaused(paused);
+            });
+        }
+
+        @JavascriptInterface
+        public boolean canListenForWake() {
+            return hasMicrophonePermission() && SpeechRecognizer.isRecognitionAvailable(OverlayService.this);
+        }
+
+        @JavascriptInterface
         public void speakText(final String text) {
             if (text == null || text.trim().isEmpty()) return;
             new Handler(Looper.getMainLooper()).post(() -> {
@@ -1121,6 +1247,11 @@ public class OverlayService extends Service {
 
     @Override
     public void onDestroy() {
+        if (wakeEngine != null) {
+            wakeEngine.stop();
+            wakeEngine = null;
+        }
+        wakeRequested = false;
         cancelHalfCollapse();
         if (overlay != null) persistBubblePosition();
         releaseCapture(true);

@@ -687,10 +687,17 @@
             <button class="circle-button web-search-toggle" id="webSearchToggle" type="button" aria-pressed="false" aria-label="البحث في الإنترنت" title="بحث الإنترنت — يبحث Aso AI في الويب ويعطيك روابط ومصادر فعلية">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z"/><path d="M3.5 9h17m-17 6h17"/></svg>
             </button>
-            <button class="talk-button" id="talkButton" type="button" aria-label="تحدث مع آسو" title="تحدث مع آسو بصوتك">
-              <span class="talk-button__coin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-              <span class="talk-button__label">تحدث مع آسو</span>
-              <span class="talk-button__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <button class="talk-button" id="talkButton" type="button" aria-label="تحدث مع آسو — Talk to Asu" aria-pressed="false" title="تحدث مع آسو بصوتك — Talk to Asu" data-state="idle">
+              <span class="talk-button__glow" aria-hidden="true"></span>
+              <span class="talk-button__coin" aria-hidden="true">
+                <span class="talk-button__pulse"></span>
+                <svg class="talk-button__mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>
+              </span>
+              <span class="talk-button__copy">
+                <span class="talk-button__label">تحدث مع آسو</span>
+                <span class="talk-button__sub" dir="ltr">Talk to Asu</span>
+              </span>
+              <span class="talk-button__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             </button>
             <button class="circle-button send-button" id="send" type="button" aria-label="إرسال" title="إرسال (Enter)">
               <svg class="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
@@ -712,7 +719,7 @@
           <section class="voice-consent" id="voiceConsent" role="group" aria-labelledby="voiceConsentTitle" hidden>
             <div class="voice-consent__copy">
               <strong id="voiceConsentTitle">نادِ آسو بصوتك</strong>
-              <p>قل «يلا يا آسو» أو «أوكي آسو» فيبدأ الاستماع. لذلك يبقى الميكروفون مفتوحًا ما دامت هذه الصفحة أمامك، ويرسل متصفحك الصوت إلى خدمته ليحوّله إلى نص. يصل إلى آسو ما تقوله بعد النداء فقط.</p>
+              <p>قل «يلا يا آسو» أو «أوكي آسو» — أو <span dir="ltr">Yalla ya Asu / Okay Asu</span> — فيبدأ الاستماع. لذلك يبقى الميكروفون مفتوحًا ما دامت هذه الصفحة أمامك، ويرسل متصفحك الصوت إلى خدمته ليحوّله إلى نص. يصل إلى آسو ما تقوله بعد النداء فقط، ويتبع لغة كلامك (عربي أو إنجليزي).</p>
               <p id="voiceConsentAndroid" hidden>في هواتف أندرويد قد تسمع نغمة من النظام كلما بدأ الاستماع.</p>
             </div>
             <div class="voice-consent__actions">
@@ -755,7 +762,7 @@
           <div class="composer-note">
             <span>قد يخطئ الذكاء الاصطناعي؛ تحقق من المعلومات المهمة.</span>
             <span class="note-sep">•</span>
-            <span class="bg-quick-hint wake-quick-hint" id="wakeQuickHint" role="switch" aria-checked="false" tabindex="0" data-state="off"><i class="wake-quick-hint__dot" aria-hidden="true"></i><span data-wake-label>نداء «يلا يا آسو»</span></span>
+            <span class="bg-quick-hint wake-quick-hint" id="wakeQuickHint" role="switch" aria-checked="false" tabindex="0" data-state="off"><i class="wake-quick-hint__dot" aria-hidden="true"></i><span data-wake-label>نداء «يلا يا آسو» · Yalla ya Asu</span></span>
             <span class="note-sep">•</span>
             <span class="bg-quick-hint" id="bgQuickHint" role="button" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.2a1.8 1.8 0 0 0-1.4 2.9l.3.4A1.7 1.7 0 0 1 12 22Z"/></svg>تخصيص الخلفية</span>
             <span class="note-sep">•</span>
@@ -1232,6 +1239,7 @@
   <script defer src="/command-engine.js"></script>
   <script defer src="/floating-assistant.js"></script>
   <script defer src="/idle-shutter.js"></script>
+  <script defer src="/aso-wake.js"></script>
   <script defer src="/voice-chat.js"></script>
 </body>
 </html>

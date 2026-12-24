@@ -12,6 +12,7 @@ on:
       - 'floating-assistant.css'
       - 'phone-agent.js'
       - 'command-engine.js'
+      - 'aso-wake.js'
       - 'images/aso-bubble-icon.svg'
       - 'images/aura-bubble-logo.svg'
       - '.github/workflows/android-apk.yml'
