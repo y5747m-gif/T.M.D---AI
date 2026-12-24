@@ -117,8 +117,8 @@ jobs:
             "$AAPT" dump badging "$1" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p"
           }
           cert_sha() {
-            "$APKSIGNER" verify --print-certs "$1" 2>/dev/null \
-              | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
+            "$APKSIGNER" verify --print-certs "$1" 2>&1 \
+              | tr -d '\r' | grep -i -m1 'SHA-256 digest' | sed 's/.*: *//'
           }
 
           NEW_CODE="$(apk_code TMD-AI-Control.apk)"
