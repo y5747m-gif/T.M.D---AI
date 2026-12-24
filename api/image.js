@@ -27,6 +27,31 @@ const IMAGE_DATA_URL_PATTERN = /^data:image\/(?:png|jpe?g|webp|gif);base64,([a-z
 
 const { applyCors } = require("./_cors");
 const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
+const {
+  getRotatedGroqApiKeys,
+  canRetryGroqWithAnotherKey
+} = require("./_groq-keys");
+
+async function requestGroqVision(apiKey, messages) {
+  return fetch(
+    GROQ_URL,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: VISION_MODEL,
+        messages,
+        temperature: 0.3,
+        max_completion_tokens:
+          Number(process.env.IMAGE_MAX_COMPLETION_TOKENS) || 2048,
+        reasoning_effort: "none"
+      })
+    }
+  );
+}
 
 module.exports = async function handler(req, res) {
 
@@ -126,14 +151,13 @@ module.exports = async function handler(req, res) {
    * ==========================================================
    */
 
-  const apiKey =
-    process.env.GROQ_API_KEY;
+  const apiKeys = getRotatedGroqApiKeys();
 
 
-  if (!apiKey) {
+  if (!apiKeys.length) {
 
     console.error(
-      "GROQ_API_KEY is missing."
+      "GROQ_API_KEY / GROQ_API_KEY2 are missing."
     );
 
 
@@ -144,7 +168,7 @@ module.exports = async function handler(req, res) {
         ok: false,
 
         error:
-          "GROQ_API_KEY غير موجود في Vercel."
+          "GROQ_API_KEY أو GROQ_API_KEY2 غير موجود في Vercel."
 
       });
 
@@ -331,60 +355,41 @@ module.exports = async function handler(req, res) {
      * ========================================================
      */
 
-    const response =
-      await fetch(
-        GROQ_URL,
-        {
-
-          method:
-            "POST",
-
-          headers: {
-
-            "Content-Type":
-              "application/json",
-
-            "Authorization":
-              `Bearer ${apiKey}`
-
-          },
-
-          body:
-            JSON.stringify({
-
-              model:
-                VISION_MODEL,
-
-              messages:
-                messages,
-
-              temperature:
-                0.3,
-
-              max_completion_tokens:
-                Number(process.env.IMAGE_MAX_COMPLETION_TOKENS) || 2048,
-
-              reasoning_effort:
-                "none"
-
-            })
-
-        }
-      );
-
+    let response = null;
+    let data = {};
 
     /*
-     * ========================================================
-     * READ RESPONSE
-     * ========================================================
+     * جرّب مفاتيح Groq بالترتيب: عند نفاد حصة مفتاح أو فشله
+     * ينتقل تحليل الصورة تلقائيًا إلى GROQ_API_KEY2 أو المفتاح التالي.
      */
+    for (let k = 0; k < apiKeys.length; k++) {
+      try {
+        response = await requestGroqVision(apiKeys[k], messages);
+        data = await response.json().catch(() => ({}));
+      } catch (networkError) {
+        if (k < apiKeys.length - 1) {
+          console.warn(
+            `Groq Vision key #${k + 1} unreachable (${networkError?.name || "network"}). Trying the next configured Groq key.`
+          );
+          continue;
+        }
+        throw networkError;
+      }
 
-    const data =
-      await response
-        .json()
-        .catch(
-          () => ({})
+      if (response.ok) break;
+
+      if (
+        k < apiKeys.length - 1 &&
+        canRetryGroqWithAnotherKey(response, data)
+      ) {
+        console.warn(
+          `Groq Vision key #${k + 1} failed (HTTP ${response.status}). Trying the next configured Groq key.`
         );
+        continue;
+      }
+
+      break;
+    }
 
 
     /*
