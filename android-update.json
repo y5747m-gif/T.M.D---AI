@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "versionCode": 8,
+  "versionName": "2.4.0",
+  "publishedAt": "2026-12-24T05:16:15Z",
+  "notes": [
+    "تحسينات وإصلاحات في تطبيق Aso AI.",
+    "التحديث يُثبَّت فوق النسخة الحالية دون حذف التطبيق أو فقدان المحادثات والإعدادات."
+  ],
+  "apk": {
+    "control": {
+      "url": "https://t-m-d-ai.vercel.app/TMD-AI-Control.apk",
+      "sha256": "649e4695b94318845ef85c8bb62de83b46ba121e0a56d4eac32d584ee4d747f7",
+      "size": 133578
+    },
+    "standard": {
+      "url": "https://t-m-d-ai.vercel.app/TMD-AI.apk",
+      "sha256": "828abe652dcb995cd32adf2ca35757e2d204c44f44601fb7f8c03895dec6ab1d",
+      "size": 122350
+    }
+  }
+}
