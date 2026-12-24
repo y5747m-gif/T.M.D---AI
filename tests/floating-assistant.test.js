@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const crypto = require("node:crypto");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -792,4 +793,21 @@ test("in-app updates notify once, verify the APK, and install over the existing 
   assert.match(workflow, /android-update\.json/, "CI must publish the manifest with the APKs");
   assert.match(workflow, /signing key changed/, "CI must stop publishing when the signature changes");
   assert.match(workflow, /versionCode \$NEW_CODE is not greater/, "CI must not republish the same versionCode");
+});
+
+
+test("the published update manifest matches the committed APKs byte for byte", () => {
+  const file = path.join(ROOT, "android-update.json");
+  assert.ok(fs.existsSync(file), "CI must publish android-update.json next to the APKs");
+  const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(manifest.versionCode, 8);
+  assert.match(manifest.versionName, /^2\.4\.0/);
+  for (const [edition, name] of [["control", "TMD-AI-Control.apk"], ["standard", "TMD-AI.apk"]]) {
+    const bytes = fs.readFileSync(path.join(ROOT, name));
+    const entry = manifest.apk[edition];
+    assert.equal(entry.url, `https://t-m-d-ai.vercel.app/${name}`);
+    assert.equal(entry.size, bytes.length, `${name} size must match its manifest entry`);
+    assert.equal(entry.sha256, crypto.createHash("sha256").update(bytes).digest("hex"),
+      `${name} SHA-256 must match its manifest entry`);
+  }
 });
