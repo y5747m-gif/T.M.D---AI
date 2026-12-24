@@ -141,7 +141,7 @@ jobs:
             NEW_CERT="$(cert_sha TMD-AI-Control.apk || true)"
             STANDARD_CERT="$(cert_sha TMD-AI.apk || true)"
             if [ -z "$NEW_CERT" ] || [ "$NEW_CERT" != "$STANDARD_CERT" ]; then
-              echo "::error title=APK signature mismatch::control and standard builds must share one signing key"
+              echo "::error title=APK signature mismatch::control must share the standard signing key (control=${NEW_CERT:-empty} standard=${STANDARD_CERT:-empty})"
               exit 1
             fi
             if [ -n "$OLD_CERT" ] && [ "$NEW_CERT" != "$OLD_CERT" ]; then
