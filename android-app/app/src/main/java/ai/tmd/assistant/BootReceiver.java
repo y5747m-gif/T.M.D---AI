@@ -19,6 +19,11 @@ public class BootReceiver extends BroadcastReceiver {
                 && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             return;
         }
+        // التحديثات تُفحص حتى لو كانت الفقاعة متوقفة: الإشعار حق للمستخدم،
+        // والتنزيل لا يبدأ إلا من شاشة التحديث بضغطته.
+        UpdateManager.schedule(context);
+        android.content.BroadcastReceiver.PendingResult pending = goAsync();
+        UpdateManager.checkQuietly(context.getApplicationContext(), pending::finish);
         if (!OverlayService.isBubbleEnabledPref(context)) return;
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(context)) return;
 

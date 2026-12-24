@@ -59,6 +59,19 @@
       ]
     },
     {
+      "source": "/android-update.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
       "source": "/desktop-agent/install.ps1",
       "headers": [
         {

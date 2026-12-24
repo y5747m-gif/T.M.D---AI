@@ -88,20 +88,80 @@ jobs:
           cp app/build/outputs/apk/standard/release/app-standard-release.apk ../TMD-AI.apk
           cp app/build/outputs/apk/control/release/app-control-release.apk ../TMD-AI-Control.apk
       # النسخة الكاملة (control: تحكم + شات + بث مباشر) هي التنزيل الأساسي من الموقع،
-      # والنسخة العادية (شات + بث مباشر) رابط ثانوي. الملفان بنفس التوقيع والمعرّف.
-      # يُحفظ الملف داخل المستودع نفسه ليُقدَّم من نطاق الموقع مباشرةً
-      # (بدون تحويل الزائر إلى صفحة GitHub Actions أو طلب تسجيل دخول).
-      # على فروع العمل غير main فقط حتى لا نكتب مباشرةً في الفرع الرئيسي.
-      - name: Commit APKs for same-origin downloads
+      # والنسخة العادية (شات + بث مباشر) رابط ثانوي. الملفان بنفس التوقيع والمعرّف،
+      # فيُثبَّت التحديث فوق النسخة المثبّتة دون حذف أو فقدان بيانات.
+      #
+      # لا ننشر نفس versionCode مرتين: إن لم يُرفع الرقم يتوقف النشر ويبقى البيان
+      # السابق كما هو. كما نرفض النشر إذا تغيّر مفتاح التوقيع، لأن Android سيرفض
+      # التحديث فوق النسخة القديمة وسيُضطر المستخدم للحذف وإعادة التثبيت.
+      - name: Publish APKs and update manifest
         if: github.ref_name != 'main'
         working-directory: ${{ github.workspace }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add TMD-AI.apk TMD-AI-Control.apk
+
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          AAPT="$(find "$SDK/build-tools" -type f -name aapt | sort -V | tail -n1)"
+          APKSIGNER="$(find "$SDK/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+          if [ -z "$AAPT" ] || [ -z "$APKSIGNER" ]; then
+            echo "::error title=Android SDK tools missing::aapt or apksigner was not found"
+            exit 1
+          fi
+
+          apk_code() {
+            "$AAPT" dump badging "$1" | sed -n "s/^package:.*versionCode='\([0-9]\+\)'.*/\1/p"
+          }
+          apk_name() {
+            "$AAPT" dump badging "$1" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p"
+          }
+          cert_sha() {
+            "$APKSIGNER" verify --print-certs "$1" 2>/dev/null \
+              | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
+          }
+
+          NEW_CODE="$(apk_code TMD-AI-Control.apk)"
+          NEW_NAME="$(apk_name TMD-AI-Control.apk)"
+          STANDARD_CODE="$(apk_code TMD-AI.apk)"
+          if [ -z "$NEW_CODE" ] || [ "$NEW_CODE" != "$STANDARD_CODE" ]; then
+            echo "::error title=APK version mismatch::control=${NEW_CODE:-?} standard=${STANDARD_CODE:-?}"
+            exit 1
+          fi
+
+          if git cat-file -e HEAD:TMD-AI-Control.apk 2>/dev/null; then
+            git show HEAD:TMD-AI-Control.apk > /tmp/previous-control.apk
+            OLD_CODE="$(apk_code /tmp/previous-control.apk || true)"
+            if [ -n "$OLD_CODE" ] && [ "$NEW_CODE" -le "$OLD_CODE" ]; then
+              echo "::notice title=APK publish skipped::versionCode $NEW_CODE is not greater than published $OLD_CODE"
+              exit 0
+            fi
+
+            OLD_CERT="$(cert_sha /tmp/previous-control.apk || true)"
+            NEW_CERT="$(cert_sha TMD-AI-Control.apk || true)"
+            STANDARD_CERT="$(cert_sha TMD-AI.apk || true)"
+            if [ -z "$NEW_CERT" ] || [ "$NEW_CERT" != "$STANDARD_CERT" ]; then
+              echo "::error title=APK signature mismatch::control and standard builds must share one signing key"
+              exit 1
+            fi
+            if [ -n "$OLD_CERT" ] && [ "$NEW_CERT" != "$OLD_CERT" ]; then
+              echo "::error title=APK signing key changed::restore the cached release.keystore (or ANDROID_KEYSTORE_* secrets); otherwise installed copies cannot update in place"
+              exit 1
+            fi
+          fi
+
+          DISPLAY_NAME="${NEW_NAME%-control}"
+          python3 scripts/android-update-manifest.py \
+            --version-code "$NEW_CODE" \
+            --version-name "$DISPLAY_NAME" \
+            --control TMD-AI-Control.apk \
+            --standard TMD-AI.apk \
+            --output android-update.json
+
+          git add TMD-AI.apk TMD-AI-Control.apk android-update.json
           if git diff --cached --quiet; then
-            echo "APKs are already up to date."
+            echo "APKs and update manifest are already up to date."
             exit 0
           fi
-          git commit -m "build: publish direct-download Android APK [skip ci]"
+          git commit -m "build: publish Android APKs + update manifest [skip ci]"
           git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"

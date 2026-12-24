@@ -508,7 +508,8 @@ test("56dp circular bubble, Aso branding, and Control-first download are enforce
   assert.doesNotMatch(strings, /AURA AI/, "product name must be Aso AI everywhere user-visible");
 
   const gradle = read("android-app/app/build.gradle.kts");
-  assert.match(gradle, /versionName = "2\.3\.0"/);
+  assert.match(gradle, /versionName = "2\.4\.0"/);
+  assert.match(gradle, /versionCode = 8/);
 
   const landing = read("assistant.html");
   assert.match(landing, /id="downloadApkBtn" href="\/TMD-AI-Control\.apk"/, "primary download is the full Control version");
@@ -758,4 +759,37 @@ test("a refused phone microphone turns the wake switch off and says why", () => 
   } finally {
     env.cleanup();
   }
+});
+
+
+test("in-app updates notify once, verify the APK, and install over the existing app", () => {
+  const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+  const manifest = read("android-app/app/src/main/AndroidManifest.xml");
+  assert.match(manifest, /android\.permission\.REQUEST_INSTALL_PACKAGES/, "Android must allow the one-tap installer flow");
+  assert.match(manifest, /UpdateCheckReceiver/, "a daily background check must be registered");
+  assert.match(manifest, /android:name="\.UpdateFileProvider"/, "the APK is shared through a read-only provider");
+  assert.match(manifest, /android:authorities="\$\{applicationId\}\.updates"/);
+
+  const manager = read("android-app/app/src/main/java/ai/tmd/assistant/UpdateManager.java");
+  assert.match(manager, /https:\/\/t-m-d-ai\.vercel\.app\/android-update\.json/, "updates come from the project's own HTTPS manifest");
+  assert.match(manager, /MessageDigest\.getInstance\("SHA-256"\)/, "the downloaded APK must be hashed");
+  assert.match(manager, /sameSigner\(installed, archive\)/, "an APK signed by another key must be refused before install");
+  assert.match(manager, /getPackageArchiveInfo/, "package name and versionCode are checked before install");
+  assert.match(manager, /REQUEST_INSTALL_PACKAGES|canRequestPackageInstalls/, "the system install permission is respected");
+  assert.match(manager, /MarkDismissed|markDismissed/, "«لاحقًا» must not nag again for the same version");
+
+  const activity = read("android-app/app/src/main/java/ai/tmd/assistant/MainActivity.java");
+  assert.match(activity, /ACTION_UPDATE/);
+  assert.match(activity, /لن يبدأ التنزيل قبل ضغطك/, "nothing is downloaded before the user taps update");
+  assert.match(activity, /تحديث الآن/);
+
+  const builder = read("scripts/android-update-manifest.py");
+  assert.match(builder, /sha256/);
+  assert.match(builder, /TMD-AI-Control\.apk/);
+  assert.match(builder, /TMD-AI\.apk/);
+
+  const workflow = read(".github/workflows/android-apk.yml");
+  assert.match(workflow, /android-update\.json/, "CI must publish the manifest with the APKs");
+  assert.match(workflow, /signing key changed/, "CI must stop publishing when the signature changes");
+  assert.match(workflow, /versionCode \$NEW_CODE is not greater/, "CI must not republish the same versionCode");
 });
