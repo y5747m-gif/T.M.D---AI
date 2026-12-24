@@ -743,3 +743,19 @@ test("the bubble's browser fallback wakes on Okay Asu too", async () => {
     env.cleanup();
   }
 });
+
+
+test("a refused phone microphone turns the wake switch off and says why", () => {
+  const env = bootWakeEnv();
+  try {
+    const { api, winObj, bridgeCalls } = env;
+    api.setWake(true);
+    assert.equal(api.state.wake, true);
+    winObj.tmdAndroidWakeError("permission");
+    assert.equal(api.state.wake, false, "a denied microphone must never look like listening");
+    assert.equal(bridgeCalls.wakeStops, 1);
+    assert.ok(api.state.messages.some((m) => m.role === "error"));
+  } finally {
+    env.cleanup();
+  }
+});
