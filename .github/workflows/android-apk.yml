@@ -65,7 +65,17 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: aso-ai-apk
           ANDROID_KEY_ALIAS: asoai
           ANDROID_KEY_PASSWORD: aso-ai-apk
-      # عند فشل البناء: يُرفع السجل كملف يمكن تنزيله بدل الاعتماد على سجلات الويب.
+      # عند فشل البناء: تُعرض أهم أسطر الخطأ كتعليقات على الفحص (تظهر في واجهة GitHub
+      # وفي Actions API) ويُرفع السجل كاملًا كملف.
+      - name: Report Gradle errors
+        if: failure()
+        run: |
+          grep -nE "^e: |error:|ERROR|FAILURE:|Caused by:|Execution failed|What went wrong|> Task .* FAILED" build.log \
+            | head -25 \
+            | sed 's/::/:/g' \
+            | while IFS= read -r line; do
+                echo "::error title=Gradle build::${line}"
+              done
       - name: Upload Gradle build log
         if: failure()
         uses: actions/upload-artifact@v4
