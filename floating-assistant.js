@@ -20,6 +20,7 @@
   const ENABLE_KEY = "tmd_float_enabled";
   const PLAN_KEY = "tmd_float_plan";
   const PRO_CODE_KEY = "tmd_pro_code";
+  const WAKE_KEY = "tmd_phone_wake";
 
   const baseHref = (window.location && window.location.href) || "https://t-m-d-ai.vercel.app/";
   const API_URL = new URL("/api/chat", baseHref).href;
@@ -169,6 +170,10 @@
     speaking: false,
     speak: true,
     listening: false,
+    wake: false,
+    wakeReady: false,
+    wakeArmed: false,
+    wakeMode: "off",
     sharing: false,
     liveAutoWatch: true,
     bursting: false,
@@ -414,6 +419,7 @@
 
     /* شريط الاختصارات السريعة العائم بشفافية زجاجية */
     '<div class="tmd-quick-strip" data-el="quickStrip">' +
+    '<button type="button" class="tmd-mini-util tmd-wake-toggle" data-el="wakeBtn" role="switch" aria-checked="false" aria-pressed="false" title="نداء «يلا يا آسو» أو «أوكي آسو» — أو Okay Asu / Yalla ya Asu">' + ICONS.mic + '<span>نداء آسو</span></button>' +
     '<button type="button" class="tmd-mini-util" data-el="phoneBtn" title="تنفيذ طلباتك على الهاتف: فتح التطبيقات والكتابة والتنقل" hidden>' + ICONS.phone + "<span>تحكم في الهاتف</span></button>" +
     '<div style="display:contents" data-el="chips"></div>' +
     '<button type="button" class="tmd-mini-util" data-el="imageBtn" title="إرفاق صورة من الجهاز">' + ICONS.image + "<span>صورة</span></button>" +
@@ -429,7 +435,8 @@
     '<button type="button" class="tmd-dock-orb" data-el="orbBtn" title="تصغير إلى الفقاعة العائمة">' + auraLogoSVG() + "</button>" +
     '<textarea class="tmd-mini__input" data-el="input" rows="1" placeholder="اكتب رسالتك…"></textarea>' +
     '<button type="button" class="tmd-dock-btn tmd-dock-btn--live" data-el="shareBtn" title="بث مباشر للشاشة مع الذكاء الاصطناعي">' + ICONS.live + "<span>بث مباشر</span></button>" +
-    '<button type="button" class="tmd-dock-btn tmd-dock-btn--icon" data-el="micBtn" title="تحدّث بصوتك">' + ICONS.mic + "</button>" +
+    '<button type="button" class="tmd-dock-btn tmd-talk-btn" data-el="micBtn" title="تحدث مع آسو — Talk to Asu" aria-label="تحدث مع آسو — Talk to Asu">' + ICONS.mic +
+    '<span class="tmd-talk-btn__copy"><b>تحدث مع آسو</b><i dir="ltr">Talk to Asu</i></span></button>' +
     '<button type="button" class="tmd-mini__send" data-el="send" title="إرسال">' + ICONS.send + "</button>" +
     "</div>" +
     '<div class="tmd-signature" data-el="signature">ياسين عمرو</div>';
@@ -941,6 +948,7 @@
       liveAutoWatch: state.liveAutoWatch,
       phoneWanted: state.phoneWanted,
       locationWanted: state.locationWanted === true,
+      wake: state.wake === true,
       fab: { top: fab.style.top || "", left: fab.style.left || "" },
       vw: view.innerWidth,
       vh: view.innerHeight
@@ -1002,16 +1010,19 @@
 
   window.tmdAndroidSpeechStarted = () => {
     state.speaking = true;
+    pauseWakeForSpeech();
     setStatus("يتحدث معك الآن…");
   };
 
   window.tmdAndroidSpeechEnded = () => {
     state.speaking = false;
+    resumeWakeAfterSpeech();
     setStatus(pinnedLabel());
   };
 
   function stopSpeaking() {
     state.speaking = false;
+    resumeWakeAfterSpeech();
     if (androidBridge && typeof androidBridge.stopSpeaking === "function") {
       try { androidBridge.stopSpeaking(); } catch (e) { /* تجاهل */ }
     }
@@ -1023,6 +1034,7 @@
   function speak(text) {
     if (!state.speak) return;
     stopSpeaking();
+    pauseWakeForSpeech();
     const clean = String(text)
       .replace(/```[\s\S]*?```/g, " مقطع برمجي. ")
       .replace(/[*#_~`>|]/g, "")
@@ -1052,10 +1064,12 @@
     };
     utter.onend = () => {
       state.speaking = false;
+      resumeWakeAfterSpeech();
       setStatus(pinnedLabel());
     };
     utter.onerror = () => {
       state.speaking = false;
+      resumeWakeAfterSpeech();
     };
     window.speechSynthesis.speak(utter);
   }
@@ -1116,22 +1130,348 @@
   function announceMicrophone(active) {
     if (active === microphoneAnnounced) return;
     microphoneAnnounced = active;
-    window.dispatchEvent(new CustomEvent("aso:microphone", { detail: { active } }));
+    if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("aso:microphone", { detail: { active, owner: "bubble" } }));
+    }
   }
 
   function stopListening() {
     announceMicrophone(false);
     state.listening = false;
+    resumeWakeAfterSpeech();
     el.micBtn.classList.remove("is-rec");
     if (!state.busy) setStatus(pinnedLabel());
     syncEdgeAura();
   }
 
+  /* ============ نداء آسو: «يلا يا آسو» / «أوكي آسو» / Yalla ya Asu / Okay Asu ============
+     The same matcher as the site (aso-wake.js). On Android the native recognizer
+     streams transcripts through TmdAndroid; elsewhere Web Speech is used. Either
+     way the microphone only opens on the user's tap, never by itself. */
+  const Wake = (typeof window !== "undefined" && window.AsoWake) || null;
+  const WAKE_ARM_MS = 12000;
+  let wakeRec = null;
+  let wakeRestartTimer = 0;
+  let wakeArmTimer = 0;
+  let wakePauseTimer = 0;
+  let wakePausedForSpeech = false;
+  let wakeLang = "ar-SA";
+  let wakeAudio = null;
+  let wakeFailures = 0;
+  let wakeHandlersBound = false;
+
+  function wakeNativeBridge() {
+    return androidBridge && typeof androidBridge.startWakeListening === "function" ? androidBridge : null;
+  }
+
+  function wakeAvailable() {
+    return Boolean(Wake) && (Boolean(wakeNativeBridge()) || Boolean(SR));
+  }
+
+  function wakePrepareAudio() {
+    if (wakeAudio) {
+      try { if (wakeAudio.state === "suspended") wakeAudio.resume(); } catch (e) { /* تجاهل */ }
+      return;
+    }
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      wakeAudio = new Audio();
+    } catch (e) { wakeAudio = null; }
+  }
+
+  function wakeChime() {
+    if (!wakeAudio || wakeAudio.state !== "running") return;
+    try {
+      [[659, 0], [988, 0.09]].forEach(([frequency, delay]) => {
+        const at = wakeAudio.currentTime + delay;
+        const tone = wakeAudio.createOscillator();
+        const gain = wakeAudio.createGain();
+        tone.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.09, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+        tone.connect(gain).connect(wakeAudio.destination);
+        tone.start(at);
+        tone.stop(at + 0.24);
+      });
+    } catch (e) { /* الصوت اختياري */ }
+  }
+
+  function paintWake() {
+    const on = Boolean(state.wake);
+    if (el.wakeBtn) {
+      el.wakeBtn.classList.toggle("is-active", on);
+      el.wakeBtn.setAttribute("aria-checked", on ? "true" : "false");
+      el.wakeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      const label = el.wakeBtn.querySelector("span");
+      if (label) label.textContent = on ? "أسمع نداءك" : "نداء آسو";
+    }
+    el.micBtn?.classList.toggle("is-wake", on);
+    if (document.documentElement && document.documentElement.dataset) {
+      document.documentElement.dataset.asoWake = on ? "on" : "off";
+    }
+  }
+
+  function clearWakeArm() {
+    state.wakeArmed = false;
+    if (wakeArmTimer) clearTimeout(wakeArmTimer);
+    wakeArmTimer = 0;
+  }
+
+  function armWake() {
+    clearWakeArm();
+    state.wakeArmed = true;
+    if (wakeArmTimer) clearTimeout(wakeArmTimer);
+    wakeArmTimer = setTimeout(() => {
+      state.wakeArmed = false;
+      wakeArmTimer = 0;
+      if (!state.busy && !state.listening) setStatus(state.wake ? "أسمع «يلا يا آسو» — قل طلبك بعد النداء" : pinnedLabel());
+    }, WAKE_ARM_MS);
+    openWin();
+    setStatus("أسمعك… قل طلبك الآن");
+  }
+
+  function deliverWakeRequest(words) {
+    const clean = String(words || "").trim();
+    if (!clean) return;
+    clearWakeArm();
+    if (!state.enabled) setEnabled(true);
+    openWin();
+    state.streamMinimized = false;
+    setStatus("آسو ينفّذ طلبك الصوتي…");
+    el.input.value = clean;
+    autoGrow();
+    updateSendAvailability();
+    state.voiceTurn = true;
+    return send();
+  }
+
+  /** A transcript from either recognizer. The phrase wakes ASO; what follows is the request. */
+  function handleWakeText(text) {
+    const heard = String(text || "").trim();
+    if (!heard || !Wake || !state.wake) return;
+    // ASO's own voice, an open microphone, or a running task must not wake it.
+    if (state.speaking || state.listening || state.busy) return;
+
+    if (state.wakeArmed) {
+      const found = Wake.findWake(heard);
+      const words = (found && found.rest) || heard;
+      if (!words) return;
+      if (Wake.isGoodbye(words)) {
+        clearWakeArm();
+        setStatus("جاهز للتفاعل");
+        return;
+      }
+      deliverWakeRequest(words);
+      return;
+    }
+
+    const found = Wake.findWake(heard);
+    if (!found) return;
+    wakeChime();
+    triggerAuraBurst();
+    if (found.rest) deliverWakeRequest(found.rest);
+    else armWake();
+  }
+
+  function stopWebWake() {
+    if (wakeRestartTimer) clearTimeout(wakeRestartTimer);
+    wakeRestartTimer = 0;
+    const rec = wakeRec;
+    wakeRec = null;
+    if (rec) {
+      try { rec.abort(); } catch (e) { /* تجاهل */ }
+    }
+  }
+
+  function startWebWake() {
+    if (!SR || !Wake || !state.wake || state.wakeMode !== "web") return;
+    stopWebWake();
+    const rec = new SR();
+    wakeRec = rec;
+    rec.lang = wakeLang;
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.maxAlternatives = 4;
+    rec.onstart = () => {
+      state.wakeReady = true;
+      wakeFailures = 0;
+      paintWake();
+    };
+    rec.onresult = (event) => {
+      const results = Array.from(event.results || []).filter((result) => result.isFinal);
+      let matched = "";
+      for (const result of results) {
+        for (const option of Array.from(result)) {
+          if (Wake.findWake(option.transcript)) { matched = option.transcript; break; }
+        }
+        if (matched) break;
+      }
+      if (matched) {
+        const next = Wake.languageFor(matched, wakeLang);
+        if (next !== wakeLang) wakeLang = next;
+        handleWakeText(matched);
+      }
+    };
+    rec.onerror = (event) => {
+      const code = (event && event.error) || "";
+      if (code === "language-not-supported" && wakeLang !== "en-US") {
+        // No Arabic speech model on this device: listen in English instead.
+        wakeLang = "en-US";
+        wakeFailures = 0;
+        wakeRestartTimer = setTimeout(startWebWake, 300);
+        return;
+      }
+      if (["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"].includes(code)) {
+        setWake(false, { silent: true });
+        pushError("تعذّر فتح الميكروفون للنداء. اسمح بالميكروفون ثم أعد المحاولة، أو استخدم زر «تحدث مع آسو».");
+        return;
+      }
+      wakeFailures += 1;
+    };
+    rec.onend = () => {
+      if (wakeRec !== rec) return;
+      wakeRec = null;
+      if (!state.wake || state.wakeMode !== "web") return;
+      const wait = wakePausedForSpeech ? 900 : Math.min(8000, 350 * 2 ** Math.min(wakeFailures, 4));
+      wakeRestartTimer = setTimeout(startWebWake, wait);
+    };
+    try {
+      rec.start();
+    } catch (e) {
+      wakeRestartTimer = setTimeout(startWebWake, 1500);
+    }
+  }
+
+  function pauseWakeForSpeech() {
+    wakePausedForSpeech = true;
+    if (wakePauseTimer) clearTimeout(wakePauseTimer);
+    // A speech engine that never reports its end must not silence the wake ear
+    // for the rest of the session.
+    wakePauseTimer = setTimeout(() => resumeWakeAfterSpeech(), 45000);
+    if (state.wakeMode === "web") stopWebWake();
+    const native = wakeNativeBridge();
+    if (native && typeof native.setWakePaused === "function") {
+      try { native.setWakePaused(true); } catch (e) { /* تجاهل */ }
+    }
+  }
+
+  function resumeWakeAfterSpeech() {
+    wakePausedForSpeech = false;
+    if (wakePauseTimer) clearTimeout(wakePauseTimer);
+    wakePauseTimer = 0;
+    const native = wakeNativeBridge();
+    if (native && typeof native.setWakePaused === "function") {
+      try { native.setWakePaused(false); } catch (e) { /* تجاهل */ }
+    } else if (state.wake && state.wakeMode === "web" && !wakeRec) {
+      startWebWake();
+    }
+  }
+
+  function stopWakeEngine() {
+    clearWakeArm();
+    state.wakeReady = false;
+    state.wakeMode = "off";
+    stopWebWake();
+    const native = wakeNativeBridge();
+    if (native && typeof native.stopWakeListening === "function") {
+      try { native.stopWakeListening(); } catch (e) { /* تجاهل */ }
+    }
+  }
+
+  /** The switch in the dock: the only way the microphone starts listening. */
+  function setWake(on, options = {}) {
+    const wanted = Boolean(on);
+    const silent = options.silent === true;
+    if (wanted && !wakeAvailable()) {
+      if (!Wake) pushError("وحدة نداء آسو غير محمّلة. حدّث الصفحة ثم أعد المحاولة.");
+      else pushError("الاستماع المستمر للنداء غير متاح هنا. استخدم زر «تحدث مع آسو»، أو ثبّت تطبيق الهاتف.");
+      return false;
+    }
+    state.wake = wanted;
+    store.writeFlag(WAKE_KEY, wanted);
+    if (wanted) {
+      wakePrepareAudio();
+      const native = wakeNativeBridge();
+      if (native) {
+        state.wakeMode = "native";
+        try {
+          native.startWakeListening();
+        } catch (e) {
+          state.wake = false;
+          state.wakeMode = "off";
+          pushError("تعذّر تشغيل النداء في تطبيق الهاتف.");
+        }
+      } else {
+        state.wakeMode = "web";
+        announceMicrophone(true);
+        startWebWake();
+      }
+      if (state.wake) {
+        setStatus("أسمع «يلا يا آسو» / «أوكي آسو» — أو Okay Asu / Yalla ya Asu");
+        flashFabTag();
+      }
+    } else {
+      const wasWeb = state.wakeMode === "web";
+      stopWakeEngine();
+      if (wasWeb) announceMicrophone(false);
+      if (!silent) setStatus("أوقفت النداء. الميكروفون مغلق.");
+    }
+    paintWake();
+    savePrefs();
+    return state.wake;
+  }
+
+  function bindWakeBridge() {
+    if (wakeHandlersBound) return;
+    wakeHandlersBound = true;
+    window.tmdAndroidWake = (text) => {
+      if (!state.wake) return;
+      handleWakeText(text);
+    };
+    window.tmdAndroidWakeState = (mode) => {
+      const value = String(mode || "");
+      if (value === "listening" || value === "on") {
+        state.wakeReady = true;
+      } else if (value === "off") {
+        state.wakeReady = false;
+      }
+      paintWake();
+    };
+    window.tmdAndroidWakeError = (code) => {
+      const key = String(code || "");
+      const messages = {
+        permission: "لم يُسمح للميكروفون. اسمح به من إعدادات الهاتف ثم شغّل النداء مرة أخرى.",
+        unsupported: "خدمة التعرف على الكلام غير متاحة على هذا الهاتف. استخدم زر «تحدث مع آسو».",
+        busy: "الميكروفون مشغول الآن. أغلق التطبيق الذي يستخدمه ثم أعد المحاولة."
+      };
+      if (key === "permission" || key === "unsupported") setWake(false, { silent: true });
+      pushError(messages[key] || "تعذّر تشغيل نداء آسو.");
+    };
+  }
+
+  bindWakeBridge();
+
+  /* ميكروفون واحد: إذا فتحت صفحة المحادثة ميكروفونها يتوقف نداء الفقاعة مؤقتًا */
+  window.addEventListener("aso:microphone", (event) => {
+    const detail = (event && event.detail) || {};
+    if (detail.owner === "bubble") return;
+    if (detail.active) {
+      if (state.wakeMode === "web") stopWebWake();
+    } else if (state.wake && state.wakeMode === "web" && !wakePausedForSpeech && !wakeRec) {
+      startWebWake();
+    }
+  });
+
   function toggleMic() {
     stopSpeaking();
+    clearWakeArm();
+    wakePrepareAudio();
     if (androidBridge && typeof androidBridge.startVoiceInput === "function") {
       try {
         state.listening = true;
+        pauseWakeForSpeech();
         el.micBtn.classList.add("is-rec");
         syncEdgeAura();
         setStatus("تحدّث الآن…");
@@ -1164,6 +1504,7 @@
      إن كان سؤالٌ وسيطٌ لمهمة هاتف جاريًا، يجيب الصوتُ على ذلك السؤال نفسه. */
   window.tmdAndroidVoiceResult = (text) => {
     stopListening();
+    clearWakeArm();
     const clean = String(text || "").trim();
     if (!clean) {
       setStatus(pinnedLabel());
@@ -2082,6 +2423,7 @@
   function closeWin() {
     state.open = false;
     state.bursting = false;
+    clearWakeArm();
     if (openFocusTimer) {
       clearTimeout(openFocusTimer);
       openFocusTimer = null;
@@ -2254,6 +2596,7 @@
   });
 
   el.micBtn.addEventListener("click", toggleMic);
+  el.wakeBtn?.addEventListener("click", () => setWake(!state.wake));
   el.speakBtn.addEventListener("click", () => {
     state.speak = !state.speak;
     el.speakBtn.classList.toggle("is-active", state.speak);
@@ -2327,6 +2670,19 @@
     state.liveAutoWatch = prefs.liveAutoWatch !== false;
     state.phoneWanted = prefs.phoneWanted !== false;
     state.locationWanted = prefs.locationWanted === true;
+    /* The native engine may reopen the microphone by itself after a restart;
+       the browser requires a tap, so the web ear always waits for the switch. */
+    const nativeWake = wakeNativeBridge();
+    const canResumeWake = prefs.wake === true && nativeWake && wakeAvailable()
+      && typeof nativeWake.canListenForWake === "function" && nativeWake.canListenForWake();
+    if (canResumeWake) {
+      // The permission and the recognizer are already there: resume silently.
+      // Otherwise the switch waits for a tap, so no permission screen jumps up
+      // by itself when the app restarts.
+      setWake(true, { silent: true });
+    } else {
+      paintWake();
+    }
     updateLocationButton();
     el.speakBtn.classList.toggle("is-active", state.speak);
     const speakSpan = el.speakBtn.querySelector("span");
@@ -2427,6 +2783,11 @@
     isProPlan() { return plan.isPro(); },
     speak,
     stopSpeaking,
+    setWake,
+    isWake() { return state.wake; },
+    wakeLanguage() { return wakeLang; },
+    wakeAvailable,
+    handleWakeText,
     state,
     _test: {
       auraLogoSVG,
@@ -2436,10 +2797,13 @@
       hideAnalysis,
       signatureFromRGBA,
       signatureDiffPercent,
+      setWake,
+      paintWake,
       currentAuraMode,
       syncEdgeAura,
       destroy() {
         stopShare();
+        try { setWake(false, { silent: true }); } catch (e) { /* تجاهل */ }
         closeWin();
         if (channel) {
           try { channel.close(); } catch (e) { /* تجاهل */ }

@@ -12,6 +12,7 @@ on:
       - 'floating-assistant.css'
       - 'phone-agent.js'
       - 'command-engine.js'
+      - 'aso-wake.js'
       - 'images/aso-bubble-icon.svg'
       - 'images/aura-bubble-logo.svg'
       - '.github/workflows/android-apk.yml'
@@ -56,12 +57,32 @@ jobs:
               -dname "CN=Aso AI APK, OU=Android, O=Aso AI, L=Internet, ST=NA, C=NA"
           fi
       - name: Build installable APKs
-        run: gradle assembleRelease --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleRelease --stacktrace 2>&1 | tee build.log
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android-app/release.keystore
           ANDROID_KEYSTORE_PASSWORD: aso-ai-apk
           ANDROID_KEY_ALIAS: asoai
           ANDROID_KEY_PASSWORD: aso-ai-apk
+      # عند فشل البناء: تُعرض أهم أسطر الخطأ كتعليقات على الفحص (تظهر في واجهة GitHub
+      # وفي Actions API) ويُرفع السجل كاملًا كملف.
+      - name: Report Gradle errors
+        if: failure()
+        run: |
+          grep -nE "^e: |error:|ERROR|FAILURE:|Caused by:|Execution failed|What went wrong|> Task .* FAILED" build.log \
+            | head -25 \
+            | sed 's/::/:/g' \
+            | while IFS= read -r line; do
+                echo "::error title=Gradle build::${line}"
+              done
+      - name: Upload Gradle build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: android-app/build.log
+          retention-days: 3
       - name: Place APKs at the direct-download paths
         run: |
           cp app/build/outputs/apk/standard/release/app-standard-release.apk ../TMD-AI.apk

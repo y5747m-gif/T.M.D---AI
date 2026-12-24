@@ -1223,6 +1223,128 @@
   animation: tmd-live-pulse 1s ease-in-out infinite;
 }
 
+/* «تحدث مع آسو» — كبسولة ذهبية فحمية بنفس هوية الموقع، مع نداء «يلا يا آسو» */
+.tmd-talk-btn {
+  height: 42px;
+  gap: 9px;
+  padding: 0 13px 0 5px;
+  border: 1px solid transparent;
+  color: #F3E0A6;
+  background:
+    linear-gradient(#14120C, #14120C) padding-box,
+    conic-gradient(from 210deg, #6B531A, #C9A227 22%, #FFF1C4 34%, #C9A227 46%, #6B531A 68%, #6B531A) border-box;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.4),
+    0 0 16px rgba(201, 162, 39, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.tmd-talk-btn svg {
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 50%;
+  color: #14110A;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.58), transparent 36%),
+    linear-gradient(140deg, #F6E3AE, #C9A227 60%, #9C7A2A);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(255, 248, 219, 0.6);
+  flex: 0 0 auto;
+}
+
+.tmd-talk-btn__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.tmd-talk-btn__copy b {
+  color: currentColor;
+  font: 700 0.72rem/1.1 "Tajawal", sans-serif;
+}
+
+.tmd-talk-btn__copy i {
+  color: rgba(243, 224, 166, 0.62);
+  font: 600 0.5rem/1.1 "Inter", "Tajawal", sans-serif;
+  font-style: normal;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* أثناء الكتابة يبقى الزر أيقونة ذهبية أنيقة بدل أن يزاحم النص */
+.tmd-composer-dock:has(.tmd-mini__input:not(:placeholder-shown)) .tmd-talk-btn {
+  width: 42px;
+  padding: 0;
+}
+
+.tmd-composer-dock:has(.tmd-mini__input:not(:placeholder-shown)) .tmd-talk-btn__copy {
+  display: none;
+}
+
+.tmd-talk-btn:hover {
+  color: #FFF6DA;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.44),
+    0 0 24px rgba(232, 199, 102, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.tmd-talk-btn.is-rec {
+  color: #FFF6DA;
+  box-shadow:
+    0 0 26px rgba(232, 199, 102, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  animation: tmd-live-pulse 1.05s ease-in-out infinite;
+}
+
+/* نقطة ذهبية صغيرة تعني أن آسو ينتظر نداءه في الخلفية */
+.tmd-talk-btn.is-wake::after,
+.tmd-wake-toggle.is-active::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #E8C766;
+  box-shadow: 0 0 0 0 rgba(232, 199, 102, 0.55);
+  animation: tmd-wake-dot 1.9s ease-out infinite;
+}
+
+.tmd-wake-toggle.is-active {
+  color: #F3E0A6;
+  border-color: rgba(232, 199, 102, 0.5);
+  background: rgba(201, 162, 39, 0.2);
+}
+
+@keyframes tmd-wake-dot {
+  0% { box-shadow: 0 0 0 0 rgba(232, 199, 102, 0.55); }
+  100% { box-shadow: 0 0 0 7px rgba(232, 199, 102, 0); }
+}
+
+/* على الهاتف تبقى الكبسولة الذهبية أيقونة أنيقة حتى لا تزاحم الكتابة */
+@media (max-width: 479px) {
+  .tmd-talk-btn {
+    width: 42px;
+    padding: 0;
+  }
+
+  .tmd-talk-btn__copy {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tmd-talk-btn,
+  .tmd-talk-btn::after,
+  .tmd-wake-toggle::after {
+    animation: none !important;
+  }
+}
+
 .tmd-mini__send {
   width: 40px;
   height: 40px;

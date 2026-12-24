@@ -11,7 +11,19 @@
    ========================================================== */
 
 (function (root) {
-  const LANG = "ar-SA";
+  /* The wake phrase lives in aso-wake.js so the site and the phone bubble match
+     exactly the same Arabic and English spellings. */
+  const Wake = (typeof module === "object" && module.exports && typeof require === "function")
+    ? require("./aso-wake.js")
+    : root.AsoWake;
+  if (!Wake) {
+    if (root.console) root.console.warn("Aso voice: aso-wake.js is missing, so the microphone stays off.");
+    return;
+  }
+
+  const LANG = Wake.ARABIC;
+  const ENGLISH = Wake.ENGLISH;
+  const { normalizeWord, findWake, isGoodbye } = Wake;
   const CONFIRM_MS = 320;      // a half-heard word can look like the name: «أوكي أسوّي لك…»
   const SETTLE_MS = 900;       // a breath in the middle of a request is not its end
   const STALE_MS = 2600;       // some browsers never mark a result as final
@@ -21,52 +33,6 @@
   const RETRY_MAX_MS = 30000;
 
   /* ---------- What was said ---------- */
-
-  function normalizeWord(word) {
-    return String(word)
-      .normalize("NFKC")
-      .toLowerCase()
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-      .replace(/[أإآٱ]/g, "ا")
-      .replace(/ى/g, "ي")
-      .replace(/[^\p{L}\p{N}]/gu, "");
-  }
-
-  // The spellings come from what Chrome really returned for these phrases:
-  // «يلا يا اسو», «يلا يا اوسو», «اوكي اسو», «اوكي هي اسو» and, for an English
-  // "Okay Aso", «اوكي ياسو» and «اوكي يا سو».
-  const CALL = "(?:يا?ل+(?:ا+|ه)|يا الله|او ?ك(?:ي+ه?|اي)?|yall?ah?|ok|okay|okey)";
-  const NAME = "(?:(?:هي|يه|ها) )?(?:يا ?(?:او|ا|و)?سو+|(?:او|ا)سو+|(?:ya )?as[ou]+)";
-  const WAKE = new RegExp(`(?:^| )${CALL} ${NAME}(?= |$)`, "g");
-
-  /** The request that follows the last wake phrase, or null when there is none. */
-  function findWake(text) {
-    const words = String(text || "").split(/\s+/).filter(Boolean);
-    const kept = [];
-    let line = "";
-    words.forEach((word, index) => {
-      const plain = normalizeWord(word);
-      if (!plain) return;
-      line += (line ? " " : "") + plain;
-      kept.push({ index, end: line.length });
-    });
-
-    let end = -1;
-    for (const match of line.matchAll(WAKE)) end = match.index + match[0].length;
-    if (end < 0) return null;
-
-    const last = kept.find((word) => word.end >= end);
-    return { rest: words.slice(last.index + 1).join(" ").replace(/^[\s،,.!؟?:؛-]+/, "") };
-  }
-
-  const GOODBYE = new Set([
-    "خلاص", "خلاص اسو", "خلاص يا اسو", "خلاص شكرا", "كفايه", "كفاية", "مع السلامه", "مع السلامة",
-    "شكرا", "شكرا اسو", "شكرا يا اسو", "الغاء", "اقفل", "stop"
-  ]);
-
-  function isGoodbye(text) {
-    return GOODBYE.has(String(text).split(/\s+/).map(normalizeWord).filter(Boolean).join(" "));
-  }
 
   /** The reply as it should be read aloud: no code, links, markup or emoji. */
   function speechText(text, limit = 900) {
@@ -116,8 +82,10 @@
     speaks = () => true,
     continuous = true,
     clock = root,
+    language = LANG,
     onChange = () => {},
     onWake = () => {},
+    onLanguage = () => {},
     onProblem = () => {}
   }) {
     let phase = "off";
@@ -126,6 +94,9 @@
     let ready = false;    // the browser confirmed that the microphone is on
     let text = "";
     let note = "";
+    // Arabic by default; it follows the script of what is actually said, so an
+    // English "Okay Asu …" keeps being listened to in English afterwards.
+    let lang = language === ENGLISH ? ENGLISH : LANG;
     let turn = 0;         // raised whenever an answer that is still on its way is no longer wanted
     let failures = 0;
     const timers = {};
@@ -135,7 +106,7 @@
       timers[name] = clock.setTimeout(() => { timers[name] = 0; run(); }, ms);
     };
     const drop = (...names) => names.forEach((name) => { clock.clearTimeout(timers[name]); timers[name] = 0; });
-    const view = () => ({ phase, wake, ready, text, note, trouble: phase === "wake" && failures > 1 });
+    const view = () => ({ phase, wake, ready, text, note, lang, trouble: phase === "wake" && failures > 1 });
     const emit = () => onChange(view());
 
     function closeEar() {
@@ -151,7 +122,7 @@
       const rec = new Recognition();
       const mine = { rec, from: 0, picks: [], woke: false, heard: false, error: "", at: clock.Date.now() };
       ear = mine;
-      rec.lang = LANG;
+      rec.lang = lang;
       rec.continuous = continuous;
       rec.interimResults = true;
       rec.maxAlternatives = 4;
@@ -185,6 +156,18 @@
       ear = null;
       ready = false;
 
+      // A device without an Arabic speech model still hears "Okay Asu" and
+      // "Yalla ya Asu" in English, so the conversation switches instead of dying.
+      if (mine.error === "language-not-supported" && lang !== ENGLISH) {
+        lang = ENGLISH;
+        onLanguage(lang);
+        if (phase === "listening" && text) { submit(); return; }
+        if (phase === "listening" || phase === "wake") {
+          if (allowed()) wait("restart", RESTART_MS, openEar);
+          emit();
+          return;
+        }
+      }
       if (["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"].includes(mine.error)) {
         problem(mine.error);
         return;
@@ -233,12 +216,18 @@
         mine.from = results.length;
         return;
       }
-      const found = findWake(transcript(mine, results));
+      const line = transcript(mine, results);
+      const found = findWake(line);
       if (!found) {
         drop("confirm");
         // The last finished result stays: «يلا» and «يا آسو» can arrive separately.
         if (results[results.length - 1].isFinal) mine.from = results.length - 1;
         return;
+      }
+      const heardIn = Wake.learnedLanguage(line, lang);
+      if (heardIn !== lang) {
+        lang = heardIn;
+        onLanguage(lang);
       }
       if (found.rest || findWake(transcript(mine, results, true))) {
         wakeUp(mine);
@@ -372,10 +361,19 @@
       }
     }
 
-    return { talk, finish, act, setWake, refresh, view };
+    /** Used by the page when the stored language is cleared. */
+    function setLanguage(next) {
+      const value = next === ENGLISH ? ENGLISH : LANG;
+      if (value === lang) return;
+      lang = value;
+      if (phase === "wake") openEar();
+      emit();
+    }
+
+    return { talk, finish, act, setWake, refresh, view, setLanguage };
   }
 
-  const helpers = { findWake, isGoodbye, speechText, speechPieces, createVoice };
+  const helpers = { findWake, isGoodbye, speechText, speechPieces, createVoice, LANG, ENGLISH };
   if (typeof module === "object" && module.exports) {
     module.exports = helpers;
     return;
@@ -384,7 +382,7 @@
   /* ---------- The page ---------- */
 
   const byId = (id) => document.getElementById(id);
-  const STORE = { wake: "tmd_wake_phrase", speak: "tmd_voice_replies" };
+  const STORE = { wake: "tmd_wake_phrase", speak: "tmd_voice_replies", lang: "tmd_voice_lang" };
   const load = (key) => { try { return window.localStorage.getItem(key); } catch (_) { return null; } };
   const save = (key, value) => { try { window.localStorage.setItem(key, value); } catch (_) { /* Private mode. */ } };
 
@@ -393,7 +391,7 @@
     "not-allowed": "الميكروفون غير مسموح لهذا الموقع. اسمح به من أيقونة القفل بجانب العنوان ثم أعد المحاولة.",
     "service-not-allowed": "المتصفح أوقف خدمة التعرف على الكلام في هذه الصفحة. افتح الموقع في نافذة مستقلة.",
     "audio-capture": "لم أجد ميكروفونًا. وصّل واحدًا ثم أعد المحاولة.",
-    "language-not-supported": "التعرف على الكلام في هذا المتصفح لا يدعم العربية.",
+    "language-not-supported": "التعرف على الكلام في هذا المتصفح لا يدعم العربية ولا الإنجليزية.",
     network: "تعذر الوصول إلى خدمة التعرف على الكلام في متصفحك. تحقق من الاتصال، أو جرّب Chrome أو Edge."
   };
 
@@ -441,7 +439,7 @@
         stopNow = () => { stopped = true; };
         const arabic = (line.match(/[\u0600-\u06FF]/g) || []).length;
         const latin = (line.match(/[A-Za-z]/g) || []).length;
-        const lang = arabic * 2 >= latin ? LANG : "en-US";
+        const lang = arabic * 2 >= latin ? LANG : ENGLISH;
         const all = await voices();
         const known = all.filter((voice) => voice.lang.toLowerCase().startsWith(lang.slice(0, 2)));
         // With no voice for the language the browser would read nonsense or nothing.
@@ -553,7 +551,11 @@
       speaks: () => load(STORE.speak) !== "0",
       // Android repeats finished words when a session is continuous.
       continuous: !android,
+      language: load(STORE.lang) === ENGLISH ? ENGLISH : LANG,
       onChange: render,
+      // The chat follows the language the user actually speaks: Arabic, English,
+      // or a mix — so "Okay Asu, summarize this" is heard in English next time.
+      onLanguage: (lang) => save(STORE.lang, lang),
       onWake() {
         chime.play();
         const settings = byId("modalBackdrop");
@@ -625,22 +627,38 @@
         }
         lastText = view.text;
       }
+      // One microphone at a time: the phone bubble stops listening for the wake
+      // phrase while this conversation owns the microphone.
+      if (opening) window.dispatchEvent(new CustomEvent("aso:microphone", { detail: { active: true, owner: "chat" } }));
+      if (closing) window.dispatchEvent(new CustomEvent("aso:microphone", { detail: { active: false, owner: "chat" } }));
       if (opening && hadFocus) closeButton.focus({ preventScroll: true });
       if (closing && hadFocus) talkButton.focus({ preventScroll: true });
 
       const on = view.wake;
       document.documentElement.dataset.asoWake = on ? "on" : "off";
+      document.documentElement.dataset.asoVoiceLang = view.lang === ENGLISH ? "en" : "ar";
       if (wakeToggle) wakeToggle.checked = on;
+
+      // The button says what it is doing, in both languages.
+      const busy = view.phase === "thinking" || view.phase === "speaking";
+      talkButton.dataset.state = open ? view.phase : on ? "wake" : "idle";
+      talkButton.setAttribute("aria-pressed", open ? "true" : "false");
+      talkButton.setAttribute("aria-label", open
+        ? view.phase === "listening" ? "آسو يسمعك الآن — اضغط للإرسال أو الإنهاء"
+          : busy ? "آسو يعمل — اضغط للمقاطعة"
+            : "محادثة صوتية مع آسو"
+        : "تحدث مع آسو — Talk to Asu");
       if (hint) {
         const live = view.phase === "wake" && view.ready;
         hint.dataset.state = !on ? "off" : view.trouble ? "trouble" : live || open ? "on" : "paused";
         hint.setAttribute("aria-checked", on ? "true" : "false");
         hint.querySelector("[data-wake-label]").textContent = !on
-          ? "نداء «يلا يا آسو»"
-          : view.trouble ? "تعذر الاستماع، أعيد المحاولة" : "أسمع «يلا يا آسو»";
+          ? "نداء «يلا يا آسو» · Yalla ya Asu"
+          : view.trouble ? "تعذر الاستماع، أعيد المحاولة"
+            : view.lang === ENGLISH ? "Listening for “Okay Asu”" : "أسمع «يلا يا آسو»";
         hint.title = on
-          ? "الميكروفون مفتوح وينتظر «يلا يا آسو» أو «أوكي آسو». اضغط للإيقاف."
-          : "اضغط ليبدأ آسو عندما تناديه: «يلا يا آسو» أو «أوكي آسو».";
+          ? "الميكروفون مفتوح وينتظر «يلا يا آسو» أو «أوكي آسو» — أو Okay Asu / Yalla ya Asu. اضغط للإيقاف."
+          : "اضغط ليبدأ آسو عندما تناديه: «يلا يا آسو»، «أوكي آسو»، Okay Asu أو Yalla ya Asu.";
       }
     }
 
@@ -715,7 +733,10 @@
     });
     document.addEventListener("visibilitychange", voice.refresh);
     window.addEventListener("aso:microphone", (event) => {
-      otherMicrophone = Boolean(event.detail && event.detail.active);
+      const detail = (event && event.detail) || {};
+      // Its own announcements are not another microphone.
+      if (detail.owner === "chat") return;
+      otherMicrophone = Boolean(detail.active);
       voice.refresh();
     });
     new MutationObserver(voice.refresh).observe(page, { attributes: true, attributeFilter: ["hidden"] });
@@ -730,7 +751,14 @@
         .catch(() => { /* Stays off until the user presses the button. */ });
     }
 
-    window.AsoVoice = { talk: voice.talk, stop: voice.finish, setWake: switchWake, view: voice.view };
+    window.AsoVoice = {
+      talk: voice.talk,
+      stop: voice.finish,
+      setWake: switchWake,
+      view: voice.view,
+      language: () => voice.view().lang,
+      setLanguage: voice.setLanguage
+    };
   }
 
   mount();
