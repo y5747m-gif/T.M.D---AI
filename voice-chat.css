@@ -404,6 +404,8 @@
   }
 
   .input-area::placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

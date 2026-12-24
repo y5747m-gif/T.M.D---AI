@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq pulseaudio pulseaudio-utils ffmpeg xvfb
+          sudo apt-get install -y -qq pulseaudio pulseaudio-utils ffmpeg xvfb speech-dispatcher speech-dispatcher-espeak-ng espeak-ng
           python3 -m venv /tmp/v && /tmp/v/bin/pip -q install gTTS
           npm i --no-save --silent playwright-core
       - name: Speech files
@@ -31,5 +31,6 @@ jobs:
           pactl load-module module-remap-source master=virt.monitor source_name=mic source_properties=device.description=Mic
           pactl set-default-sink virt; pactl set-default-source mic; pactl info | tail -4
           Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2
+          mkdir -p ~/.config/speech-dispatcher; spd-say -l ar -w 'مرحبا' && echo spoke || echo no-speech-dispatcher; spd-say -L | grep -i ' ar' | head -3
           PORT=3111 node dev-server.js >/tmp/site.log 2>&1 & sleep 2
           DISPLAY=:9 node .github/voice-probe/probe.mjs || echo "::error title=page::failed"
