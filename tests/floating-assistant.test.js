@@ -513,8 +513,8 @@ test("56dp circular bubble, Aso branding, and Control-first download are enforce
   assert.match(gradle, /versionCode = 8/);
 
   const landing = read("assistant.html");
-  assert.match(landing, /id="downloadApkBtn" href="\/TMD-AI-Control\.apk"/, "primary download is the full Control version");
-  assert.match(landing, /id="downloadStandardApkBtn" href="\/TMD-AI\.apk"/, "standard chat+live version stays as secondary download");
+  assert.match(landing, /id="downloadApkBtn" href="\/Aso-AI-Control\.apk"/, "primary download is the full Control version");
+  assert.match(landing, /id="downloadStandardApkBtn" href="\/Aso-AI\.apk"/, "standard chat+live version stays as secondary download");
 });
 
 test("CSS and Android native sources enforce 100% transparent background, edge aura, and APK assets", () => {
@@ -786,8 +786,8 @@ test("in-app updates notify once, verify the APK, and install over the existing 
 
   const builder = read("scripts/android-update-manifest.py");
   assert.match(builder, /sha256/);
-  assert.match(builder, /TMD-AI-Control\.apk/);
-  assert.match(builder, /TMD-AI\.apk/);
+  assert.match(builder, /Aso-AI-Control\.apk/);
+  assert.match(builder, /Aso-AI\.apk/);
 
   const workflow = read(".github/workflows/android-apk.yml");
   assert.match(workflow, /android-update\.json/, "CI must publish the manifest with the APKs");
@@ -802,7 +802,7 @@ test("the published update manifest matches the committed APKs byte for byte", (
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
   assert.equal(manifest.versionCode, 8);
   assert.match(manifest.versionName, /^2\.4\.0/);
-  for (const [edition, name] of [["control", "TMD-AI-Control.apk"], ["standard", "TMD-AI.apk"]]) {
+  for (const [edition, name] of [["control", "Aso-AI-Control.apk"], ["standard", "Aso-AI.apk"]]) {
     const bytes = fs.readFileSync(path.join(ROOT, name));
     const entry = manifest.apk[edition];
     assert.equal(entry.url, `https://t-m-d-ai.vercel.app/${name}`);

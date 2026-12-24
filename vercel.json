@@ -23,9 +23,21 @@
       "destination": "/assistant.html"
     }
   ],
-  "headers": [
+  "redirects": [
     {
       "source": "/TMD-AI.apk",
+      "destination": "/Aso-AI.apk",
+      "permanent": true
+    },
+    {
+      "source": "/TMD-AI-Control.apk",
+      "destination": "/Aso-AI-Control.apk",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/Aso-AI.apk",
       "headers": [
         {
           "key": "Content-Type",
@@ -33,7 +45,7 @@
         },
         {
           "key": "Content-Disposition",
-          "value": "attachment; filename=\"TMD-AI.apk\""
+          "value": "attachment; filename=\"Aso-AI.apk\""
         },
         {
           "key": "Cache-Control",
@@ -42,7 +54,7 @@
       ]
     },
     {
-      "source": "/TMD-AI-Control.apk",
+      "source": "/Aso-AI-Control.apk",
       "headers": [
         {
           "key": "Content-Type",
@@ -50,7 +62,7 @@
         },
         {
           "key": "Content-Disposition",
-          "value": "attachment; filename=\"TMD-AI-Control.apk\""
+          "value": "attachment; filename=\"Aso-AI-Control.apk\""
         },
         {
           "key": "Cache-Control",

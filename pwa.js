@@ -232,7 +232,7 @@
           <button class="pwa-install-primary" type="button" data-pwa-action>${ICONS.download}<span data-pwa-action-label>تثبيت الآن</span></button>
           <button class="pwa-install-secondary" type="button" data-pwa-copy>${ICONS.link}<span>نسخ الرابط</span></button>
         </div>
-        <p class="pwa-install-apk" data-pwa-apk-wrap style="margin:12px 0 0;text-align:center;display:none"><a href="/TMD-AI-Control.apk" download="TMD-AI-Control.apk" data-pwa-apk-link style="color:#e8c766;font-size:13px;font-weight:700;text-decoration:none">أو تنزيل Aso AI الكاملة لأندرويد: تحكم + شات + بث مباشر (TMD-AI-Control.apk)</a></p>
+        <p class="pwa-install-apk" data-pwa-apk-wrap style="margin:12px 0 0;text-align:center;display:none"><a href="/Aso-AI-Control.apk" download="Aso-AI-Control.apk" data-pwa-apk-link style="color:#e8c766;font-size:13px;font-weight:700;text-decoration:none">أو تنزيل Aso AI الكاملة لأندرويد: تحكم + شات + بث مباشر (Aso-AI-Control.apk)</a></p>
         <p class="pwa-install-note">${ICONS.lock}<span>التثبيت مجاني وبدون حساب — لا يتم تخزين أي مفاتيح API داخل التطبيق.</span></p>
 
         <div class="pwa-success" data-pwa-success hidden>

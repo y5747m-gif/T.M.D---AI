@@ -49,8 +49,8 @@ const NEVER_CACHE_PREFIXES = [
 const NEVER_CACHE_PATHS = [
   "/dedication-letter.enc.json",
   "/soul-dedication.enc.json",
-  "/TMD-AI.apk",
-  "/TMD-AI-Control.apk",
+  "/Aso-AI.apk",
+  "/Aso-AI-Control.apk",
   "/aso_desktop-1.0.0-py3-none-any.whl",
   "/desktop-agent/install.ps1"
 ];

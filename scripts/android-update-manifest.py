@@ -5,7 +5,7 @@
 
     python3 scripts/android-update-manifest.py \
         --version-code 8 --version-name 2.4.0 \
-        --control TMD-AI-Control.apk --standard TMD-AI.apk \
+        --control Aso-AI-Control.apk --standard Aso-AI.apk \
         --output android-update.json
 
 البيان لا يحتوي أي بيانات مستخدم، ويعتمد على HTTPS + SHA-256 + توقيع APK
@@ -52,8 +52,8 @@ def main():
     parser = argparse.ArgumentParser(description="build android-update.json")
     parser.add_argument("--version-code", type=int, required=True)
     parser.add_argument("--version-name", required=True)
-    parser.add_argument("--control", default=os.path.join(ROOT, "TMD-AI-Control.apk"))
-    parser.add_argument("--standard", default=os.path.join(ROOT, "TMD-AI.apk"))
+    parser.add_argument("--control", default=os.path.join(ROOT, "Aso-AI-Control.apk"))
+    parser.add_argument("--standard", default=os.path.join(ROOT, "Aso-AI.apk"))
     parser.add_argument("--output", default=os.path.join(ROOT, "android-update.json"))
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--note", action="append", default=[])
@@ -72,8 +72,8 @@ def main():
         "publishedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "notes": notes,
         "apk": {
-            "control": apk_entry(args.base_url, "TMD-AI-Control.apk", args.control),
-            "standard": apk_entry(args.base_url, "TMD-AI.apk", args.standard),
+            "control": apk_entry(args.base_url, "Aso-AI-Control.apk", args.control),
+            "standard": apk_entry(args.base_url, "Aso-AI.apk", args.standard),
         },
     }
 
