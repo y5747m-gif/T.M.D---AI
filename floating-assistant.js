@@ -1111,7 +1111,13 @@
     return recognition;
   }
 
+  /* ميكروفون واحد في كل مرة: صفحة المحادثة توقف انتظار النداء ما دام هذا يعمل */
+  function announceMicrophone(active) {
+    window.dispatchEvent(new CustomEvent("aso:microphone", { detail: { active } }));
+  }
+
   function stopListening() {
+    announceMicrophone(false);
     state.listening = false;
     el.micBtn.classList.remove("is-rec");
     if (!state.busy) setStatus(pinnedLabel());
@@ -1142,6 +1148,7 @@
       try { rec.stop(); } catch (e) { /* تجاهل */ }
       return;
     }
+    announceMicrophone(true);
     try {
       rec.start();
     } catch (e) {

@@ -232,7 +232,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(self), camera=(), payment=()"
+          "value": "geolocation=(self), microphone=(self), camera=(), payment=()"
         },
         {
           "key": "Content-Security-Policy",

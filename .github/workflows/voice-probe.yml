@@ -2,7 +2,7 @@ name: Voice probe
 on:
   push:
     branches: ['arena/**']
-    paths: ['.github/workflows/voice-probe.yml', '.github/voice-probe/**']
+    paths: ['.github/workflows/voice-probe.yml', '.github/voice-probe/**', 'voice-chat.js']
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -31,4 +31,5 @@ jobs:
           pactl load-module module-remap-source master=virt.monitor source_name=mic source_properties=device.description=Mic
           pactl set-default-sink virt; pactl set-default-source mic; pactl info | tail -4
           Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2
-          for l in ar-EG ar-SA en-US; do DISPLAY=:9 node .github/voice-probe/probe.mjs $l || echo "::error title=probe $l::failed"; done
+          PORT=3111 node dev-server.js >/tmp/site.log 2>&1 & sleep 2
+          DISPLAY=:9 node .github/voice-probe/probe.mjs || echo "::error title=page::failed"

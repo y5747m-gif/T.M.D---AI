@@ -1,36 +1,44 @@
 import { chromium } from "playwright-core";
-import { createServer } from "node:http";
-import { execFileSync, spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
-const lines = JSON.parse(readFileSync(new URL("./lines.json", import.meta.url)));
-const server = createServer((_, r) => { r.setHeader("Content-Type", "text/html; charset=utf-8"); r.end("<!doctype html><title>probe</title>"); }).listen(8099);
-const browser = await chromium.launch({ channel: "chrome", headless: false, args: ["--use-fake-ui-for-media-stream", "--no-first-run"] });
-const context = await browser.newContext({ permissions: ["microphone"], baseURL: "http://localhost:8099" });
+import { execFileSync } from "node:child_process";
+const browser = await chromium.launch({ channel: "chrome", headless: false, args: ["--no-first-run"] });
+const context = await browser.newContext({ permissions: ["microphone"], viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
 const page = await context.newPage();
-await page.goto("http://localhost:8099/");
-const out = [];
-for (const lang of process.argv.slice(2)) {
-  for (const [name, text] of Object.entries(lines)) {
-    await page.evaluate((lang) => {
-      window.log = []; const t0 = performance.now();
-      const r = window.r = new webkitSpeechRecognition();
-      r.lang = lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 4;
-      const at = () => ((performance.now() - t0) / 1000).toFixed(1);
-      r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; window.log.push([at(), x.isFinal ? "F" : "i", ...[...x].map((a) => a.transcript + (x.isFinal ? `(${a.confidence.toFixed(2)})` : ""))]); } };
-      r.onerror = (e) => window.log.push([at(), "E", e.error, e.message]);
-      return new Promise((done) => { r.onstart = done; r.start(); setTimeout(done, 4000); });
-    }, lang);
-    await page.waitForTimeout(500);
-    execFileSync("paplay", ["--device=virt", `/tmp/say/${name}.wav`]);
-    await page.waitForTimeout(3000);
-    const log = await page.evaluate(() => { window.r.abort(); return window.log; });
-    const finals = log.filter((x) => x[1] !== "i").map((x) => `${x[0]}s ${x.slice(1).join(" | ")}`);
-    const interim = [...new Set(log.filter((x) => x[1] === "i").map((x) => x[2]))];
-    out.push(`[${lang}] ${text}\n    final: ${finals.join(" // ")}\n    interim: ${interim.join(" > ")}`);
-    await page.waitForTimeout(400);
-  }
-}
-const say = (title, body) => console.log(`::notice title=${title}::${body.replace(/%/g, "%25").replace(/\r/g, "").replace(/\n/g, "%0A")}`);
-say(`probe ${process.argv.slice(2)}`, out.join("\n").slice(0, 60000));
+const sent = [], out = [];
+page.on("pageerror", (e) => out.push(`PAGE ERROR ${e.message}`));
+await page.route("**/api/chat", async (r) => {
+  const m = r.request().postDataJSON().messages.at(-1).content; sent.push(typeof m === "string" ? m : JSON.stringify(m));
+  await new Promise((d) => setTimeout(d, 600));
+  await r.fulfill({ json: { ok: true, reply: "هذا رد تجريبي من آسو.", model: "openai/gpt-oss-120b", provider: "groq" } });
+});
+await page.addInitScript(() => {
+  window.heard = []; const S = window.webkitSpeechRecognition; const start = S.prototype.start;
+  S.prototype.start = function () { this.addEventListener("result", (e) => { const x = e.results[e.results.length - 1]; if (x.isFinal) window.heard.push([...x].map((a) => a.transcript).join(" | ")); }); this.addEventListener("error", (e) => window.heard.push("E:" + e.error)); return start.call(this); };
+});
+await page.goto("http://localhost:3111/");
+await page.waitForTimeout(2500);
+await page.evaluate(() => document.querySelector("[data-open-app]").click());
+await page.waitForTimeout(1500);
+const view = () => page.evaluate(() => ({ ...window.AsoVoice.view(), door: document.querySelector(".idle-shutter")?.dataset.state }));
+const until = async (test, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await view(); if (test(v)) return ((Date.now() - t) / 1000).toFixed(1) + "s"; await page.waitForTimeout(100); } return `TIMEOUT ${JSON.stringify(await view())}`; };
+const play = (n) => execFileSync("paplay", ["--device=virt", `/tmp/say/${n}.wav`]);
+const step = async (name, run) => { const before = sent.length; await page.evaluate(() => { window.heard.length = 0; }); let r; try { r = await run(); } catch (e) { r = "FAIL " + e.message; } out.push(`${name}\n    ${r}\n    sent: ${JSON.stringify(sent.slice(before))}\n    heard: ${JSON.stringify(await page.evaluate(() => window.heard))}\n    now: ${JSON.stringify(await view())}`); };
+const isWake = (v) => v.phase === "wake" && v.ready;
+
+await step("1 turn the phrase on", async () => { await page.click("#wakeQuickHint"); await page.click("#voiceConsentYes"); return "waiting after " + await until(isWake); });
+for (const n of ["b1", "b2", "b3", "b4"]) await step(`2 other talk ${n}`, async () => { play(n); await page.waitForTimeout(2500); return ""; });
+await step("3 phrase and request together (a2)", async () => { play("a2"); return "asked after " + await until((v) => v.phase !== "wake" && sent.length === 1) + ", listening after " + await until((v) => v.phase === "listening" && v.ready); });
+await step("4 second question without the phrase (c1)", async () => { play("c1"); return "asked after " + await until(() => sent.length === 2) + ", listening after " + await until((v) => v.phase === "listening" && v.ready); });
+await step("5 goodbye (c2)", async () => { play("c2"); return "waiting after " + await until(isWake); });
+await step("6 door down, phrase alone lifts it (a1)", async () => { const down = await until((v) => v.door === "closed", 30000); play("a1"); return `door down after ${down}, listening ${await until((v) => v.phase === "listening")}, door open ${await until((v) => v.door === "open")}`; });
+await step("7 then the request (c1)", async () => { play("c1"); return "asked after " + await until(() => sent.length === 3) + ", listening after " + await until((v) => v.phase === "listening" && v.ready); });
+await step("8 silence closes it", async () => "waiting after " + await until(isWake, 40000));
+await step("9 phrase in the middle of talk (c3)", async () => { play("c3"); return "asked after " + await until(() => sent.length === 4); });
+await step("10 close button", async () => { await until((v) => v.phase === "listening"); await page.click("#voiceClose"); return "waiting after " + await until(isWake); });
+await step("11 okay aso (a4)", async () => { play("a4"); return "asked after " + await until(() => sent.length === 5); });
+await step("12 english Okay Aso (e1)", async () => { await until((v) => v.phase === "listening"); await page.click("#voiceClose"); await until(isWake); play("e1"); return "listening after " + await until((v) => v.phase === "listening", 6000); });
+await step("13 the button, phrase on (c1)", async () => { if ((await view()).phase !== "wake") await page.click("#voiceClose"); await until(isWake); await page.click("#talkButton"); const ready = await until((v) => v.phase === "listening" && v.ready); const n = sent.length; play("c1"); return `ready ${ready}, asked after ` + await until(() => sent.length > n); });
+await step("14 phrase off closes the microphone", async () => { await until((v) => v.phase === "listening"); await page.click("#voiceClose"); await until(isWake); await page.click("#wakeQuickHint"); play("a1"); await page.waitForTimeout(2500); return ""; });
+await step("15 the button, phrase off (c1)", async () => { await page.click("#talkButton"); await until((v) => v.ready); const n = sent.length; play("c1"); return "asked after " + await until(() => sent.length > n); });
 console.log(out.join("\n"));
-await browser.close(); server.close();
+console.log(`::notice title=page::${out.join("\n").replace(/%/g, "%25").replace(/\n/g, "%0A")}`);
+await browser.close();
