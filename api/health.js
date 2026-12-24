@@ -1,4 +1,5 @@
 const { applyCors } = require('./_cors');
+const { getGroqApiKeys } = require('./_groq-keys');
 
 module.exports = function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -9,7 +10,7 @@ module.exports = function handler(req, res) {
     service: 'Aso AI (آسو إي آي) Online',
     status: 'Healthy',
     providers: {
-      groq: Boolean(String(process.env.GROQ_API_KEY || '').trim()),
+      groq: getGroqApiKeys().length > 0,
       minimax: Boolean(String(process.env.MINIMAX_API_KEY || '').trim()),
     },
   });

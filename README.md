@@ -82,6 +82,7 @@
 أضف في Vercel Environment Variables:
 
 1. `GROQ_API_KEY`
+   - `GROQ_API_KEY2` (اختياري): مفتاح Groq إضافي لمضاعفة الحصة والاحتياط. يوزّع الخادم الطلبات بالتدوير بين المفتاحين، وينتقل تلقائيًا إلى المفتاح الآخر عند نفاد الحصة (`429`) أو فشل مفتاح (`401` / `403` / خطأ شبكة) في الدردشة وتحليل الصور. يدعم أيضًا `GROQ_API_KEY3` وما بعده.
 2. `MINIMAX_API_KEY` (لتشغيل MiniMax M3) — ويُستحسن أن يكون لحسابه رصيد متاح، وإلا سيعيد `402 / 1008`
    وستتم الاستعانة بـ Groq تلقائيًا (يمكن تعطيل ذلك بـ `MINIMAX_GROQ_FALLBACK=false`)
 3. `PRO_PLAN_CODES` (**إلزامي لتشغيل MiniMax M3**) — أكواد اشتراك Aso Pro مفصولة بفواصل.
@@ -168,7 +169,7 @@ Aso Max Pro — MiniMax M3 (البرمجة والسياق الطويل)
 
 1. **الشحن:** سجّل الدخول إلى [platform.minimax.io](https://platform.minimax.io) ← Account / Billing ← **Recharge** أو فعّل خطة Token Plan، ثم أعد إرسال الرسالة.
 2. **نوع المفتاح:** تأكد أنك تستخدم المفتاح الصحيح — مفتاح الدفع حسب الاستخدام (API Key) يحتاج رصيدًا، ومفتاح الاشتراك (Token Plan Subscription Key) يعمل بنافذة استخدام متجددة. حدّث `MINIMAX_API_KEY` في Vercel ثم اضغط **Redeploy**.
-3. **التحويل التلقائي إلى Groq (مفعّل افتراضيًا):** عندما يرجع MiniMax الخطأ `402` أو الرمز `1008` وكان `GROQ_API_KEY` موجودًا، يحوّل الخادم الطلب تلقائيًا إلى Groq ويعيد الرد مع تنبيه واضح في المحادثة: «رصيد MiniMax غير كافٍ (1008)، لذلك تم تحويل هذا الطلب تلقائيًا إلى Groq ...». بهذه الطريقة يبقى الموقع يعمل ولا يعطّل الرصيدُ المنصة.
+3. **التحويل التلقائي إلى Groq (مفعّل افتراضيًا):** عندما يرجع MiniMax الخطأ `402` أو الرمز `1008` وكان `GROQ_API_KEY` أو `GROQ_API_KEY2` موجودًا، يحوّل الخادم الطلب تلقائيًا إلى Groq ويعيد الرد مع تنبيه واضح في المحادثة: «رصيد MiniMax غير كافٍ (1008)، لذلك تم تحويل هذا الطلب تلقائيًا إلى Groq ...». بهذه الطريقة يبقى الموقع يعمل ولا يعطّل الرصيدُ المنصة.
 4. **تعطيل التحويل:** إذا أردت أن يظهر خطأ الرصيد فقط دون تحويل، أضف المتغير `MINIMAX_GROQ_FALLBACK=false` في Vercel ثم أعد النشر.
 5. **حل فوري:** اختر من قائمة النماذج أي نموذج Groq (`Aso Core 120B` أو `Aso Fast 20B` أو `Aso Vision 27B`) لمواصلة العمل.
 
@@ -178,10 +179,10 @@ Aso Max Pro — MiniMax M3 (البرمجة والسياق الطويل)
 
 إذا ظهر لك خطأ `403` عند إرسال رسالة:
 
-1. **مفتاح Groq:** تأكد أن `GROQ_API_KEY` صالح في [console.groq.com/keys](https://console.groq.com/keys)، وحدّثه في Vercel ثم اضغط **Redeploy**.
+1. **مفتاح Groq:** تأكد أن `GROQ_API_KEY` (و`GROQ_API_KEY2` إن أُضيف) صالح في [console.groq.com/keys](https://console.groq.com/keys)، وحدّثه في Vercel ثم اضغط **Redeploy**.
 2. **صلاحيات النماذج:** افتح [console.groq.com](https://console.groq.com) ← Settings/Permissions وتأكد أن نماذج `openai/gpt-oss-120b` و `openai/gpt-oss-20b` و `qwen/qwen3.8-27b` مسموحة لمفتاحك.
 3. **MiniMax:** إذا ظهر الخطأ عند اختيار MiniMax M3، فتحقق من أن `MINIMAX_API_KEY` هو اسم المتغير بالضبط وأن المفتاح يملك صلاحية `MiniMax-M3`، ثم أعد النشر.
-4. **السلسلة البديلة:** الخادم يجرّب تلقائيًا نماذج Groq البديلة (`gpt-oss-120b` ثم `gpt-oss-20b`) إذا أعاد Groq خطأ 403/404 لنموذج ما. أما MiniMax M3 فلا يتحول عند تعطله المؤقت أو عند فشل المفتاح، ولا يتحول إلى Groq إلا عند نفاد الرصيد (`402` / `1008`) مع إظهار تنبيه واضح للمستخدم، ويمكن إيقاف هذا التحويل بالمتغير `MINIMAX_GROQ_FALLBACK=false`.
+4. **السلسلة البديلة:** الخادم يجرّب تلقائيًا مفاتيح Groq المتاحة (`GROQ_API_KEY` و`GROQ_API_KEY2`) بالتدوير، ثم نماذج Groq البديلة (`gpt-oss-120b` ثم `gpt-oss-20b`) إذا أعاد Groq خطأ 403/404 لنموذج ما. أما MiniMax M3 فلا يتحول عند تعطله المؤقت أو عند فشل المفتاح، ولا يتحول إلى Groq إلا عند نفاد الرصيد (`402` / `1008`) مع إظهار تنبيه واضح للمستخدم، ويمكن إيقاف هذا التحويل بالمتغير `MINIMAX_GROQ_FALLBACK=false`.
 
 ## Vercel Blob
 
@@ -255,7 +256,7 @@ grep -rl "t-m-d-ai.vercel.app" . --exclude-dir=.git
 1. ارفع المشروع إلى GitHub (هذا المستودع) أو استخدم Vercel CLI.
 2. من [vercel.com](https://vercel.com) ← **Add New… → Project** ← اختر المستودع.
 3. لا يلزم أي إعداد بناء (Framework: Other/Static) — المشروع يعمل كما هو مع مجلد `api/`.
-4. أضف Environment Variables من Settings → Environment Variables: `GROQ_API_KEY` و`MINIMAX_API_KEY` وبقية المتغيرات المذكورة أعلاه.
+4. أضف Environment Variables من Settings → Environment Variables: `GROQ_API_KEY` (و`GROQ_API_KEY2` الاختياري) و`MINIMAX_API_KEY` وبقية المتغيرات المذكورة أعلاه.
 5. اضغط **Deploy**. للنشر اليدوي عبر CLI: `npm i -g vercel && vercel --prod`.
 6. لربط دومين مخصص: Settings → Domains ← أضف دومينك وحدّث الروابط كما في الفقرة السابقة.
 

@@ -2547,7 +2547,7 @@ function setMiniMaxBillingBlocked(blocked) {
 function describeHttpError(status, requestedModel = state.model) {
   const usingMiniMax = requestedModel === MODELS.minimax;
   const provider = usingMiniMax ? "MiniMax" : "Groq";
-  const keyName = usingMiniMax ? "MINIMAX_API_KEY" : "GROQ_API_KEY";
+  const keyName = usingMiniMax ? "MINIMAX_API_KEY" : "GROQ_API_KEY / GROQ_API_KEY2";
 
   switch (status) {
     case 401:

@@ -10,11 +10,23 @@
 const { safeEqual } = require("./_auth");
 const { applyCors } = require("./_cors");
 const { enforceRateLimit, resetRateLimits } = require("./_ratelimit");
+const {
+  getRotatedGroqApiKeys,
+  canRetryGroqWithAnotherKey
+} = require("./_groq-keys");
 const skillsCatalog = require("../skills-catalog.js");
 const { searchWeb, buildSearchContext } = require("./_websearch");
 
 const GROQ_URL =
   "https://api.groq.com/openai/v1/chat/completions";
+
+/*
+ * المفتاح الأساسي GROQ_API_KEY والمفتاح الإضافي GROQ_API_KEY2
+ * يُداران في _groq-keys.js: تدوير لتوزيع الحصة، وانتقال تلقائي عند الفشل.
+ */
+function getGroqKeys() {
+  return getRotatedGroqApiKeys(process.env.GROQ_API_KEY);
+}
 
 const MINIMAX_URL =
   "https://api.minimax.io/v1/chat/completions";
@@ -1063,12 +1075,77 @@ function callProvider(
 }
 
 
+/*
+ * يجرب سلسلة نماذج المزود لكل مفتاح متاح بالترتيب.
+ * في Groq: إذا استنفد مفتاح حصته أو فشل، ننتقل للمفتاح التالي
+ * قبل إعادة الخطأ للمستخدم. في MiniMax مفتاح واحد فقط.
+ */
 async function runProviderChain(
+  provider,
+  apiKeys,
+  candidates,
+  messages,
+  deviceMode = ""
+) {
+
+  const keys = Array.isArray(apiKeys) ? apiKeys : [apiKeys];
+  const allowRateLimitWait = keys.length === 1;
+  let lastRun = { response: null, data: {}, usedModel: "" };
+
+  for (let k = 0; k < keys.length; k++) {
+    try {
+      const run = await runSingleKeyProviderChain(
+        provider,
+        keys[k],
+        candidates,
+        messages,
+        deviceMode,
+        allowRateLimitWait
+      );
+
+      lastRun = run;
+
+      if (
+        run.response?.ok &&
+        !hasProviderBusinessError(provider, run.data)
+      ) {
+        return run;
+      }
+
+      if (
+        provider === "groq" &&
+        k < keys.length - 1 &&
+        canRetryGroqWithAnotherKey(run.response, run.data)
+      ) {
+        console.warn(
+          `Groq key #${k + 1} failed (HTTP ${run.response?.status}). Trying the next configured Groq key.`
+        );
+        continue;
+      }
+
+      return run;
+    } catch (networkError) {
+      if (provider === "groq" && k < keys.length - 1) {
+        console.warn(
+          `Groq key #${k + 1} unreachable (${networkError?.name || "network"}). Trying the next configured Groq key.`
+        );
+        continue;
+      }
+      throw networkError;
+    }
+  }
+
+  return lastRun;
+}
+
+
+async function runSingleKeyProviderChain(
   provider,
   apiKey,
   candidates,
   messages,
-  deviceMode = ""
+  deviceMode = "",
+  allowRateLimitWait = true
 ) {
 
   let response = null;
@@ -1120,7 +1197,8 @@ async function runProviderChain(
 
     if (
       response.status === 429 &&
-      !deviceMode
+      !deviceMode &&
+      allowRateLimitWait
     ) {
 
       const retryAfter =
@@ -1452,7 +1530,7 @@ function explainGroqError(
       return (
         "مفتاح Groq غير صالح أو منتهي (401). " +
         "أنشئ مفتاحًا جديدًا من console.groq.com " +
-        "ثم حدّث GROQ_API_KEY في إعدادات Vercel وأعد النشر." +
+        "ثم حدّث GROQ_API_KEY أو GROQ_API_KEY2 في إعدادات Vercel وأعد النشر." +
         detail
       );
 
@@ -1477,7 +1555,7 @@ function explainGroqError(
       return (
         "مفتاح Groq لا يملك صلاحية استخدام النموذج المطلوب (403). " +
         "افتح console.groq.com وتحقق من Model Permissions، " +
-        "أو أنشئ مفتاح API جديدًا وحدّث GROQ_API_KEY في Vercel ثم أعد النشر." +
+        "أو أنشئ مفتاح API جديدًا وحدّث GROQ_API_KEY أو GROQ_API_KEY2 في Vercel ثم أعد النشر." +
         detail
       );
 
@@ -1934,21 +2012,21 @@ module.exports =
 
       }
 
-      const apiKey =
-        String(
-          provider === "minimax"
-            ? process.env.MINIMAX_API_KEY || ""
-            : process.env.GROQ_API_KEY || ""
-        ).trim();
+      const groqKeys = getGroqKeys();
 
-      if (!apiKey) {
+      const apiKeys =
+        provider === "minimax"
+          ? [String(process.env.MINIMAX_API_KEY || "").trim()].filter(Boolean)
+          : groqKeys;
+
+      if (!apiKeys.length) {
         const isMiniMax =
           provider === "minimax";
 
         console.error(
           isMiniMax
             ? "MINIMAX_API_KEY is missing."
-            : "GROQ_API_KEY is missing."
+            : "GROQ_API_KEY / GROQ_API_KEY2 are missing."
         );
 
         return sendJSON(
@@ -1961,7 +2039,7 @@ module.exports =
               : "MISSING_GROQ_API_KEY",
             error: isMiniMax
               ? "مفتاح MiniMax غير موجود في Vercel. أضف MINIMAX_API_KEY ثم أعد النشر."
-              : "مفتاح Groq غير موجود في Vercel. أضف GROQ_API_KEY ثم أعد النشر."
+              : "مفتاح Groq غير موجود في Vercel. أضف GROQ_API_KEY أو GROQ_API_KEY2 ثم أعد النشر."
           }
         );
       }
@@ -2044,7 +2122,7 @@ module.exports =
       const primaryRun =
         await runProviderChain(
           provider,
-          apiKey,
+          apiKeys,
           candidates,
           providerMessages,
           deviceMode
@@ -2081,14 +2159,8 @@ module.exports =
         )
       ) {
 
-        const groqFallbackKey =
-          String(
-            process.env.GROQ_API_KEY ||
-            ""
-          ).trim();
-
         if (
-          groqFallbackKey &&
+          groqKeys.length &&
           isMiniMaxFallbackEnabled()
         ) {
 
@@ -2113,7 +2185,7 @@ module.exports =
           const fallbackRun =
             await runProviderChain(
               "groq",
-              groqFallbackKey,
+              groqKeys,
               fallbackCandidates,
               providerMessages
             );
@@ -2283,12 +2355,9 @@ module.exports =
                       text:
                         "رصيد MiniMax غير كافٍ (1008). " +
                         (
-                          String(
-                            process.env.GROQ_API_KEY ||
-                            ""
-                          ).trim()
+                          groqKeys.length
                             ? "جرّب إعادة الإرسال؛ سيتم تحويل الطلب تلقائيًا إلى Groq في حال توفر مفتاحه. "
-                            : "أضف GROQ_API_KEY في Vercel ليعمل التحويل التلقائي إلى Groq. "
+                            : "أضف GROQ_API_KEY أو GROQ_API_KEY2 في Vercel ليعمل التحويل التلقائي إلى Groq. "
                         ) +
                         "أو اشحن رصيد MiniMax وأعد المحاولة."
 
