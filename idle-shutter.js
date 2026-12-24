@@ -53,6 +53,8 @@
 
   const door = shutter.querySelector(".idle-shutter__door");
   const prompt = shutter.querySelector(".idle-shutter__prompt");
+  const hint = shutter.querySelector(".idle-shutter__hint");
+  const HINT = hint.textContent;
 
   let state = "open"; // open | closing | closed | dragging | opening
   let covered = 0; // 0 = fully raised (site visible), 1 = fully lowered (site hidden)
@@ -97,6 +99,7 @@
       document.querySelector(".loading-message") ||
       document.querySelector(".modal-backdrop:not(.hidden)") ||
       document.querySelector("#skillsHub:not(.hidden)") ||
+      document.querySelector("#voicePanel:not([hidden])") ||
       document.querySelector("#countdownExperience:not([hidden])")
     );
   }
@@ -158,6 +161,10 @@
     if (state !== "open" || document.visibilityState === "hidden") return;
     clearIdleTimer();
     setState("closing");
+    // The microphone stays open behind the door, so the door says so.
+    hint.textContent = root.dataset.asoWake === "on"
+      ? "الميكروفون مفتوح — قل «يلا يا آسو» لفتح الباب"
+      : HINT;
     showShutter();
     shutter.classList.remove("is-opening", "is-dragging");
     shutter.classList.add("is-closing");
@@ -295,6 +302,9 @@
     if (document.visibilityState === "hidden") clearIdleTimer();
     else if (state === "open") startTimer();
   });
+
+  // «يلا يا آسو» (voice-chat.js) lifts the door for the conversation.
+  window.addEventListener("aso:wake", openShutter);
 
   applyCovered(0);
   startTimer();

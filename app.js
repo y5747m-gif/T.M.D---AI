@@ -391,8 +391,8 @@ const UI_ICONS = {
   message: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
-  square: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
-  send: '<svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
+  square: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+  send: '<svg class="send-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>'
 };
@@ -2036,7 +2036,10 @@ function updateModeWheel() {
   });
 
   if (input) {
-    input.placeholder = activeConfig?.placeholder || "اكتب رسالتك وأطلق شرارة الفكرة...";
+    // On a phone «تحدث مع آسو» leaves room for a short hint only.
+    input.placeholder = window.matchMedia("(max-width: 640px)").matches
+      ? "اكتب رسالتك…"
+      : activeConfig?.placeholder || "اكتب رسالتك وأطلق شرارة الفكرة...";
   }
 
   if (!modeInterface) return;
@@ -2095,12 +2098,14 @@ function setupVisualViewportFix() {
 
 function updateComposerState() {
   if (!sendButton) return;
+  const hasText = Boolean(input?.value?.trim());
+  const hasAttachment = Boolean(state.selectedImage || state.selectedDocument);
+  // With nothing to send, «تحدث مع آسو» opens to its full width (voice-chat.css).
+  sendButton.parentElement?.classList.toggle("is-empty", !state.busy && !hasText && !hasAttachment);
   if (state.busy) {
     sendButton.disabled = false;
     return;
   }
-  const hasText = Boolean(input?.value?.trim());
-  const hasAttachment = Boolean(state.selectedImage || state.selectedDocument);
   sendButton.disabled = !(hasText || hasAttachment);
 }
 
@@ -3469,7 +3474,7 @@ function addErrorMessage(message, notice) {
 function setSendingState(sending) {
   if (!sendButton) return;
   if (sending) {
-    sendButton.disabled = false;
+    updateComposerState();
     sendButton.classList.add("stop");
     sendButton.innerHTML = UI_ICONS.square;
     sendButton.setAttribute("aria-label", "إيقاف");

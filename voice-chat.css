@@ -1,0 +1,476 @@
+/* ==========================================================
+   Aso AI (آسو إي آي) — «تحدث مع آسو» والمحادثة الصوتية
+   فحمي وذهبي من ألوان الموقع نفسها (style.css).
+   ========================================================== */
+
+@property --talk-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ---------- The button ---------- */
+
+.talk-button {
+  --talk-ink: #F0D695;
+  --talk-face: #14120C;
+  position: relative;
+  height: 44px;
+  max-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 9px;
+  padding: 0 5px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  color: var(--talk-ink);
+  background:
+    linear-gradient(var(--talk-face), var(--talk-face)) padding-box,
+    conic-gradient(from var(--talk-turn), #6B531A, #C9A227 22%, #FFF1C4 34%, #C9A227 46%, #6B531A 68%, #6B531A) border-box;
+  box-shadow: 0 0 20px rgba(201, 162, 39, 0.2);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: max-width 320ms cubic-bezier(0.22, 0.9, 0.3, 1), padding 320ms ease, box-shadow 200ms ease, transform 160ms ease, color 200ms ease;
+  animation: talk-turn 6s linear infinite;
+}
+
+.input-shell.is-empty .talk-button {
+  max-width: 210px;
+  padding-inline: 5px 14px;
+}
+
+.talk-button__coin {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #14110A;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.55), transparent 34%),
+    linear-gradient(140deg, #F0D695, #C9A227 62%, #9C7A2A);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.talk-button__coin svg {
+  width: 17px;
+  height: 17px;
+}
+
+.talk-button__label,
+.talk-button__wave {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.input-shell.is-empty .talk-button__label,
+.input-shell.is-empty .talk-button__wave {
+  opacity: 1;
+  transition-delay: 110ms;
+}
+
+.talk-button__wave {
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+}
+
+.talk-button__wave i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.3);
+  animation: voice-bar 1.5s ease-in-out infinite;
+}
+
+.talk-button__wave i:nth-child(2) { animation-delay: -0.4s; }
+.talk-button__wave i:nth-child(3) { animation-delay: -0.95s; }
+.talk-button__wave i:nth-child(4) { animation-delay: -0.65s; }
+
+.talk-button:hover {
+  --talk-ink: #FFF6DA;
+  --talk-face: #241E0E;
+  box-shadow: 0 0 30px rgba(232, 199, 102, 0.4);
+  transform: translateY(-1px);
+}
+
+.talk-button:active {
+  transform: scale(0.97);
+}
+
+.talk-button:focus-visible,
+.voice-panel__action:focus-visible {
+  outline: 2px solid #E8C766;
+  outline-offset: 3px;
+}
+
+/* ---------- The conversation, in place of the message box ---------- */
+
+.composer-inner.is-voice .input-shell {
+  display: none;
+}
+
+.voice-panel[hidden],
+.voice-consent[hidden],
+.voice-consent [hidden],
+.voice-panel__action[hidden] {
+  display: none;
+}
+
+.voice-panel {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(232, 199, 102, 0.46);
+  border-radius: 24px;
+  color: var(--color-text);
+  background:
+    radial-gradient(circle at 94% 50%, rgba(232, 199, 102, 0.2), transparent 30%),
+    linear-gradient(135deg, rgba(201, 162, 39, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(16, 15, 11, 0.96);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), 0 0 44px rgba(201, 162, 39, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  animation: voice-open 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+.voice-orb {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.voice-orb::before,
+.voice-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #E8C766;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.voice-orb__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 18%, #C9A227 46%, #FFF1C4 60%, transparent 74%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: voice-spin 5s linear infinite;
+}
+
+.voice-orb__disc {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #3A3118, #14110A 62%);
+  box-shadow: inset 0 0 0 1px rgba(232, 199, 102, 0.42), 0 0 18px rgba(201, 162, 39, 0.4);
+}
+
+.voice-orb__disc svg {
+  width: 27px;
+  height: 27px;
+  fill: #F0D695;
+}
+
+.voice-panel[data-phase="listening"] .voice-orb::before,
+.voice-panel[data-phase="listening"] .voice-orb::after {
+  animation: voice-ripple 2.4s ease-out infinite;
+}
+
+.voice-panel[data-phase="listening"] .voice-orb::after { animation-delay: 1.2s; }
+.voice-panel[data-phase="thinking"] .voice-orb__ring { animation-duration: 0.95s; }
+.voice-panel[data-phase="thinking"] .voice-orb__disc svg { animation: voice-breathe 1.3s ease-in-out infinite; }
+.voice-panel[data-phase="speaking"] .voice-orb__disc { animation: voice-breathe 0.9s ease-in-out infinite; }
+
+.voice-panel__copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.voice-panel__copy strong {
+  display: block;
+  color: #F0D695;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.voice-panel__copy p {
+  margin: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.voice-panel__copy p.is-words {
+  color: var(--color-text);
+  font-size: 0.92rem;
+}
+
+.voice-wave {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin-inline: 4px;
+}
+
+.voice-wave i {
+  width: 3px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #F0D695, #C9A227);
+  opacity: 0.45;
+  transform: scaleY(0.14);
+  transition: opacity 200ms ease;
+}
+
+.voice-panel.is-hearing .voice-wave i,
+.voice-panel[data-phase="speaking"] .voice-wave i {
+  opacity: 1;
+  animation: voice-bar 0.85s ease-in-out infinite;
+}
+
+.voice-panel[data-phase="thinking"] .voice-wave i {
+  animation: voice-dots 1.2s ease-in-out infinite;
+}
+
+.voice-wave i:nth-child(3n + 1) { animation-delay: -0.62s; }
+.voice-wave i:nth-child(3n + 2) { animation-delay: -0.24s; }
+.voice-wave i:nth-child(4n) { animation-delay: -0.43s; }
+.voice-wave i:nth-child(5n) { animation-delay: -0.75s; }
+
+.voice-panel__action {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  color: #0A0A0A;
+  background: linear-gradient(135deg, #C9A227 0%, #C9A227 52%, #E8C766 100%);
+  box-shadow: 0 0 22px rgba(201, 162, 39, 0.32);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-panel__action:hover {
+  background: linear-gradient(135deg, #D9B238, #F0D695);
+}
+
+.voice-panel__action svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- The wake phrase ---------- */
+
+.voice-consent {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border: 1px solid rgba(232, 199, 102, 0.4);
+  border-radius: 20px;
+  color: var(--color-text);
+  background:
+    linear-gradient(135deg, rgba(201, 162, 39, 0.12), rgba(255, 255, 255, 0.02)),
+    rgba(16, 15, 11, 0.97);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+  animation: voice-open 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+.voice-consent__copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.voice-consent strong {
+  color: #F0D695;
+  font-size: 0.92rem;
+}
+
+.voice-consent p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.75;
+}
+
+.voice-consent__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.wake-quick-hint__dot {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.wake-quick-hint:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.wake-quick-hint[data-state="on"] {
+  color: var(--color-primary);
+}
+
+.wake-quick-hint[data-state="on"] .wake-quick-hint__dot {
+  border-color: transparent;
+  background: currentColor;
+  animation: wake-dot 2s ease-out infinite;
+}
+
+.wake-quick-hint[data-state="trouble"] {
+  color: var(--color-error);
+}
+
+/* ---------- Light theme ---------- */
+
+:root[data-theme="light"] .talk-button {
+  --talk-ink: #75591A;
+  --talk-face: #FFFDF6;
+  box-shadow: 0 6px 18px rgba(138, 109, 31, 0.16);
+}
+
+:root[data-theme="light"] .talk-button:hover {
+  --talk-ink: #5C4512;
+  --talk-face: #FBF3DC;
+}
+
+:root[data-theme="light"] .voice-panel,
+:root[data-theme="light"] .voice-consent {
+  border-color: rgba(138, 109, 31, 0.4);
+  background: linear-gradient(135deg, #FFFFFF, #FBF6E8);
+  box-shadow: 0 16px 40px rgba(60, 48, 15, 0.16);
+}
+
+:root[data-theme="light"] .voice-panel__copy strong,
+:root[data-theme="light"] .voice-consent strong {
+  color: #75591A;
+}
+
+:root[data-theme="light"] .voice-wave i {
+  background: linear-gradient(180deg, #C9A227, #8A6D1F);
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 640px) {
+  /* One button at a time: «تحدث مع آسو» until something is typed, then «إرسال». */
+  .input-shell.is-empty .send-button,
+  .input-shell:not(.is-empty) .talk-button {
+    display: none;
+  }
+
+  .input-shell.is-empty .talk-button {
+    gap: 7px;
+    padding-inline: 5px 11px;
+    font-size: 0.8rem;
+  }
+
+  .input-shell.is-empty .talk-button__wave {
+    display: none;
+  }
+
+  .voice-panel {
+    gap: 10px;
+    padding: 9px;
+    border-radius: 20px;
+  }
+
+  .voice-orb { width: 48px; height: 48px; }
+  .voice-orb__disc { width: 37px; height: 37px; }
+  .voice-wave { display: none; }
+
+  .voice-panel__action {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .voice-panel__action span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .voice-consent {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .voice-consent__actions .btn {
+    flex: 1;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes talk-turn { to { --talk-turn: 360deg; } }
+@keyframes voice-spin { to { transform: rotate(360deg); } }
+@keyframes voice-open { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+@keyframes voice-breathe { 50% { transform: scale(1.12); } }
+@keyframes voice-dots { 50% { opacity: 1; transform: scaleY(0.3); } }
+
+@keyframes voice-bar {
+  0%, 100% { transform: scaleY(0.24); }
+  45% { transform: scaleY(0.95); }
+  70% { transform: scaleY(0.5); }
+}
+
+@keyframes voice-ripple {
+  0% { opacity: 0.6; transform: scale(0.96); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes wake-dot {
+  0% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.55); }
+  100% { box-shadow: 0 0 0 7px rgba(201, 162, 39, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talk-button,
+  .talk-button *,
+  .voice-panel,
+  .voice-panel *,
+  .voice-consent,
+  .wake-quick-hint__dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}

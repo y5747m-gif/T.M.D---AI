@@ -59,6 +59,32 @@
       ]
     },
     {
+      "source": "/desktop-agent/install.ps1",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/aso_desktop-1.0.0-py3-none-any.whl",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {
@@ -206,7 +232,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(self), camera=(), payment=()"
+          "value": "geolocation=(self), microphone=(self), camera=(), payment=()"
         },
         {
           "key": "Content-Security-Policy",

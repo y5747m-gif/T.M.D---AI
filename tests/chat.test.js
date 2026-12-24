@@ -40,11 +40,12 @@ function createResponse() {
   return { response, result };
 }
 
-async function invoke(body) {
+async function invoke(body, headers = {}) {
   const { response, result } = createResponse();
   await handler(
     {
       method: "POST",
+      headers,
       body
     },
     response
@@ -564,6 +565,43 @@ test("phone mode sends a short prompt, skips web search, and moves on when a mod
   const exhausted = await ask([limited]);
   assert.equal(exhausted.status, 429);
   assert.equal(exhausted.body.retryAfterSeconds, 12, "the app counts down and continues the task");
+});
+
+test("desktop mode uses the short prompt, its own hourly limit and enough room for a report", async (t) => {
+  const previousFetch = global.fetch;
+  const saved = { key: process.env.GROQ_API_KEY, limit: process.env.DESKTOP_MAX_REQUESTS_PER_HOUR };
+  t.after(() => {
+    global.fetch = previousFetch;
+    for (const [name, value] of [["GROQ_API_KEY", saved.key], ["DESKTOP_MAX_REQUESTS_PER_HOUR", saved.limit]]) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  process.env.GROQ_API_KEY = "groq-test-key";
+  process.env.DESKTOP_MAX_REQUESTS_PER_HOUR = "2";
+  const requests = [];
+  global.fetch = async (url, options) => {
+    requests.push(JSON.parse(options.body));
+    return mockFetchResponse({ choices: [{ message: { content: '{"action":"look"}' } }] });
+  };
+  const step = (extra = {}) => invoke(
+    { mode: "desktop", messages: [{ role: "user", content: "# Task" }], ...extra },
+    { "x-forwarded-for": "203.0.113.77" }
+  );
+
+  assert.equal((await step({ web: true })).body.reply, '{"action":"look"}');
+  assert.ok(requests[0].messages[0].content.includes("desktop"));
+  assert.ok(requests[0].messages[0].content.length < 200);
+  assert.equal(requests[0].max_completion_tokens, 3000);
+  assert.equal((await step()).status, 200);
+  const limited = await step();
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.code, "RATE_LIMITED");
+  assert.equal(requests.length, 2, "a limited step never reaches the provider");
+
+  // An unknown or inherited name is an ordinary chat, never a device mode.
+  await invoke({ mode: "constructor", messages: [{ role: "user", content: "hi" }] }, { "x-forwarded-for": "203.0.113.78" });
+  assert.ok(requests.at(-1).messages[0].content.length > 1000);
 });
 
 test("user-shared location is sanitized and injected only for that request", async (t) => {

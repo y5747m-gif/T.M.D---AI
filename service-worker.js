@@ -7,7 +7,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي ولا ملفات .apk.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-charcoal-gold-r10";
+const CACHE_VERSION = "aso-ai-cache-v2027-charcoal-gold-r11";
 const APP_SHELL = [
   "/",
   "/style.css",
@@ -34,7 +34,9 @@ const APP_SHELL = [
   "/images/icon-512.png",
   "/command-engine.js",
   "/idle-shutter.css",
-  "/idle-shutter.js"
+  "/idle-shutter.js",
+  "/voice-chat.css",
+  "/voice-chat.js"
 ];
 
 const NEVER_CACHE_PREFIXES = [
@@ -47,7 +49,9 @@ const NEVER_CACHE_PATHS = [
   "/dedication-letter.enc.json",
   "/soul-dedication.enc.json",
   "/TMD-AI.apk",
-  "/TMD-AI-Control.apk"
+  "/TMD-AI-Control.apk",
+  "/aso_desktop-1.0.0-py3-none-any.whl",
+  "/desktop-agent/install.ps1"
 ];
 
 self.addEventListener("install", (event) => {

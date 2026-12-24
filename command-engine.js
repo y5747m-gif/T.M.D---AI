@@ -84,7 +84,7 @@
     const d = String(destination || "").trim();
     if (!d) return "";
     let url = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(d);
-    if (analysis.needsLocation && location && Number.isFinite(Number(location.lat))) {
+    if (location && Number.isFinite(Number(location.lat)) && Number.isFinite(Number(location.lng))) {
       url += "&origin=" + encodeURIComponent(location.lat + "," + location.lng);
     }
     return url;

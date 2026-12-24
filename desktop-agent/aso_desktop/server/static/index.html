@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A0A">
+  <!-- The agent recognises its own window by this title, and never touches it. -->
+  <title>ASO AI Desktop</title>
+  <link rel="icon" href="/logo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M6 4l12 7.2-5.3 1.5-2.6 5L6 4z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24"><path d="m5.5 12.5 4.3 4.3 8.7-9.6"/></symbol>
+    <symbol id="i-unclear" viewBox="0 0 24 24"><path d="M9 9.2a3 3 0 1 1 4.3 2.9c-.9.5-1.3 1-1.3 2M12 17.6v.1"/></symbol>
+    <symbol id="i-failed" viewBox="0 0 24 24"><path d="m7.5 7.5 9 9M16.5 7.5l-9 9"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.5 20.5 19h-17zM12 10v4M12 16.6v.1"/></symbol>
+  </svg>
+
+  <header class="top">
+    <img src="/logo-mark.svg" alt="" width="34" height="34">
+    <h1 data-t="title">آسو لسطح المكتب</h1>
+    <p class="state" id="state" role="status"></p>
+    <button class="icon" id="open-tasks" data-label="tasks"><svg><use href="#i-history"/></svg></button>
+    <button class="icon" id="open-settings" data-label="settings"><svg><use href="#i-gear"/></svg></button>
+    <button class="emergency" id="emergency" data-t="emergency">إيقاف طارئ</button>
+  </header>
+
+  <main>
+    <section class="talk" aria-labelledby="talk-title">
+      <h2 class="hidden" id="talk-title" data-t="task">المهمة</h2>
+      <div class="thread" id="thread" tabindex="0"></div>
+      <section class="request" id="request" hidden aria-live="assertive"></section>
+      <form class="composer" id="composer">
+        <textarea id="text" rows="1" maxlength="4000" dir="auto" autocomplete="off"></textarea>
+        <p id="hint" role="status" hidden></p>
+        <div class="tools">
+          <button type="button" class="icon" id="mic" data-label="speak_now" aria-pressed="false"><svg><use href="#i-mic"/></svg></button>
+          <button type="button" class="lang" id="voice-lang"></button>
+        <fieldset class="mode" id="mode">
+          <legend class="hidden" data-t="mode">طريقة العمل</legend>
+          <label><input type="radio" name="mode" value="fast"><span data-t="fast">سريع</span></label>
+          <label><input type="radio" name="mode" value="verified"><span data-t="verified">موثّق</span></label>
+        </fieldset>
+          <button class="send" id="send" data-label="send"><svg><use href="#i-send"/></svg></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="stage" aria-labelledby="stage-title">
+      <h2 class="hidden" id="stage-title" data-t="live">الشاشة مباشرة</h2>
+      <div class="view">
+        <div class="screen" id="screen">
+          <img id="frame" alt="">
+          <div class="own" id="own" hidden><span data-t="this_panel">هذه اللوحة</span></div>
+          <div class="target" id="target" hidden></div>
+          <svg class="pointer" id="pointer" viewBox="0 0 24 24" hidden><path d="M5 3l14 9.2-6.4 1.2L9 19.5z"/></svg>
+          <p class="typed" id="typed" dir="auto" hidden></p>
+          <p class="blank" id="blank" hidden></p>
+        </div>
+      </div>
+      <div class="strip">
+        <p class="now"><b id="phase"></b><span id="where" dir="auto"></span></p>
+        <div class="controls" id="controls" hidden>
+          <button id="pause"><svg><use href="#i-pause"/></svg><span></span></button>
+          <button id="takeover"><svg><use href="#i-hand"/></svg><span data-t="takeover">خذ التحكم</span></button>
+          <button id="stop"><svg><use href="#i-stop"/></svg><span data-t="stop">أوقف المهمة</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog">
+      <header><h2 id="settings-title" data-t="settings">الإعدادات</h2><button class="icon" data-label="close"><svg><use href="#i-close"/></svg></button></header>
+      <div class="fields">
+        <label class="row"><span data-t="language">لغة اللوحة</span><select name="language"><option value="ar">العربية</option><option value="en">English</option></select></label>
+        <label class="row check"><span><b data-t="s_speak">اقرأ الردود بصوت</b></span><input type="checkbox" name="speak"></label>
+        <label class="row check"><span><b data-t="s_free">محادثة صوتية مستمرة</b><small data-t="s_free_note">يستمع آسو طوال الوقت، فتقول «توقف» أو «نعم» دون أن تلمس شيئًا.</small></span><input type="checkbox" id="hands-free"></label>
+        <label class="row check"><span><b data-t="s_pause">توقّف عندما أحرّك الماوس</b><small data-t="s_pause_note">يترك لك التحكم فورًا ويكمل حين تطلب.</small></span><input type="checkbox" name="pause_on_user_input"></label>
+        <label class="row check"><span><b data-t="s_dom">متصفح خاص بآسو</b><small data-t="s_dom_note">نافذة Chrome أو Edge منفصلة يقرأ صفحاتها بدقة، بلا حساباتك.</small></span><input type="checkbox" name="browser_dom"></label>
+        <label class="row"><span data-t="s_steps">أقصى عدد خطوات للمهمة</span><input type="number" name="max_steps" min="5" max="100" inputmode="numeric"></label>
+        <label class="row wide"><span data-t="s_server">خادم ASO AI</span><input type="url" name="server_url" dir="ltr" spellcheck="false"></label>
+      </div>
+      <p class="about" id="about" dir="auto"></p>
+      <footer><button type="button" class="plain" id="quit" data-t="quit">أغلق البرنامج</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="tasks" aria-labelledby="tasks-title">
+    <form method="dialog"><header><h2 id="tasks-title" data-t="tasks">المهام السابقة</h2><button class="icon" data-label="close"><svg><use href="#i-close"/></svg></button></header></form>
+    <ul id="task-list"></ul>
+    <footer><button type="button" class="plain" id="forget" data-t="forget">احذف السجل</button></footer>
+  </dialog>
+</body>
+</html>
