@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     public static final String ACTION_CONTROL_SETUP = "ai.tmd.assistant.CONTROL_SETUP";
     public static final String ACTION_LOCATION = "ai.tmd.assistant.LOCATION";
     public static final String ACTION_WAKE = "ai.tmd.assistant.WAKE";
+    public static final String ACTION_UPDATE = "ai.tmd.assistant.UPDATE";
 
     private static final int OVERLAY_REQUEST = 100;
     private static final int CAPTURE_REQUEST = 101;
@@ -48,15 +49,21 @@ public class MainActivity extends Activity {
     private static final int MICROPHONE_REQUEST = 105;
     private static final int LOCATION_REQUEST = 106;
     private static final int WAKE_MICROPHONE_REQUEST = 107;
+    private static final int INSTALL_PERMISSION_REQUEST = 108;
 
     private String pendingAction;
     private boolean controlSheetShown;
     private boolean enablingControl;
+    private UpdateManager.Update updateInProgress;
+    private Button updateActionButton;
+    private TextView updateStatusText;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().getDecorView().setBackgroundColor(Color.TRANSPARENT);
+        UpdateManager.schedule(this);
+        UpdateManager.checkQuietly(this);
         handleIntent(getIntent());
     }
 
@@ -93,6 +100,8 @@ public class MainActivity extends Activity {
             requestLocationPermission();
         } else if (ACTION_WAKE.equals(action)) {
             requestWakePermission();
+        } else if (ACTION_UPDATE.equals(action)) {
+            promptForUpdate();
         } else {
             // التشغيل الفوري: إن كانت الصلاحية ممنوحة تنزل الفقاعة مباشرة فوق النظام بلا نافذة معتمة
             if (hasOverlayPermission()) {
@@ -268,6 +277,193 @@ public class MainActivity extends Activity {
         return view;
     }
 
+    /* ==================== تحديث التطبيق ==================== */
+
+    private void promptForUpdate() {
+        UpdateManager.Update cached = UpdateManager.pending(this);
+        if (cached != null) {
+            showUpdateSheet(cached);
+            return;
+        }
+        showUpdateChecking();
+        UpdateManager.check(this, result -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (result.hasUpdate()) showUpdateSheet(result.update);
+            else showUpdateStatus(result.currentVersionName, result.error);
+        });
+    }
+
+    private void showUpdateChecking() {
+        controlSheetShown = false;
+        LinearLayout card = glassCard(0xFA171410, 0xFA100E0B);
+        card.addView(sheetKicker("تحديث آمن من داخل التطبيق"));
+        card.addView(sheetTitle("جارٍ التحقق من التحديثات…"));
+        card.addView(paragraph("أتحقق الآن من أحدث إصدار منشور على الموقع. لن يُنزَّل أي ملف في هذه الخطوة."));
+        Button close = styledButton("إغلاق", new int[]{0x22FFFFFF, 0x22FFFFFF}, 0xFFF0E6CC);
+        close.setOnClickListener(v -> dismissSilently());
+        card.addView(close, buttonLayout());
+        showScrollableCard(card);
+    }
+
+    private void showUpdateSheet(UpdateManager.Update update) {
+        if (update == null) {
+            promptForUpdate();
+            return;
+        }
+        updateInProgress = update;
+        controlSheetShown = false;
+        LinearLayout card = glassCard(0xFA171410, 0xFA100E0B);
+        card.addView(sheetKicker("إصدار جديد متاح"));
+        card.addView(sheetTitle("تحديث Aso AI · " + update.versionName));
+        card.addView(paragraph("نسختك الحالية " + UpdateManager.installedVersionName(this)
+                + ". سيُثبَّت التحديث فوق التطبيق الحالي مباشرةً، دون حذفه ودون فقدان المحادثات أو الإعدادات."));
+        if (!update.notes.trim().isEmpty()) {
+            card.addView(sheetLabel("ما الجديد"));
+            card.addView(paragraph(update.notes));
+        }
+        TextView status = new TextView(this);
+        status.setTextSize(13f);
+        status.setTextColor(0xFFE8C766);
+        status.setGravity(Gravity.CENTER);
+        status.setPadding(dp(6), dp(8), dp(6), dp(4));
+        status.setVisibility(View.GONE);
+        card.addView(status);
+        updateStatusText = status;
+
+        boolean allowed = UpdateManager.installAllowed(this);
+        Button action = styledButton(
+                allowed ? "تحديث الآن" : "السماح بالتثبيت ثم التحديث",
+                new int[]{0xFFF0D695, 0xFFE8C766, 0xFFC9A227},
+                0xFF211A08);
+        action.setOnClickListener(v -> beginUpdate(update, action, status));
+        card.addView(action, buttonLayout());
+        updateActionButton = action;
+
+        Button later = styledButton("لاحقًا", new int[]{0x22FFFFFF, 0x22FFFFFF}, 0xFFF0E6CC);
+        later.setOnClickListener(v -> {
+            UpdateManager.markDismissed(this, update.versionCode);
+            dismissSilently();
+        });
+        card.addView(later, buttonLayout());
+        card.addView(paragraph("لن يبدأ التنزيل قبل ضغطك «تحديث الآن». بعد التنزيل يفتح Android شاشة تأكيد التثبيت مرة واحدة؛ هذا شرط النظام لحماية هاتفك."));
+        showScrollableCard(card);
+    }
+
+    private void beginUpdate(UpdateManager.Update update, Button action, TextView status) {
+        updateInProgress = update;
+        updateActionButton = action;
+        updateStatusText = status;
+        if (!UpdateManager.installAllowed(this)) {
+            status.setVisibility(View.VISIBLE);
+            status.setText("اسمح لـ Aso AI بتثبيت التطبيقات من الشاشة التالية، ثم عُد لإكمال التحديث.");
+            UpdateManager.openInstallSettings(this, INSTALL_PERMISSION_REQUEST);
+            return;
+        }
+        downloadUpdate(update, action, status);
+    }
+
+    private void downloadUpdate(UpdateManager.Update update, Button action, TextView status) {
+        action.setEnabled(false);
+        action.setText("جارٍ تنزيل التحديث…");
+        status.setVisibility(View.VISIBLE);
+        status.setText("جارٍ تنزيل التحديث… 0%");
+        UpdateManager.downloadAndInstall(this, update, new UpdateManager.InstallListener() {
+            @Override
+            public void onProgress(int percent) {
+                if (isFinishing() || isDestroyed()) return;
+                status.setText("جارٍ تنزيل التحديث… " + percent + "%");
+            }
+
+            @Override
+            public void onVerifying() {
+                if (isFinishing() || isDestroyed()) return;
+                status.setText("جارٍ التحقق من البصمة والتوقيع…");
+            }
+
+            @Override
+            public void onReady(java.io.File apk) {
+                if (isFinishing() || isDestroyed()) return;
+                boolean opened = UpdateManager.launchInstaller(MainActivity.this, apk);
+                if (!opened) {
+                    action.setEnabled(true);
+                    action.setText("المحاولة مرة أخرى");
+                    status.setText("تعذّر فتح مثبّت Android على هذا الجهاز. لم يُحذف التطبيق ولم تتغير بياناتك.");
+                    return;
+                }
+                action.setText("فتح المثبّت");
+                status.setText("أكّد «تحديث» في شاشة Android. سيُثبَّت الإصدار الجديد فوق الحالي.");
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                action.setEnabled(true);
+                action.setText("إعادة المحاولة");
+                status.setText(message);
+            }
+        });
+    }
+
+    private void showUpdateStatus(String currentVersion, String error) {
+        controlSheetShown = false;
+        LinearLayout card = glassCard(0xFA171410, 0xFA100E0B);
+        card.addView(sheetKicker("تحديث التطبيق"));
+        card.addView(sheetTitle("Aso AI"));
+        if (error != null && !error.trim().isEmpty()) {
+            card.addView(paragraph(error));
+        } else {
+            card.addView(paragraph("أنت تستخدم أحدث إصدار متاح (" + currentVersion + ")."));
+        }
+        Button again = styledButton("التحقق مرة أخرى", new int[]{0x44E8C766, 0x44C9A227}, 0xFFFFF3D6);
+        again.setOnClickListener(v -> promptForUpdate());
+        card.addView(again, buttonLayout());
+        Button close = styledButton("إغلاق", new int[]{0x22FFFFFF, 0x22FFFFFF}, 0xFFF0E6CC);
+        close.setOnClickListener(v -> dismissSilently());
+        card.addView(close, buttonLayout());
+        showScrollableCard(card);
+    }
+
+    private void showScrollableCard(View card) {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(card);
+        showCard(scroll);
+    }
+
+    private TextView sheetKicker(String text) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(11.5f);
+        view.setTypeface(Typeface.DEFAULT_BOLD);
+        view.setTextColor(0xFFE8C766);
+        view.setGravity(Gravity.CENTER);
+        view.setLetterSpacing(0.08f);
+        view.setPadding(dp(4), 0, dp(4), dp(4));
+        return view;
+    }
+
+    private TextView sheetTitle(String text) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(20);
+        view.setTypeface(Typeface.DEFAULT_BOLD);
+        view.setTextColor(Color.WHITE);
+        view.setGravity(Gravity.CENTER);
+        view.setPadding(dp(4), 0, dp(4), dp(8));
+        return view;
+    }
+
+    private TextView sheetLabel(String text) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(12.5f);
+        view.setTypeface(Typeface.DEFAULT_BOLD);
+        view.setTextColor(0xFFFFF3D6);
+        view.setGravity(Gravity.CENTER);
+        view.setPadding(dp(4), dp(6), dp(4), 0);
+        return view;
+    }
+
     private void showGlassSheet(boolean manageMode) {
         controlSheetShown = false;
         LinearLayout card = glassCard(0xD8171410, 0xE2100E0B);
@@ -328,6 +524,13 @@ public class MainActivity extends Activity {
             requestCapture();
         });
         card.addView(liveBtn, buttonLayout());
+
+        Button updatesBtn = styledButton(
+                "التحقق من تحديثات التطبيق",
+                new int[]{0x22E8C766, 0x22C9A227},
+                0xFFFFF3D6);
+        updatesBtn.setOnClickListener(v -> promptForUpdate());
+        card.addView(updatesBtn, buttonLayout());
 
         if (manageMode || OverlayService.isRunning()) {
             Button stopBtn = styledButton(
@@ -476,6 +679,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == INSTALL_PERMISSION_REQUEST) {
+            if (UpdateManager.installAllowed(this) && updateInProgress != null
+                    && updateActionButton != null && updateStatusText != null) {
+                downloadUpdate(updateInProgress, updateActionButton, updateStatusText);
+            } else if (updateStatusText != null) {
+                updateStatusText.setVisibility(View.VISIBLE);
+                updateStatusText.setText("لم يُسمح بتثبيت التحديث بعد. يمكنك المحاولة من جديد في أي وقت.");
+            }
+            return;
+        }
         if (request == OVERLAY_REQUEST) {
             if (hasOverlayPermission()) {
                 if (ACTION_SHARE.equals(pendingAction)) {

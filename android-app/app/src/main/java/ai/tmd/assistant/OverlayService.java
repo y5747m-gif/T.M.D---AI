@@ -161,6 +161,8 @@ public class OverlayService extends Service {
         super.onCreate();
         instance = this;
         createChannel();
+        UpdateManager.schedule(this);
+        UpdateManager.checkQuietly(this);
         startAssistantForeground(false);
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         initTextToSpeech();

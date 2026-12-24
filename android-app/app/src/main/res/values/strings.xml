@@ -5,4 +5,8 @@
     <string name="stop_assistant">إيقاف الفقاعة</string>
     <string name="open_dock">فتح الشات</string>
     <string name="control_service_label">تحكم آسو في الهاتف</string>
+    <string name="update_channel_name">تحديثات Aso AI</string>
+    <string name="update_channel_description">إشعار عند توفر إصدار جديد من تطبيق Aso AI، دون تنزيل تلقائي</string>
+    <string name="update_notification_title">تحديث Aso AI متاح</string>
+    <string name="update_notification_text">الإصدار %1$s جاهز — ثبّته فوق نسختك الحالية دون حذف التطبيق أو بياناتك</string>
 </resources>
