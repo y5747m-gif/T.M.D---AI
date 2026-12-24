@@ -237,6 +237,20 @@ final class WakeWordEngine {
                     failures = 0;
                     scheduleRestart(RESTART_MS);
                     return;
+                case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
+                case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:
+                    // The device has no Arabic speech model here; English covers
+                    // "Okay Asu" / "Yalla ya Asu" just as well.
+                    if (!"en-US".equals(intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))) {
+                        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US");
+                        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-US");
+                        failures = 0;
+                        scheduleRestart(RESTART_MS);
+                    } else {
+                        running = false;
+                        listener.onProblem("unsupported");
+                    }
+                    return;
                 default:
                     failures = Math.min(failures + 1, 4);
                     scheduleRestart(ERROR_RESTART_MS);

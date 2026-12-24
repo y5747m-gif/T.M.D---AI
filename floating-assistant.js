@@ -2423,6 +2423,7 @@
   function closeWin() {
     state.open = false;
     state.bursting = false;
+    clearWakeArm();
     if (openFocusTimer) {
       clearTimeout(openFocusTimer);
       openFocusTimer = null;
