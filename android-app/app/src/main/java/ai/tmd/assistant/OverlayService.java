@@ -325,9 +325,7 @@ public class OverlayService extends Service {
             wakeEngine = new WakeWordEngine(this, new WakeWordEngine.Listener() {
                 @Override
                 public void onHeard(String text) {
-                    try {
-                        callJs("window.tmdAndroidWake&&window.tmdAndroidWake(" + JSONObject.quote(text) + ")");
-                    } catch (JSONException ignored) { }
+                    callJs("window.tmdAndroidWake&&window.tmdAndroidWake(" + JSONObject.quote(text) + ")");
                 }
 
                 @Override
@@ -339,9 +337,7 @@ public class OverlayService extends Service {
 
                 @Override
                 public void onProblem(String code) {
-                    try {
-                        callJs("window.tmdAndroidWakeError&&window.tmdAndroidWakeError(" + JSONObject.quote(code) + ")");
-                    } catch (JSONException ignored) { }
+                    callJs("window.tmdAndroidWakeError&&window.tmdAndroidWakeError(" + JSONObject.quote(code) + ")");
                 }
             });
         }
