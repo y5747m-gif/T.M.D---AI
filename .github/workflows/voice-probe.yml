@@ -1,0 +1,34 @@
+name: Voice probe
+on:
+  push:
+    branches: ['arena/**']
+    paths: ['.github/workflows/voice-probe.yml', '.github/voice-probe/**']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pulseaudio pulseaudio-utils ffmpeg xvfb
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install gTTS
+          npm i --no-save --silent playwright-core
+      - name: Speech files
+        run: |
+          mkdir -p /tmp/say
+          /tmp/v/bin/python - <<'P'
+          import json
+          from gtts import gTTS
+          for name, text in json.load(open(".github/voice-probe/lines.json", encoding="utf-8")).items():
+              gTTS(text, lang="en" if name[0] == "e" else "ar").save(f"/tmp/say/{name}.mp3")
+          P
+          for f in /tmp/say/*.mp3; do ffmpeg -loglevel error -y -i "$f" -ar 48000 -ac 2 "${f%.mp3}.wav"; done; ls -la /tmp/say
+      - name: Listen
+        run: |
+          pulseaudio --start --exit-idle-time=-1; sleep 1
+          pactl load-module module-null-sink sink_name=virt
+          pactl load-module module-remap-source master=virt.monitor source_name=mic source_properties=device.description=Mic
+          pactl set-default-sink virt; pactl set-default-source mic; pactl info | tail -4
+          Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2
+          for l in ar-EG ar-SA en-US; do DISPLAY=:9 node .github/voice-probe/probe.mjs $l || echo "::error title=probe $l::failed"; done
