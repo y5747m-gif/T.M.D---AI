@@ -2036,7 +2036,10 @@ function updateModeWheel() {
   });
 
   if (input) {
-    input.placeholder = activeConfig?.placeholder || "اكتب رسالتك وأطلق شرارة الفكرة...";
+    // On a phone «تحدث مع آسو» leaves room for a short hint only.
+    input.placeholder = window.matchMedia("(max-width: 640px)").matches
+      ? "اكتب رسالتك…"
+      : activeConfig?.placeholder || "اكتب رسالتك وأطلق شرارة الفكرة...";
   }
 
   if (!modeInterface) return;

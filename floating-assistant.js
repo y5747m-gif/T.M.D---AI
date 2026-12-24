@@ -1112,7 +1112,10 @@
   }
 
   /* ميكروفون واحد في كل مرة: صفحة المحادثة توقف انتظار النداء ما دام هذا يعمل */
+  let microphoneAnnounced = false;
   function announceMicrophone(active) {
+    if (active === microphoneAnnounced) return;
+    microphoneAnnounced = active;
     window.dispatchEvent(new CustomEvent("aso:microphone", { detail: { active } }));
   }
 

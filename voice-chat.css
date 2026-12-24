@@ -403,12 +403,6 @@
     display: none;
   }
 
-  .input-area::placeholder {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .voice-panel {
     gap: 10px;
     padding: 9px;
