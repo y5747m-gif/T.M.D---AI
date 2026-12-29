@@ -1,0 +1,102 @@
+/* ===========================================================================
+   Asu Octopus Arms — «الظلام البيولوجي» (Abyssal Bioluminescence) Theme
+   Overrides the legacy charcoal-and-gold tokens with a near-black + neon
+   teal/green palette. Scoped under [data-brand="octopus"] on <html> so it
+   layers cleanly over style.css without touching component logic.
+   =========================================================================== */
+
+:root[data-brand="octopus"] {
+  /* --- abyssal surfaces --- */
+  --color-bg: #04070B;
+  --color-bg-secondary: #06101A;
+  --color-surface: #07121C;
+  --color-surface-hover: #0B1A26;
+  --color-surface-soft: #07121C;
+  --color-input: #0A1A24;
+  --color-border: #0E2630;
+  --color-border-strong: #14414B;
+
+  /* --- bioluminescent accents --- */
+  --color-primary: #19F0C3;
+  --color-primary-hover: #7CFFB2;
+  --color-secondary: #2BE8D6;
+  --color-cyan: #2BE8D6;
+  --color-magenta: #7CFFB2;
+  --color-gold: #19F0C3;
+
+  /* --- text --- */
+  --color-text: #EAFBF7;
+  --color-muted: #9FC7C4;
+  --color-subtle: #5E7A7C;
+  --color-overlay: rgba(4, 7, 11, 0.82);
+  --color-on-primary: #04121A;
+
+  /* --- glows / legendary --- */
+  --shadow-focus: 0 0 0 3px rgba(25, 240, 195, 0.32);
+  --legendary-glow: 0 0 30px rgba(25, 240, 195, 0.32), 0 0 68px rgba(124, 255, 178, 0.14);
+  --legendary-aura: radial-gradient(circle at 50% 50%, rgba(25, 240, 195, 0.22), rgba(124, 255, 178, 0.10) 44%, transparent 72%);
+  --legendary-line: linear-gradient(135deg, rgba(124, 255, 178, 0.5), rgba(25, 240, 195, 0.65), rgba(110, 233, 255, 0.25));
+  --line-glow: rgba(25, 240, 195, 0.35);
+
+  /* --- accent aliases --- */
+  --accent-cyan: #19F0C3;
+  --accent-purple: #2BE8D6;
+  --accent-magenta: #7CFFB2;
+  --accent-gold: #19F0C3;
+  --accent-blue: #6FE9FF;
+  --accent-grad: linear-gradient(135deg, #19F0C3 0%, #2BE8D6 58%, #7CFFB2 100%);
+  --accent-grad-warm: linear-gradient(135deg, #2BE8D6 0%, #19F0C3 100%);
+  --accent-grad-subtle: linear-gradient(135deg, rgba(25, 240, 195, 0.16), rgba(124, 255, 178, 0.08));
+  --glow-cyan: 0 0 25px rgba(25, 240, 195, 0.30);
+  --glow-purple: 0 0 30px rgba(25, 240, 195, 0.34);
+
+  /* ambient bioluminescent atmosphere */
+  --octo-bg-dim: 0.30;
+  --octo-bg-blur: 0px;
+}
+
+/* ---- retint the most visible hardcoded-gold chrome to teal ---- */
+:root[data-brand="octopus"] .cosmic-logo .logo-svg,
+:root[data-brand="octopus"] .logo-mark {
+  filter: drop-shadow(0 0 10px rgba(25, 240, 195, 0.45)) drop-shadow(0 0 26px rgba(124, 255, 178, 0.26));
+}
+:root[data-brand="octopus"] .cosmic-logo .cosmic-core { border-color: rgba(25, 240, 195, 0.4); }
+:root[data-brand="octopus"] .cosmic-logo--sm .logo-svg { box-shadow: 0 0 18px rgba(25, 240, 195, 0.34); }
+
+/* boot loader bar -> abyssal neon */
+:root[data-brand="octopus"] .tmd-boot-loader {
+  border-color: rgba(25, 240, 195, 0.32);
+  background: rgba(6, 16, 24, 0.9);
+}
+:root[data-brand="octopus"] .tmd-boot-loader__bar {
+  background: linear-gradient(90deg, #19F0C3, #7CFFB2);
+}
+:root[data-brand="octopus"] .tmd-boot-ico__base { color: rgba(25, 240, 195, 0.28); }
+:root[data-brand="octopus"] .tmd-boot-ico__fill { color: #19F0C3; }
+
+/* retint the gold stardust field to bioluminescent teal */
+:root[data-brand="octopus"] .gold-stardust__layer { mix-blend-mode: screen; }
+:root[data-brand="octopus"] .cosmos-nebula {
+  background:
+    radial-gradient(60% 50% at 20% 18%, rgba(25, 240, 195, 0.10), transparent 60%),
+    radial-gradient(55% 45% at 82% 80%, rgba(124, 255, 178, 0.08), transparent 60%);
+}
+
+/* soft drifting abyss ambience behind everything */
+.octo-abyss {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(40% 35% at 50% 0%, rgba(25, 240, 195, 0.10), transparent 70%),
+    radial-gradient(45% 40% at 12% 92%, rgba(124, 255, 178, 0.07), transparent 70%),
+    radial-gradient(45% 40% at 90% 60%, rgba(110, 233, 255, 0.06), transparent 70%);
+  animation: octoAbyssDrift 18s ease-in-out infinite alternate;
+  transition: opacity 1.2s ease;
+}
+.octo-abyss.is-on { opacity: 1; }
+@keyframes octoAbyssDrift {
+  0%   { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
+  100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .octo-abyss { animation: none; }
+}

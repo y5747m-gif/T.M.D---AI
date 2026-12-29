@@ -1,7 +1,7 @@
 {
-  "name": "Aso AI — آسو إي آي",
-  "short_name": "Aso AI · آسو",
-  "description": "Aso AI (آسو إي آي) مساعد ذكاء اصطناعي عربي احترافي بتصميم فحمي وذهبي أنيق للمحادثة وتحليل الملفات والصور والفيديو.",
+  "name": "Asu Octopus Arms — أسو الأذرع الأخطبوطية",
+  "short_name": "Asu Octopus Arms",
+  "description": "Asu Octopus Arms (أسو الأذرع الأخطبوطية) مساعد ذكاء اصطناعي عربي احترافي بتصميم «الظلام البيولوجي» — إضاءة فيروزية متوهجة، للمحادثة وتحليل الملفات والصور والفيديو.",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
@@ -14,8 +14,8 @@
   "orientation": "portrait-primary",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#0A0A0A",
-  "theme_color": "#0A0A0A",
+  "background_color": "#02050A",
+  "theme_color": "#0A2230",
   "categories": [
     "productivity",
     "utilities",
@@ -23,18 +23,6 @@
   ],
   "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "/images/favicon-32.png",
-      "sizes": "32x32",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/images/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
     {
       "src": "/images/icon-192.png",
       "sizes": "192x192",
@@ -52,6 +40,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/images/octopus-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "shortcuts": [

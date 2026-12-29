@@ -1,7 +1,7 @@
 {
-  "name": "Aso AI — آسو إي آي (الفقاعة الذكية)",
-  "short_name": "آسو إي آي",
-  "description": "فقاعة Aso AI (آسو إي آي) الشفافة على شاشة الهاتف مع إضاءة ملونة لحدود الشاشة وبث مباشر للشاشة.",
+  "name": "Asu Octopus Arms — أسو الأذرع الأخطبوطية (الفقاعة الذكية)",
+  "short_name": "Asu Octopus Arms",
+  "description": "فقاعة Asu Octopus Arms (أسو الأذرع الأخطبوطية) الشفافة على شاشة الهاتف بإضاءة فيروزية متوهجة لحدود الشاشة وبث مباشر للشاشة.",
   "id": "/assistant.html",
   "start_url": "/assistant.html?source=pwa",
   "scope": "/",
@@ -14,8 +14,8 @@
   "orientation": "portrait-primary",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#0A0A0A",
-  "theme_color": "#0A0A0A",
+  "background_color": "#02050A",
+  "theme_color": "#0A2230",
   "categories": [
     "productivity",
     "utilities",
@@ -24,7 +24,7 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/images/aura-bubble-logo.svg",
+      "src": "/images/octopus-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

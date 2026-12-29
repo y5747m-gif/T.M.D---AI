@@ -1,0 +1,147 @@
+/* ===========================================================================
+   Asu Octopus Arms — Startup Animation
+   Sequence: octopus mark fades into center -> arms emerge from behind it ->
+   an arm grabs the last letter ("U") and hurls it across the screen,
+   where it bursts into the cursor seed.
+   =========================================================================== */
+
+.octo-boot {
+  position: fixed; inset: 0; z-index: 99999;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(60% 55% at 50% 45%, #0A2230 0%, #050B12 55%, #020409 100%);
+  overflow: hidden;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  font-family: Tajawal, "Space Grotesk", system-ui, sans-serif;
+}
+.octo-boot.is-active { opacity: 1; visibility: visible; }
+.octo-boot.is-leaving { opacity: 0; }
+
+.octo-boot__stage {
+  position: relative;
+  width: min(72vmin, 460px); height: min(72vmin, 460px);
+  display: grid; place-items: center;
+}
+
+/* glowing halo behind the mark */
+.octo-boot__halo {
+  position: absolute; width: 78%; height: 78%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(25,240,195,0.35), rgba(124,255,178,0.10) 45%, transparent 70%);
+  filter: blur(8px);
+  animation: octoBootHalo 2.6s ease-out forwards;
+  transform: scale(0.2); opacity: 0;
+}
+@keyframes octoBootHalo {
+  0% { transform: scale(0.2); opacity: 0; }
+  45% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0.85; }
+}
+
+/* the central octopus mark */
+.octo-boot__mark {
+  position: relative; z-index: 3;
+  width: 46%; height: 46%;
+  opacity: 0; transform: scale(0.25);
+  filter: drop-shadow(0 0 22px rgba(25,240,195,0.55));
+  animation: octoBootMark 1s cubic-bezier(.16,1,.3,1) 0.15s forwards;
+}
+.octo-boot__mark svg { width: 100%; height: 100%; display: block; }
+@keyframes octoBootMark {
+  0% { opacity: 0; transform: scale(0.25); }
+  60% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* arms layer: 8 tentacles radiating from behind the mark */
+.octo-boot__arms {
+  position: absolute; inset: 0; z-index: 2;
+  width: 100%; height: 100%;
+  overflow: visible;
+}
+.octo-boot__arms .octo-arm {
+  transform-box: view-box; transform-origin: 100px 100px;
+  opacity: 0; transform: scale(0.05);
+  animation: octoBootArm 0.9s cubic-bezier(.2,.8,.25,1) forwards;
+  fill: url(#octoBootArmGrad);
+}
+.octo-boot__arms .octo-arm:nth-child(1){ animation-delay: .55s; }
+.octo-boot__arms .octo-arm:nth-child(2){ animation-delay: .62s; }
+.octo-boot__arms .octo-arm:nth-child(3){ animation-delay: .69s; }
+.octo-boot__arms .octo-arm:nth-child(4){ animation-delay: .76s; }
+.octo-boot__arms .octo-arm:nth-child(5){ animation-delay: .83s; }
+.octo-boot__arms .octo-arm:nth-child(6){ animation-delay: .90s; }
+.octo-boot__arms .octo-arm:nth-child(7){ animation-delay: .97s; }
+.octo-boot__arms .octo-arm:nth-child(8){ animation-delay: 1.04s; }
+@keyframes octoBootArm {
+  0% { opacity: 0; transform: scale(0.05) rotate(0deg); }
+  70% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1) rotate(var(--octo-rot, 0deg)); }
+}
+
+/* the wordmark "ASU" beneath the mark */
+.octo-boot__word {
+  position: absolute; z-index: 4; bottom: 6%;
+  display: flex; gap: 0.12em;
+  font-weight: 800; font-size: clamp(34px, 9vmin, 72px);
+  letter-spacing: 0.04em; color: #EAFBF7;
+  opacity: 0; transform: translateY(14px);
+  text-shadow: 0 0 18px rgba(25,240,195,0.55);
+  animation: octoBootWord 0.6s ease 1.5s forwards;
+}
+.octo-boot__word span { display: inline-block; }
+@keyframes octoBootWord {
+  to { opacity: 1; transform: translateY(0); }
+}
+.octo-boot__last { color: #7CFFB2; }
+
+/* the thrown letter that flies across the screen */
+.octo-boot__thrown {
+  position: absolute; z-index: 5; top: 44%; left: 50%;
+  font-weight: 800; font-size: clamp(40px, 11vmin, 90px);
+  color: #7CFFB2; text-shadow: 0 0 26px rgba(124,255,178,0.8);
+  opacity: 0; transform: translate(-50%, -50%) scale(0.6);
+  pointer-events: none;
+}
+.octo-boot__thrown.is-flung {
+  animation: octoBootThrow 1.05s cubic-bezier(.5,.05,.6,1) forwards;
+}
+@keyframes octoBootThrow {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
+  18%  { opacity: 1; transform: translate(-50%, -58%) scale(1.1) rotate(-12deg); }
+  100% { opacity: 0; transform: translate(120vw, -60vh) scale(2.4) rotate(540deg); }
+}
+
+/* ripple where the letter lands, seeding the cursor */
+.octo-boot__ripple {
+  position: absolute; z-index: 5; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid rgba(124,255,178,0.9); opacity: 0; pointer-events: none;
+}
+.octo-boot__ripple.is-out {
+  animation: octoBootRipple 0.9s ease-out forwards;
+}
+@keyframes octoBootRipple {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(7); }
+}
+
+.octo-boot__hint {
+  position: absolute; bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%);
+  color: rgba(159,199,196,0.85); font-size: 14px; letter-spacing: 0.04em;
+  opacity: 0; animation: octoBootHint 0.6s ease 2.0s forwards;
+}
+@keyframes octoBootHint { to { opacity: 1; } }
+
+.octo-boot.is-skip .octo-boot__mark,
+.octo-boot.is-skip .octo-boot__arms .octo-arm,
+.octo-boot.is-skip .octo-boot__word,
+.octo-boot.is-skip .octo-boot__halo { animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .octo-boot { transition: opacity 0.25s ease; }
+  .octo-boot__mark, .octo-boot__arms .octo-arm, .octo-boot__word, .octo-boot__halo {
+    animation-duration: 0.01ms !important; animation-delay: 0ms !important; opacity: 1; transform: none;
+  }
+  .octo-boot__thrown.is-flung { animation: none; opacity: 0; }
+}
