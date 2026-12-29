@@ -2,7 +2,7 @@
   "schema": 1,
   "versionCode": 13,
   "versionName": "2.5.4",
-  "publishedAt": "2026-12-29T09:23:08Z",
+  "publishedAt": "2026-12-29T09:25:10Z",
   "notes": [
     "الإصلاح الجذري لتثبيت الـAPK: بُنيت كتلة توقيع v2 وحُسب digest المحتوى حرفياً وفق مواصفة apksig الرسمية (تغليف signers كامل + مفتاح SPKI حقيقي + تقطيع لكل مقطع على حدة) — كانت الصيغة السابقة مرفوضة من أندرويد كحزمة غير صالحة. التوقيع مزدوج v1+v2 ومُثبت في CI بـapksigner الحقيقي: Verified.",
     "أيقونة اللانشر: الأخطبوط الأخضر نفسه كما في الموقع، والموارد مُحاذاة (zipalign).",
@@ -11,13 +11,13 @@
   "apk": {
     "control": {
       "url": "https://t-m-d-ai.vercel.app/Aso-AI-Control.apk",
-      "sha256": "61007edcf45c472d78cbe94427104bab7b092598c9a51b476ebd7692d1a603d8",
-      "size": 145715
+      "sha256": "6b174abd636e1c08f00a2989554ab2bf448aa075cdebf463b6372afd24089c21",
+      "size": 145689
     },
     "standard": {
       "url": "https://t-m-d-ai.vercel.app/Aso-AI.apk",
-      "sha256": "7fd25b938549a8d4a6567da4050307acaa9bc24b561390cbe0f8f21ec735fcdc",
-      "size": 134394
+      "sha256": "9d1edfcca1469515adb6c4791135f46fd2053ee70baf8c939c81ebdf6cdc933e",
+      "size": 134383
     }
   }
 }

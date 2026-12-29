@@ -245,17 +245,16 @@ def v1_signature_files(items, cert, private_key):
     sections = {}
     for name, data in items:
         section = (_fold(f"Name: {name}".encode("utf-8"))
-                   + _fold(f"SHA256-Digest: {_sha256_b64(data)}".encode("ascii")))
+                   + _fold(f"SHA-256-Digest: {_sha256_b64(data)}".encode("ascii")))
         sections[name] = section
         manifest += section + b"\r\n"
     sf = (_fold(b"Signature-Version: 1.0")
           + _fold(b"Created-By: ASO repack")
-          + _fold(f"SHA256-Digest-Manifest: {_sha256_b64(manifest)}".encode("ascii"))
-          + _fold(b"X-Digest-Algorithms: SHA256")
+          + _fold(f"SHA-256-Digest-Manifest: {_sha256_b64(manifest)}".encode("ascii"))
           + b"\r\n")
     for name, section in sections.items():
         sf += (_fold(f"Name: {name}".encode("utf-8"))
-               + _fold(f"SHA256-Digest: {_sha256_b64(section)}".encode("ascii"))
+               + _fold(f"SHA-256-Digest: {_sha256_b64(section)}".encode("ascii"))
                + b"\r\n")
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.serialization import pkcs7
