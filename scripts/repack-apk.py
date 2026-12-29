@@ -33,9 +33,9 @@ CERT_PATH = ROOT / "signing" / "aso-signing-cert.der"
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import octopus_vector  # noqa: E402
 
-VERSION_CODE = 12
-VERSION_NAME = "2.5.3"
-OLD_VERSION_NAME = "2.5.2"
+VERSION_CODE = 13
+VERSION_NAME = "2.5.4"
+OLD_VERSION_NAME = "2.5.3"
 
 # repo file -> assets/ entry inside the APK
 INJECTIONS = {
@@ -372,52 +372,42 @@ def content_digest(data: bytes) -> bytes:
     return content_digest_streaming([data])
 
 
-ALIGNMENT_PADDING_ATTR_ID = 0x42726577  # "Brew", as used by apksig
-
-
 def sign_v2(unsigned: bytes, private_key, cert_der: bytes) -> bytes:
-    from cryptography.hazmat.primitives import hashes
+    """Build the APK Signature Scheme v2 signing block, byte-compatible
+    with apksig's V2SchemeSigner:
+
+        pair value = lp(signers)
+        signers    = lp(signerBlock)
+        signerBlock = lp(signedData) + lp(signatures) + lp(publicKey)
+        signedData  = lp(digests) + lp(certificates)
+                      + lp(additionalAttributes) + lp("")
+
+    where each sequence is concatenated length-prefixed entries and
+    lp(x) is a little-endian uint32 length prefix. (An earlier version
+    of this script omitted the signers wrapping and shipped an empty
+    public-key element — apksigner rejects that as "Malformed signer
+    block", which is exactly the on-device install failure.)
+    """
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import padding
 
     digest = content_digest(unsigned)
-    digests_block = lp_seq([struct.pack("<I", SIG_ALG) + lp(digest)])
-    certs_block = lp_seq([cert_der])
-    signature_len = (private_key.key_size + 7) // 8
-    signatures_len = 4 + 4 + (4 + 4 + signature_len)  # lp_seq([alg + lp(sig)])
-    pubkeys_block = lp(b"")
-
-    def attrs_block(pad_len):
-        """None -> no attributes; int -> one alignment-padding attribute."""
-        if pad_len is None:
-            return lp(b"")
-        entry = struct.pack("<I", ALIGNMENT_PADDING_ATTR_ID) + lp(b"\x00" * pad_len)
-        return lp_seq([entry])
-
-    def total_block_len(pad_len):
-        signed_len = len(digests_block) + len(certs_block) + len(attrs_block(pad_len))
-        v2_len = (4 + signed_len) + (4 + signatures_len) + (4 + len(pubkeys_block))
-        return 8 + (8 + 4 + v2_len) + 8 + 16
-
-    # apksig pads the signing block to an 8-byte boundary (the padding
-    # attribute participates in the signed data). Mirror that exactly.
-    # Empty attrs_block is 4 bytes; a padding entry adds 12 bytes of
-    # framing plus its value, so total(pad) = total(None) + 12 + pad.
-    if total_block_len(None) % 8 == 0:
-        pad_len = None
-    else:
-        pad_len = (-(total_block_len(None) + 12)) % 8
-        assert total_block_len(pad_len) % 8 == 0
-    signed_data = digests_block + certs_block + attrs_block(pad_len)
+    spki = (x509.load_der_x509_certificate(cert_der)
+            .public_key()
+            .public_bytes(serialization.Encoding.DER,
+                          serialization.PublicFormat.SubjectPublicKeyInfo))
+    digests_seq = lp(struct.pack("<I", SIG_ALG) + lp(digest))
+    certs_seq = lp(cert_der)
+    signed_data = lp(digests_seq) + lp(certs_seq) + lp(b"") + lp(b"")
     signature = private_key.sign(signed_data, padding.PKCS1v15(), hashes.SHA256())
-    assert len(signature) == signature_len
-    signatures_block = lp_seq([struct.pack("<I", SIG_ALG) + lp(signature)])
-    v2_value = lp(signed_data) + lp(signatures_block) + lp(pubkeys_block)
+    signatures_seq = lp(struct.pack("<I", SIG_ALG) + lp(signature))
+    signer_block = lp(signed_data) + lp(signatures_seq) + lp(spki)
+    v2_value = lp(lp(signer_block))
     pair = struct.pack("<Q", len(v2_value) + 4) + struct.pack("<I", V2_PAIR_ID) + v2_value
     size_field = len(pair) + 24
     block = (struct.pack("<Q", size_field) + pair
              + struct.pack("<Q", size_field) + b"APK Sig Block 42")
-    assert len(block) % 8 == 0, f"signing block misaligned: {len(block)}"
-    print(f"  v2 signing block padded to 8-byte boundary (pad {pad_len}B, total {len(block)}B)")
     return block
 
 
@@ -483,14 +473,23 @@ def verify(final: bytes) -> None:
             q += 4 + n
         return items
 
-    signed_data, vp = read_lp(v2_value, 0)
-    signatures_wrap, vp = read_lp(v2_value, vp)
-    _pubkeys, vp = read_lp(v2_value, vp)
+    # Correct apksig layout: value = lp(signers), signers = lp(signerBlock),
+    # signerBlock = lp(signedData) + lp(signatures) + lp(publicKey).
+    signers_seq, vp = read_lp(v2_value, 0)
     assert vp == len(v2_value), "v2 value parse overrun"
+    signer_block, sp2 = read_lp(signers_seq, 0)
+    assert sp2 == len(signers_seq), "expected exactly one signer"
+    signed_data, hp = read_lp(signer_block, 0)
+    signatures_blob, hp = read_lp(signer_block, hp)
+    spki, hp = read_lp(signer_block, hp)
+    assert hp == len(signer_block), "signer block parse overrun"
 
     digests_blob, sp = read_lp(signed_data, 0)
     certs_blob, sp = read_lp(signed_data, sp)
-    _attrs_blob, sp = read_lp(signed_data, sp)
+    attrs_blob, sp = read_lp(signed_data, sp)
+    trailing, sp = read_lp(signed_data, sp)
+    assert sp == len(signed_data), "signed-data parse overrun"
+    assert attrs_blob == b"" and trailing == b"", "unexpected signed-data attributes"
 
     digest_entries = parse_seq(digests_blob)
     assert len(digest_entries) == 1
@@ -508,8 +507,12 @@ def verify(final: bytes) -> None:
     assert pub.public_numbers().n == key.public_key().public_numbers().n, \
         "cert does not match signing key"
 
-    sig_seq, _ = read_lp(signatures_wrap, 0)
-    sig_entries = parse_seq(sig_seq)
+    from cryptography.hazmat.primitives import serialization
+    expected_spki = pub.public_bytes(
+        serialization.Encoding.DER,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    assert spki == expected_spki, "public key mismatch between certificate and signer block"
+    sig_entries = parse_seq(signatures_blob)
     assert len(sig_entries) == 1
     sig_alg, = struct.unpack_from("<I", sig_entries[0], 0)
     assert sig_alg == SIG_ALG, f"signature alg {sig_alg:#x}"

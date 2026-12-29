@@ -39,6 +39,7 @@ jobs:
         id: verify
         continue-on-error: true
         run: |
+          set -o pipefail
           {
             echo "ANDROID_HOME=${ANDROID_HOME:-<unset>} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-<unset>}"
             echo "java: $(command -v java || echo MISSING) $(java -version 2>&1 | head -n1)"

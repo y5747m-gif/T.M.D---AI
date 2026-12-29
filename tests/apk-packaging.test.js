@@ -65,15 +65,15 @@ test("shipped APKs are zipaligned: stored resources.arsc sits on a 4-byte bounda
   }
 });
 
-test("shipped APKs carry the 2.5.3 / code 12 binary manifest", () => {
+test("shipped APKs carry the 2.5.4 / code 13 binary manifest", () => {
   for (const name of APKS) {
     const entries = readZip(fs.readFileSync(path.join(ROOT, name)));
     const manifest = entries.get("AndroidManifest.xml").data;
-    assert.ok(manifest.includes(Buffer.from("2.5.3", "utf16le")),
-      `${name}: versionName 2.5.3 missing from binary manifest`);
-    assert.ok(!manifest.includes(Buffer.from("2.5.2", "utf16le")),
-      `${name}: stale versionName 2.5.2 still in binary manifest`);
-    assert.ok(!manifest.includes(Buffer.from("2.5.3", "utf8")),
+    assert.ok(manifest.includes(Buffer.from("2.5.4", "utf16le")),
+      `${name}: versionName 2.5.4 missing from binary manifest`);
+    assert.ok(!manifest.includes(Buffer.from("2.5.3", "utf16le")),
+      `${name}: stale versionName 2.5.3 still in binary manifest`);
+    assert.ok(!manifest.includes(Buffer.from("2.5.4", "utf8")),
       `${name}: versionName patched into the wrong (utf8) pool copy`);
   }
 });
@@ -137,7 +137,7 @@ test("Gradle source drawables match the shipped octopus vectors", () => {
     "notification silhouette must be filled, not the old stroked ring");
 });
 
-test("shipped APKs are dual-signed (v1 JAR + v2) with an 8-byte-aligned signing block", () => {
+test("shipped APKs are dual-signed (v1 JAR + v2) with a well-formed v2 signer block", () => {
   for (const name of APKS) {
     const bytes = fs.readFileSync(path.join(ROOT, name));
     const entries = readZip(bytes);
@@ -148,11 +148,25 @@ test("shipped APKs are dual-signed (v1 JAR + v2) with an 8-byte-aligned signing 
     assert.match(mf, /Manifest-Version: 1\.0/, `${name}: v1 manifest header missing`);
     const sf = entries.get("META-INF/CERT.SF").data.toString("utf8");
     assert.match(sf, /SHA256-Digest-Manifest:/, `${name}: v1 SF manifest digest missing`);
-    // Signing block total size must be a multiple of 8 (apksig padding).
+    // v2 pair value must be lp(signers) wrapping exactly one lp(signerBlock)
+    // — the wrapping apksig requires ("Malformed signer block" otherwise).
     const eocd = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
     const cdOff = bytes.readUInt32LE(eocd + 16);
     const size2 = Number(bytes.readBigUInt64LE(cdOff - 24));
-    assert.equal((size2 + 8) % 8, 0,
-      `${name}: signing block size ${size2 + 8} is not 8-byte aligned`);
+    const blockStart = cdOff - (size2 + 8);
+    let v2Value = null;
+    for (let pos = blockStart + 8; pos < cdOff - 24;) {
+      const pairLen = Number(bytes.readBigUInt64LE(pos));
+      const pairId = bytes.readUInt32LE(pos + 8);
+      if (pairId === 0x7109871a) v2Value = bytes.subarray(pos + 12, pos + 8 + pairLen);
+      pos += 8 + pairLen;
+    }
+    assert.ok(v2Value, `${name}: v2 signing pair not found`);
+    const signersLen = v2Value.readUInt32LE(0);
+    assert.equal(signersLen, v2Value.length - 4,
+      `${name}: v2 value is not a length-prefixed signers sequence`);
+    const signerLen = v2Value.readUInt32LE(4);
+    assert.equal(4 + signerLen, signersLen,
+      `${name}: signers sequence must contain exactly one signer block`);
   }
 });

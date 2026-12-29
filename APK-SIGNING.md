@@ -28,7 +28,7 @@ Certificate: `CN=ASO Octopus Arms`, valid 2020-01-01 → 2045-01-01 (deliberatel
 
 - **Manifest version bump** — `versionCode`/`versionName` inside the
   binary `AndroidManifest.xml` are raised to the constants at the top of
-  the script (currently 12 / 2.5.3), matching `android-update.json` and
+  the script (currently 13 / 2.5.4), matching `android-update.json` and
   `build.gradle.kts`. The previous versionName string is replaced in place.
 - **Launcher icon vectors (regenerated)** — `res/Qr.xml` (adaptive-icon
   foreground), `res/NQ.xml` (app logo) and `res/vO.xml` (notification
@@ -52,8 +52,11 @@ Certificate: `CN=ASO Octopus Arms`, valid 2020-01-01 → 2045-01-01 (deliberatel
 
 The APKs are **dual-signed** exactly like apksigner output: v1 JAR
 signing (`META-INF/MANIFEST.MF` + `CERT.SF` + `CERT.RSA` PKCS#7) over
-the final entry contents, plus the v2 block with apksig's 8-byte
-alignment padding attribute (`0x42726577`). Re-running is safe (the
+the final entry contents, plus a spec-shaped v2 block
+(`value = lp(signers)`, `signers = lp(signerBlock)`,
+`signerBlock = lp(signedData) + lp(signatures) + lp(SPKI)`, signedData
+with its trailing empty element — mirroring apksig's
+`V2SchemeSigner`). Re-running is safe (the
 PKCS#7 embeds signing time, so bytes may differ run to run, like real
 apksigner output). The script self-verifies after writing: independent
 AOSP-style check of the v2 content digest over the three sections
@@ -77,10 +80,24 @@ The script:
 2. Regenerates the octopus icon drawables and recolours any remaining
    gold ints in compiled resources to the abyss-teal ramp.
 3. Zipaligns stored entries, adds v1 JAR signatures, signs with scheme
-   v2 (8-byte aligned block) and self-verifies (content digest, RSA
-   signature, cert/key match, alignment) before writing.
+   v2 and self-verifies (content digest, RSA signature, cert/key
+   match, alignment) before writing.
 4. Prints the new size + SHA-256 — then refresh `android-update.json`
    with `scripts/android-update-manifest.py` (see its `--help`).
+
+## Root cause of the original install failure (for the record)
+
+Pre-2.5.4 APKs carried a **malformed v2 signer block**: the hand-rolled
+signer emitted a bare signer block without the signers-sequence
+wrapping (`lp(lp(signerBlock))`) and with an empty public-key element.
+Every other check passed (zip CRCs, alignment after the zipalign fix,
+resources, dex), and the in-repo verifier repeated the same wrong
+assumption, so it kept reporting OK — while `apksigner verify` on a
+device rejects it with "Malformed signer block", surfacing to users as
+"App not installed as the package appears to be invalid". The v2
+construction and the self-verifier now follow apksig's
+`V2SchemeSigner`/`V2SchemeVerifier` exactly, and CI proves it with the
+real `apksigner` (`.github/workflows/verify-apk.yml`).
 
 ## Installing a newly-signed build
 
