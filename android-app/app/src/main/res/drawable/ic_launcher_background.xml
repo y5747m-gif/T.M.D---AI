@@ -4,17 +4,17 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Charcoal backdrop; the visible circle is drawn by the foreground -->
+    <!-- ASO backdrop: deep abyss-green vertical gradient. -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
                 android:startX="0"
-                android:endX="108"
                 android:startY="0"
+                android:endX="0"
                 android:endY="108">
-                <item android:offset="0.0" android:color="#FF161411"/>
-                <item android:offset="1.0" android:color="#FF0C0B0A"/>
+                <item android:offset="0" android:color="#FF0C332B"/>
+                <item android:offset="1" android:color="#FF04100D"/>
             </gradient>
         </aapt:attr>
     </path>
