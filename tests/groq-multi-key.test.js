@@ -310,3 +310,19 @@ test("chat and image report missing Groq keys only when none of them exist", asy
   assert.match(imageResult.body.error, /GROQ_API_KEY2/);
   assert.equal(fetchCalled, false);
 });
+
+test("pools comma-separated Groq keys from GROQ_API_KEY, GROQ_API_KEYS and numbered vars", async (t) => {
+  preserveGroqEnv(t, {
+    GROQ_API_KEY: "list-key-1, list-key-2",
+    GROQ_API_KEYS: "pool-key-1,pool-key-2",
+    GROQ_API_KEY3: "third-key, list-key-1"
+  });
+
+  assert.deepEqual(getGroqApiKeys(), [
+    "list-key-1",
+    "list-key-2",
+    "pool-key-1",
+    "pool-key-2",
+    "third-key"
+  ]);
+});

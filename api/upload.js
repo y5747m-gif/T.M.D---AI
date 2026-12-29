@@ -99,7 +99,7 @@ module.exports = async function handler(req, res) {
 
   const rate = enforceRateLimit(req, {
     name: "owner-upload",
-    limit: 30,
+    limit: 10000,
     windowMs: 60 * 60 * 1000
   });
   if (!rate.ok) {

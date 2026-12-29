@@ -505,7 +505,7 @@ test("56dp circular bubble, Aso branding, and Control-first download are enforce
   assert.match(overlay, /command-engine\.js/, "APK must bundle the command engine");
 
   const strings = read("android-app/app/src/main/res/values/strings.xml");
-  assert.match(strings, /name="app_name">Aso AI</);
+  assert.match(strings, /name="app_name">ASO Octopus Arms</);
   assert.doesNotMatch(strings, /AURA AI/, "product name must be Aso AI everywhere user-visible");
 
   const gradle = read("android-app/app/build.gradle.kts");
@@ -693,7 +693,7 @@ test("the phone APK ships the shared wake module, the microphone service and the
 
   const assistant = root("floating-assistant.js");
   assert.match(assistant, /das?el="wakeBtn"|data-el="wakeBtn"/);
-  assert.match(assistant, /Talk to Asu/);
+  assert.match(assistant, /Talk to Aso/);
   assert.match(assistant, /tmdAndroidWake/);
   assert.match(root("floating-assistant.css"), /\.tmd-talk-btn/);
   assert.match(root("floating-assistant.css"), /\.tmd-wake-toggle\.is-active/);

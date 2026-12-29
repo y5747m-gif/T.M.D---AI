@@ -1,5 +1,5 @@
 /* ==========================================================
-   Aso AI (آسو إي آي) — الفقاعة العائمة: تحكم + شات + بث مباشر للشاشة
+   ASO (آسو الأذرع الأخطبوطية) — الفقاعة العائمة: تحكم + شات + بث مباشر للشاشة
    ----------------------------------------------------------
    • فقاعة بلورية عائمة على وجه النظام بشعار طيفي جديد كليًا.
    • عند الضغط على الفقاعة: تضيء حدود الشاشة بالكامل بألوان
@@ -46,7 +46,7 @@
   const LIVE_STABLE_MAX_DELTA = 7;
 
   const SYSTEM_PROMPT =
-    "أنت المساعد الذكي العائم فوق شاشة الهاتف والنظام (Aso AI · آسو إي آي). " +
+    "أنت المساعد الذكي العائم فوق شاشة الهاتف والنظام (ASO · آسو الأذرع الأخطبوطية). " +
     "أجب بإيجاز شديد وبأسلوب طبيعي واضح ومباشر مناسب للقراءة الصوتية السريعة (2-4 جمل غالبًا) ما لم يطلب المستخدم التفصيل. " +
     "تجنّب الحشو والرموز الزائدة. " +
     "افهم المقصد لا الحرف واعمل دائمًا لصالح المستخدم: إذا قال «اكتب رسالة» أو «اكتب ايميل» دون نص، صِغْ أنت النص الكامل الجاهز بنفسك إبداعيًا ومناسبًا للمستلم والسياق، ولا ترد بهيكل فارغ أو بأسئلة تطلب منه ملء الفراغات. " +
@@ -67,7 +67,7 @@
     "ساعدني في الخطوة التالية"
   ];
 
-  /* ============ شعار Aso AI الرسمي: فقاعة دائرية بنجمة ذهبية رباعية ============
+  /* ============ شعار ASO الرسمي: فقاعة دائرية بنجمة ذهبية رباعية ============
      دائرة كاملة (لا مربع)، خلفية داكنة بشفافية 80%، إطار رفيع نظيف،
      نجمة ذهبية رباعية حادة في المنتصف بقطر 60% من الأيقونة، وتوهج ذهبي
      ناعم جدًا بلا هالة ثقيلة. مصدر أيقونة 512×512: images/aso-bubble-icon-512.png */
@@ -321,8 +321,8 @@
   const fab = document.createElement("button");
   fab.type = "button";
   fab.className = "tmd-fab";
-  fab.setAttribute("aria-label", "اضغط لتشغيل فقاعة Aso AI الذكية");
-  fab.title = "Aso AI — اضغط للتحدث (اسحب لتحريك الفقاعة، وتستقر على الطرف الأيمن كاملة أو نصفها)";
+  fab.setAttribute("aria-label", "اضغط لتشغيل فقاعة ASO الذكية");
+  fab.title = "ASO — اضغط للتحدث (اسحب لتحريك الفقاعة، وتستقر على الطرف الأيمن كاملة أو نصفها)";
   fab.innerHTML =
     '<span class="tmd-fab__core"></span>' +
     '<span class="tmd-fab__icon">' + auraLogoSVG() + "</span>" +
@@ -419,7 +419,7 @@
 
     /* شريط الاختصارات السريعة العائم بشفافية زجاجية */
     '<div class="tmd-quick-strip" data-el="quickStrip">' +
-    '<button type="button" class="tmd-mini-util tmd-wake-toggle" data-el="wakeBtn" role="switch" aria-checked="false" aria-pressed="false" title="نداء «يلا يا آسو» أو «أوكي آسو» — أو Okay Asu / Yalla ya Asu">' + ICONS.mic + '<span>نداء آسو</span></button>' +
+    '<button type="button" class="tmd-mini-util tmd-wake-toggle" data-el="wakeBtn" role="switch" aria-checked="false" aria-pressed="false" title="نداء «يلا يا آسو» أو «أوكي آسو» — أو Okay Aso / Yalla ya Aso">' + ICONS.mic + '<span>نداء آسو</span></button>' +
     '<button type="button" class="tmd-mini-util" data-el="phoneBtn" title="تنفيذ طلباتك على الهاتف: فتح التطبيقات والكتابة والتنقل" hidden>' + ICONS.phone + "<span>تحكم في الهاتف</span></button>" +
     '<div style="display:contents" data-el="chips"></div>' +
     '<button type="button" class="tmd-mini-util" data-el="imageBtn" title="إرفاق صورة من الجهاز">' + ICONS.image + "<span>صورة</span></button>" +
@@ -435,8 +435,8 @@
     '<button type="button" class="tmd-dock-orb" data-el="orbBtn" title="تصغير إلى الفقاعة العائمة">' + auraLogoSVG() + "</button>" +
     '<textarea class="tmd-mini__input" data-el="input" rows="1" placeholder="اكتب رسالتك…"></textarea>' +
     '<button type="button" class="tmd-dock-btn tmd-dock-btn--live" data-el="shareBtn" title="بث مباشر للشاشة مع الذكاء الاصطناعي">' + ICONS.live + "<span>بث مباشر</span></button>" +
-    '<button type="button" class="tmd-dock-btn tmd-talk-btn" data-el="micBtn" title="تحدث مع آسو — Talk to Asu" aria-label="تحدث مع آسو — Talk to Asu">' + ICONS.mic +
-    '<span class="tmd-talk-btn__copy"><b>تحدث مع آسو</b><i dir="ltr">Talk to Asu</i></span></button>' +
+    '<button type="button" class="tmd-dock-btn tmd-talk-btn" data-el="micBtn" title="تحدث مع آسو — Talk to Aso" aria-label="تحدث مع آسو — Talk to Aso">' + ICONS.mic +
+    '<span class="tmd-talk-btn__copy"><b>تحدث مع آسو</b><i dir="ltr">Talk to Aso</i></span></button>' +
     '<button type="button" class="tmd-mini__send" data-el="send" title="إرسال">' + ICONS.send + "</button>" +
     "</div>" +
     '<div class="tmd-signature" data-el="signature">ياسين عمرو</div>';
@@ -1144,7 +1144,7 @@
     syncEdgeAura();
   }
 
-  /* ============ نداء آسو: «يلا يا آسو» / «أوكي آسو» / Yalla ya Asu / Okay Asu ============
+  /* ============ نداء آسو: «يلا يا آسو» / «أوكي آسو» / Yalla ya Aso / Okay Aso ============
      The same matcher as the site (aso-wake.js). On Android the native recognizer
      streams transcripts through TmdAndroid; elsewhere Web Speech is used. Either
      way the microphone only opens on the user's tap, never by itself. */
@@ -1409,7 +1409,7 @@
         startWebWake();
       }
       if (state.wake) {
-        setStatus("أسمع «يلا يا آسو» / «أوكي آسو» — أو Okay Asu / Yalla ya Asu");
+        setStatus("أسمع «يلا يا آسو» / «أوكي آسو» — أو Okay Aso / Yalla ya Aso");
         flashFabTag();
       }
     } else {

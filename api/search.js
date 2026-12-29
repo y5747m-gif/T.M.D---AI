@@ -1,7 +1,7 @@
 "use strict";
 
 /* =========================================================
-   Aso AI (آسو إي آي) — /api/search
+   ASO (آسو الأذرع الأخطبوطية) — /api/search
    بحث حيّ في الإنترنت (بدون مفاتيح API) — يُستخدم لربط
    الذكاء الاصطناعي بالإنترنت وإرجاع روابط ومصادر فعلية.
    ========================================================= */
@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
     return sendJSON(res, 405, { ok: false, code: "METHOD_NOT_ALLOWED", error: "Method Not Allowed" });
   }
 
-  const rate = enforceRateLimit(req, { name: "search", limit: 30, windowMs: 60 * 60 * 1000 });
+  const rate = enforceRateLimit(req, { name: "search", limit: Math.max(1, Number(process.env.SEARCH_MAX_REQUESTS_PER_HOUR) || 10000), windowMs: 60 * 60 * 1000 });
   if (!rate.ok) {
     res.setHeader("Retry-After", String(rate.retryAfterSeconds));
     return sendJSON(res, 429, {
@@ -50,7 +50,7 @@ module.exports = async function handler(req, res) {
       error: result.error
     });
   } catch (error) {
-    console.error("Aso AI /api/search error", error);
+    console.error("ASO /api/search error", error);
     return sendJSON(res, 500, { ok: false, code: "SERVER_ERROR", error: "حدث خطأ أثناء البحث." });
   }
 };

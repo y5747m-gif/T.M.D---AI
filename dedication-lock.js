@@ -1,7 +1,7 @@
 "use strict";
 
 /* ==========================================================
-   Aso AI (آسو إي آي) — private letter lock
+   ASO (آسو الأذرع الأخطبوطية) — private letter lock
    ----------------------------------------------------------
    The family letter never exists as readable text on the server or in
    the repository. It is stored as a single AES-256-GCM payload whose key

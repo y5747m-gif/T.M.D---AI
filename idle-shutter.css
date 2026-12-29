@@ -3,8 +3,8 @@
    the site is revealed, drag it down and the site is hidden again. */
 .idle-shutter {
   --idle-shutter-motion: 620ms;
-  --idle-shutter-gold: #c9a227;
-  --idle-shutter-gold-hi: #e8c766;
+  --idle-shutter-gold: #19F0C3;
+  --idle-shutter-gold-hi: #7CFFB2;
   position: fixed;
   inset: 0;
   z-index: 100001;
@@ -236,7 +236,7 @@
   border-radius: 999px;
   color: inherit;
   background: linear-gradient(180deg, rgba(255, 255, 255, .08), transparent 40%), #15171a;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 22px rgba(201, 162, 39, .18), inset 0 1px 0 rgba(255, 255, 255, .16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 22px rgba(25, 240, 195, .18), inset 0 1px 0 rgba(255, 255, 255, .16);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -263,7 +263,7 @@
   height: 27px;
   border-radius: 50%;
   color: #17140c;
-  background: linear-gradient(135deg, #fff0be, #c9a227);
+  background: linear-gradient(135deg, #fff0be, #19F0C3);
   box-shadow: 0 0 12px rgba(232, 199, 102, .32), inset 0 1px rgba(255, 255, 255, .8);
   font-size: 20px;
   line-height: 1;

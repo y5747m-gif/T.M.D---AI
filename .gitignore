@@ -29,3 +29,5 @@ assets-src/
 
 # نص الرسالة العائلية قبل التشفير (لا يُرفع للمستودع أبدًا)
 private/
+aso-octopus-signing-key.pem
+aso-octopus-signing-cert.der

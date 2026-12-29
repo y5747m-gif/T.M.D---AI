@@ -402,12 +402,12 @@ test("the chat offers the button, the phrase and its settings", () => {
     assert.ok(js.includes(`byId("${id}")`), id);
   }
   assert.match(html, /تحدث مع آسو/);
-  assert.match(html, /Talk to Asu/);
+  assert.match(html, /Talk to Aso/);
   assert.match(html, /class="talk-button__glow"/);
   assert.match(html, /class="talk-button__copy"/);
   assert.match(html, /data-state="idle"/);
-  assert.match(html, /Yalla ya Asu/);
-  assert.match(html, /Okay Asu/);
+  assert.match(html, /Yalla ya Aso/);
+  assert.match(html, /Okay Aso/);
   assert.match(read("voice-chat.css"), /data-state="listening"/);
   assert.match(read("voice-chat.css"), /data-state="thinking"/);
   assert.match(read("voice-chat.css"), /data-state="wake"/);

@@ -1,7 +1,7 @@
 "use strict";
 
 /* ===========================================================================
-   Aso AI (آسو إي آي) — Skills tests
+   ASO (آسو إي آي) — Skills tests
    يتحقق من:
    1) سلامة كتالوج المهارات اليومية (عدد كافٍ، حقول كاملة، معرفات فريدة).
    2) وجود الواجهة (Skills Hub) وربطها في index.html والأصول المخزّنة.
@@ -55,7 +55,7 @@ test("skills catalog ships a rich, well-formed set of everyday skills", () => {
 
 test("buildSkillPrompt wraps the directive in a bounded, unambiguous block", () => {
   const prompt = catalog.buildSkillPrompt("tutor");
-  assert.match(prompt, /\[مهارة Aso AI النشطة: المعلّم الشخصي \(Personal Tutor\)\]/);
+  assert.match(prompt, /\[مهارة ASO النشطة: المعلّم الشخصي \(Personal Tutor\)\]/);
   assert.match(prompt, /\[نهاية تعليمات المهارة\]/);
   assert.ok(prompt.length < 2000, "skill prompt must stay compact");
   assert.equal(catalog.buildSkillPrompt("does-not-exist"), "");
@@ -116,7 +116,7 @@ test("server injects the skill directive from the catalog, never from client tex
     { role: "user", content: "اشرح لي الجاذبية", skill: "tutor" }
   ]);
   assert.equal(withSkill.skill, undefined, "the skill field must not leak to the provider");
-  assert.match(withSkill.content, /\[مهارة Aso AI النشطة: المعلّم الشخصي/);
+  assert.match(withSkill.content, /\[مهارة ASO النشطة: المعلّم الشخصي/);
   assert.match(withSkill.content, /طلب المستخدم|\n\nاشرح لي الجاذبية$/);
   assert.ok(withSkill.content.includes("اشرح لي الجاذبية"), "the user's original text must survive");
 
@@ -139,7 +139,7 @@ test("server injects the skill directive from the catalog, never from client tex
     }
   ]);
   assert.equal(multimodal.content.length, 2);
-  assert.match(multimodal.content[0].text, /مهارة Aso AI النشطة: تلخيص النصوص/);
+  assert.match(multimodal.content[0].text, /مهارة ASO النشطة: تلخيص النصوص/);
   assert.match(multimodal.content[0].text, /لخّص الصورة/);
   assert.deepEqual(multimodal.content[1], { type: "image_url", image_url: { url: "data:image/png;base64,AAAA" } });
 
@@ -150,17 +150,17 @@ test("server injects the skill directive from the catalog, never from client tex
     { role: "user", content: "ثاني طلب", skill: "budget" }
   ]);
   assert.match(turns[0].content, /سياق:.*البريد والمحادثات/);
-  assert.doesNotMatch(turns[0].content, /\[مهارة Aso AI النشطة/);
-  assert.match(turns[2].content, /\[مهارة Aso AI النشطة: الميزانية الشخصية/);
+  assert.doesNotMatch(turns[0].content, /\[مهارة ASO النشطة/);
+  assert.match(turns[2].content, /\[مهارة ASO النشطة: الميزانية الشخصية/);
 });
 
 test("the system prompt advertises the skills directory to the model", () => {
   const systemPrompt = chatHandler._test.SYSTEM_PROMPT;
-  assert.match(systemPrompt, /مهارات Aso AI اليومية المتاحة/);
+  assert.match(systemPrompt, /مهارات ASO اليومية المتاحة/);
   for (const title of ["المعلّم الشخصي", "البريد والمحادثات", "الميزانية الشخصية", "تخطيط السفر"]) {
     assert.ok(systemPrompt.includes(title), `system prompt should list ${title}`);
   }
-  assert.match(systemPrompt, /مهارة Aso AI النشطة/);
+  assert.match(systemPrompt, /مهارة ASO النشطة/);
 });
 
 test("skill directive reaches the provider payload when chat is requested with a skill", async (t) => {
@@ -215,7 +215,7 @@ test("skill directive reaches the provider payload when chat is requested with a
   const payload = JSON.parse(request.options.body);
   const userMessage = payload.messages[payload.messages.length - 1];
   assert.equal(userMessage.role, "user");
-  assert.match(userMessage.content, /\[مهارة Aso AI النشطة: البريد والمحادثات/);
+  assert.match(userMessage.content, /\[مهارة ASO النشطة: البريد والمحادثات/);
   assert.ok(userMessage.content.includes("اكتب لي بريدًا"));
   assert.equal(userMessage.skill, undefined, "skill metadata must not be forwarded");
 });

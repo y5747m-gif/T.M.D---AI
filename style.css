@@ -1,5 +1,5 @@
 /* ============================================================
-   Asu Octopus Arms (أسو الأذرع الأخطبوطية) — Biological Darkness Design System
+   ASO Octopus Arms (آسو الأذرع الأخطبوطية) — Biological Darkness Design System
    Near-black abyss identity with neon teal/green bioluminescent glow + full feature suite.
 ============================================================ */
 
@@ -20,14 +20,14 @@
   --color-secondary: #2BE8D6;
   --color-cyan: #2BE8D6;
   --color-magenta: #7CFFB2;
-  --color-gold: #FFC857;
+  --color-gold: #19F0C3;
   --color-text: #EAFBF7;
   --color-muted: #9FC7C4;
   --color-subtle: #7FA0AD;
   --color-border: #14384C;
   --color-border-strong: #1D4A63;
   --color-success: #1FA97A;
-  --color-warning: #FFC857;
+  --color-warning: #2BE8D6;
   --color-error: #E05B4D;
   --color-overlay: rgba(2, 5, 10, 0.82);
   --color-on-primary: #00251C;
@@ -71,7 +71,7 @@
   --accent-cyan: #19F0C3;
   --accent-purple: #2BE8D6;
   --accent-magenta: #7CFFB2;
-  --accent-gold: #FFC857;
+  --accent-gold: #19F0C3;
   --accent-blue: #6FE9FF;
   --accent-grad: linear-gradient(135deg, #19F0C3 0%, #2BE8D6 58%, #7CFFB2 100%);
   --accent-grad-warm: linear-gradient(135deg, #FFC857 0%, #19F0C3 100%);
@@ -94,19 +94,19 @@
   --color-surface-hover: #F1EFE8;
   --color-surface-soft: #FBFAF7;
   --color-input: #FFFFFF;
-  --color-primary: #8A6D1F;
-  --color-primary-hover: #75591A;
-  --color-secondary: #8A6D1F;
-  --color-cyan: #8A6D1F;
+  --color-primary: #0B7A6B;
+  --color-primary-hover: #095E52;
+  --color-secondary: #0B7A6B;
+  --color-cyan: #0B7A6B;
   --color-magenta: #19F0C3;
-  --color-gold: #8A6D1F;
+  --color-gold: #0B7A6B;
   --color-text: #141414;
   --color-muted: #5A5A5A;
   --color-subtle: #7A7A7A;
   --color-border: #E5E2DA;
   --color-border-strong: #D4D0C4;
   --color-success: #2E7D5B;
-  --color-warning: #8A6D1F;
+  --color-warning: #0B7A6B;
   --color-error: #C0392B;
   --color-overlay: rgba(10, 10, 10, 0.42);
   --color-on-primary: #FFFFFF;
@@ -119,11 +119,11 @@
   --legendary-aura: radial-gradient(circle at 50% 50%, rgba(25, 240, 195, 0.14), rgba(138, 109, 31, 0.08) 44%, transparent 72%);
   --legendary-line: linear-gradient(135deg, rgba(138, 109, 31, 0.25), rgba(25, 240, 195, 0.4), rgba(122, 122, 122, 0.2));
 
-  --accent-cyan: #8A6D1F;
-  --accent-purple: #8A6D1F;
+  --accent-cyan: #0B7A6B;
+  --accent-purple: #0B7A6B;
   --accent-magenta: #19F0C3;
-  --accent-gold: #8A6D1F;
-  --accent-grad: linear-gradient(135deg, #8A6D1F 0%, #19F0C3 100%);
+  --accent-gold: #0B7A6B;
+  --accent-grad: linear-gradient(135deg, #0B7A6B 0%, #19F0C3 100%);
 
   --bg-panel: rgba(255, 255, 255, 0.86);
   --bg-panel-solid: #FFFFFF;
@@ -389,7 +389,7 @@ select:focus-visible,
 }
 
 /* ============================================================
-   COSMIC LOGO SYSTEM (Aso AI · آسو إي آي)
+   COSMIC LOGO SYSTEM (ASO · آسو الأذرع الأخطبوطية)
 ============================================================ */
 .cosmic-logo {
   position: relative;
@@ -2155,7 +2155,7 @@ select:focus-visible,
 .mode-node.is-active .mode-node__icon {
   color: #fff;
   border-color: rgba(25, 240, 195, 0.7);
-  background: linear-gradient(135deg, var(--color-primary), #8A6D1F 58%, var(--color-cyan));
+  background: linear-gradient(135deg, var(--color-primary), #0B7A6B 58%, var(--color-cyan));
 }
 
 .mode-node.is-active .mode-node__label {
@@ -4249,7 +4249,7 @@ body.pwa-sheet-open {
 }
 
 :root[data-theme="light"] .message.user .message-text a {
-  color: #8A6D1F;
+  color: #0B7A6B;
 }
 
 :root[data-theme="light"] .sidebar,
@@ -4292,7 +4292,7 @@ body.pwa-sheet-open {
 :root[data-theme="light"] .mode-node.is-active .mode-node__icon {
   background:
     radial-gradient(circle at 32% 20%, rgba(255, 255, 255, 0.32), transparent 26%),
-    linear-gradient(135deg, var(--color-primary), #75591A 54%, var(--color-secondary));
+    linear-gradient(135deg, var(--color-primary), #095E52 54%, var(--color-secondary));
 }
 
 :root[data-theme="light"] .new-chat-btn {

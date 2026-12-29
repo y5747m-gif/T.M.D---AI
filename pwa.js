@@ -1,7 +1,7 @@
 "use strict";
 
 /* ==========================================================
-   Aso AI (آسو إي آي) — PWA installer + Service Worker registration
+   ASO (آسو الأذرع الأخطبوطية) — PWA installer + Service Worker registration
    - لا يتعامل مع مفاتيح API أو بيانات حساسة.
    - رسالة التثبيت تفاعلية وتعمل فعليًا:
      · تثبيت حقيقي عبر beforeinstallprompt (زر «تثبيت الآن»).
@@ -103,8 +103,8 @@
     const show = !installed && mode !== "hidden";
     const label = mode === "ios" ? "إضافة للشاشة" : "تثبيت التطبيق";
     const title = mode === "prompt"
-      ? "تثبيت Aso AI (آسو إي آي) كتطبيق"
-      : "عرض تعليمات تثبيت Aso AI (آسو إي آي) على هذا الجهاز";
+      ? "تثبيت ASO (آسو الأذرع الأخطبوطية) كتطبيق"
+      : "عرض تعليمات تثبيت ASO (آسو الأذرع الأخطبوطية) على هذا الجهاز";
 
     installButtons().forEach((button) => {
       const isWelcomeButton = button.id === "installWelcomeBtn";
@@ -125,7 +125,7 @@
     if (desc) {
       desc.textContent = mode === "ios"
         ? "على iPhone/iPad يتم التثبيت من زر المشاركة ثم إضافة إلى الشاشة الرئيسية."
-        : "ثبّت Aso AI (آسو إي آي) كتطبيق مستقل يعمل بواجهة PWA سريعة.";
+        : "ثبّت ASO (آسو الأذرع الأخطبوطية) كتطبيق مستقل يعمل بواجهة PWA سريعة.";
     }
   }
 
@@ -142,7 +142,7 @@
         steps: [
           { icon: ICONS.share, title: "اضغط زر المشاركة في Safari", detail: "المربع والسهم أعلى شريط Safari أو أسفله." },
           { icon: ICONS.download, title: "اختر «إضافة إلى الشاشة الرئيسية»", detail: "مرّر القائمة للأسفل حتى تجد الخيار." },
-          { icon: ICONS.home, title: "اضغط «إضافة»", detail: "ستظهر أيقونة Aso AI (آسو إي آي) على شاشتك الرئيسية." }
+          { icon: ICONS.home, title: "اضغط «إضافة»", detail: "ستظهر أيقونة ASO (آسو الأذرع الأخطبوطية) على شاشتك الرئيسية." }
         ],
         action: "ios"
       };
@@ -152,11 +152,11 @@
       return {
         key: "android",
         badge: "Android",
-        lead: "يمكنك تثبيت Aso AI (آسو إي آي) كتطبيق كامل على أندرويد — بدون متجر وبدون حساب.",
+        lead: "يمكنك تثبيت ASO (آسو الأذرع الأخطبوطية) كتطبيق كامل على أندرويد — بدون متجر وبدون حساب.",
         steps: [
           { icon: ICONS.menu, title: "افتح قائمة المتصفح", detail: "النقاط الثلاث في أعلى Chrome أو متصفح Android." },
           { icon: ICONS.download, title: "اختر «تثبيت التطبيق»", detail: "أو «إضافة إلى الشاشة الرئيسية» حسب المتصفح." },
-          { icon: ICONS.home, title: "أكّد التثبيت", detail: "ستجد أيقونة Aso AI (آسو إي آي) بين تطبيقاتك فورًا." }
+          { icon: ICONS.home, title: "أكّد التثبيت", detail: "ستجد أيقونة ASO (آسو الأذرع الأخطبوطية) بين تطبيقاتك فورًا." }
         ],
         action: deferredPrompt ? "prompt" : (navigator.share ? "share" : "copy")
       };
@@ -165,11 +165,11 @@
     return {
       key: "desktop",
       badge: "سطح المكتب",
-      lead: "ثبّت Aso AI (آسو إي آي) كتطبيق مستقل يعمل في نافذة خاصة به — أو انسخ الرابط وافتحه على هاتفك.",
+      lead: "ثبّت ASO (آسو الأذرع الأخطبوطية) كتطبيق مستقل يعمل في نافذة خاصة به — أو انسخ الرابط وافتحه على هاتفك.",
       steps: [
         { icon: ICONS.download, title: "اضغط «تثبيت الآن» بالأسفل", detail: "أو ابحث عن Install app / تثبيت التطبيق في قائمة المتصفح." },
         { icon: ICONS.check, title: "أكّد التثبيت من النافذة المنبثقة", detail: "Chrome و Edge يدعمان التثبيت المباشر." },
-        { icon: ICONS.home, title: "سيفتح Aso AI (آسو إي آي) في نافذة مستقلة", detail: "بدون شريط المتصفح ويعمل أسرع عند التشغيل التالي." }
+        { icon: ICONS.home, title: "سيفتح ASO (آسو الأذرع الأخطبوطية) في نافذة مستقلة", detail: "بدون شريط المتصفح ويعمل أسرع عند التشغيل التالي." }
       ],
       action: deferredPrompt ? "prompt" : (navigator.share ? "share" : "copy")
     };
@@ -210,7 +210,7 @@
           </div>
           <div class="pwa-hero__copy">
             <span class="pwa-platform-badge" data-pwa-platform-badge>${ICONS.phone}<span>تثبيت على هذا الجهاز</span></span>
-            <h2 id="pwaInstallTitle">ثبّت Aso AI (آسو إي آي) على جهازك</h2>
+            <h2 id="pwaInstallTitle">ثبّت ASO (آسو الأذرع الأخطبوطية) على جهازك</h2>
             <p class="pwa-install-lead" data-pwa-lead></p>
             <ul class="pwa-feature-chips" aria-label="مزايا التطبيق المثبت">
               <li>يعمل بدون إنترنت</li>
@@ -232,7 +232,7 @@
           <button class="pwa-install-primary" type="button" data-pwa-action>${ICONS.download}<span data-pwa-action-label>تثبيت الآن</span></button>
           <button class="pwa-install-secondary" type="button" data-pwa-copy>${ICONS.link}<span>نسخ الرابط</span></button>
         </div>
-        <p class="pwa-install-apk" data-pwa-apk-wrap style="margin:12px 0 0;text-align:center;display:none"><a href="/Aso-AI-Control.apk" download="Aso-AI-Control.apk" data-pwa-apk-link style="color:#e8c766;font-size:13px;font-weight:700;text-decoration:none">أو تنزيل Aso AI الكاملة لأندرويد: تحكم + شات + بث مباشر (Aso-AI-Control.apk)</a></p>
+        <p class="pwa-install-apk" data-pwa-apk-wrap style="margin:12px 0 0;text-align:center;display:none"><a href="/Aso-AI-Control.apk" download="Aso-AI-Control.apk" data-pwa-apk-link style="color:#e8c766;font-size:13px;font-weight:700;text-decoration:none">أو تنزيل ASO الكاملة لأندرويد: تحكم + شات + بث مباشر (Aso-AI-Control.apk)</a></p>
         <p class="pwa-install-note">${ICONS.lock}<span>التثبيت مجاني وبدون حساب — لا يتم تخزين أي مفاتيح API داخل التطبيق.</span></p>
 
         <div class="pwa-success" data-pwa-success hidden>
@@ -247,7 +247,7 @@
             <span class="pwa-success__spark pwa-success__spark--3">${ICONS.spark}</span>
           </div>
           <h3>تم التثبيت بنجاح!</h3>
-          <p>أصبح Aso AI (آسو إي آي) جاهزًا على جهازك — افتحه من الشاشة الرئيسية في أي وقت.</p>
+          <p>أصبح ASO (آسو الأذرع الأخطبوطية) جاهزًا على جهازك — افتحه من الشاشة الرئيسية في أي وقت.</p>
           <button class="btn btn-primary pwa-success__done" type="button">رائع، ابدأ الآن</button>
         </div>
       </div>
@@ -342,7 +342,7 @@
   function openSheet() {
     if (!sheetEl) sheetEl = buildSheet();
     if (isStandalone() || safeGet(INSTALL_FLAG) === "1") {
-      toast("Aso AI (آسو إي آي) مثبت بالفعل كتطبيق.");
+      toast("ASO (آسو الأذرع الأخطبوطية) مثبت بالفعل كتطبيق.");
       return;
     }
 
@@ -437,8 +437,8 @@
     if (action === "share" && navigator.share) {
       try {
         await navigator.share({
-          title: "Aso AI — آسو إي آي",
-          text: "جرّب Aso AI (آسو إي آي) — مساعد ذكاء اصطناعي عربي، وثبّته على هاتفك من الرابط.",
+          title: "ASO — آسو الأذرع الأخطبوطية",
+          text: "جرّب ASO (آسو الأذرع الأخطبوطية) — مساعد ذكاء اصطناعي عربي، وثبّته على هاتفك من الرابط.",
           url: window.location.href
         });
         toast("تمت مشاركة الرابط — افتحه على الهاتف وأكمل التثبيت.");
@@ -511,7 +511,7 @@
       }
     }
 
-    toast("تم تثبيت Aso AI (آسو إي آي) بنجاح!");
+    toast("تم تثبيت ASO (آسو الأذرع الأخطبوطية) بنجاح!");
   }
 
   function dismissWelcomeNotice() {
@@ -521,7 +521,7 @@
 
   function runInstallPrompt() {
     if (isStandalone() || safeGet(INSTALL_FLAG) === "1") {
-      toast("Aso AI (آسو إي آي) مثبت بالفعل على جهازك.");
+      toast("ASO (آسو الأذرع الأخطبوطية) مثبت بالفعل على جهازك.");
       return;
     }
     // ضغطة واحدة للتثبيت الأصلي عند توفر beforeinstallprompt؛ وإلا نعرض
@@ -566,7 +566,7 @@
           if (!worker) return;
           worker.addEventListener("statechange", () => {
             if (worker.state === "installed" && navigator.serviceWorker.controller) {
-              toast("تم تجهيز تحديث جديد لـ Aso AI (آسو إي آي) وسيُطبق عند إعادة فتح التطبيق.");
+              toast("تم تجهيز تحديث جديد لـ ASO (آسو الأذرع الأخطبوطية) وسيُطبق عند إعادة فتح التطبيق.");
             }
           });
         });

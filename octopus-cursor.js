@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Asu Octopus Arms — Octopus Cursor & Autonomous Phone Helper
+   ASO Octopus Arms — Octopus Cursor & Autonomous Phone Helper
    - Fine pointer (desktop): the octopus IS the pointer and handles every press.
    - Coarse pointer (phone): an autonomous octopus roams the UI, navigates to
      interactive elements and performs the taps. Toggle via the floating button.

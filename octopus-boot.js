@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Asu Octopus Arms — Startup Animation controller
+   ASO Octopus Arms — Startup Animation controller
    Builds the boot overlay, runs the timeline (mark -> arms -> grab last
    letter -> fling it -> seed the cursor), then hands off via "octo:boot-done".
    Safe: never blocks the app; if anything throws, the overlay is removed.
@@ -58,7 +58,7 @@
         '<div class="octo-boot__thrown" aria-hidden="true">U</div>' +
         '<div class="octo-boot__ripple" aria-hidden="true"></div>' +
       '</div>' +
-      '<div class="octo-boot__hint" data-i18n="boot.hint">أسو يستيقظ من الأعماق...</div>';
+      '<div class="octo-boot__hint" data-i18n="boot.hint">آسو يستيقظ من الأعماق...</div>';
     return root;
   }
 

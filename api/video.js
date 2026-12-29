@@ -1,7 +1,7 @@
 "use strict";
 
 /* ===========================================================================
-   Aso AI (آسو إي آي) — Seedance 2.5 video gateway
+   ASO (آسو الأذرع الأخطبوطية) — Seedance 2.5 video gateway
 
    This function keeps the licensed BytePlus / ModelArk key on the server.
    It intentionally pins every request to the current Seedance 2.5 model
@@ -114,7 +114,7 @@ function getClientKey(req) {
 }
 
 function enforceCreateLimit(req) {
-  const limit = Math.max(1, Math.min(60, Number(process.env.SEEDANCE_MAX_REQUESTS_PER_HOUR || 10) || 10));
+  const limit = Math.max(1, Math.min(100000, Number(process.env.SEEDANCE_MAX_REQUESTS_PER_HOUR || 10000) || 10000));
   const now = Date.now();
   const windowMs = 60 * 60 * 1000;
   const key = getClientKey(req);

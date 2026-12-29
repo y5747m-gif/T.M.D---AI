@@ -1,7 +1,7 @@
 "use strict";
 
 /* ==========================================================
-   Aso AI (آسو إي آي) — voice conversation in the chat
+   ASO (آسو الأذرع الأخطبوطية) — voice conversation in the chat
    - زر «تحدث مع آسو» في صندوق الكتابة.
    - نداء «يلا يا آسو» أو «أوكي آسو»: مغلق حتى يشغّله المستخدم بنفسه.
 
@@ -95,7 +95,7 @@
     let text = "";
     let note = "";
     // Arabic by default; it follows the script of what is actually said, so an
-    // English "Okay Asu …" keeps being listened to in English afterwards.
+    // English "Okay Aso …" keeps being listened to in English afterwards.
     let lang = language === ENGLISH ? ENGLISH : LANG;
     let turn = 0;         // raised whenever an answer that is still on its way is no longer wanted
     let failures = 0;
@@ -156,8 +156,8 @@
       ear = null;
       ready = false;
 
-      // A device without an Arabic speech model still hears "Okay Asu" and
-      // "Yalla ya Asu" in English, so the conversation switches instead of dying.
+      // A device without an Arabic speech model still hears "Okay Aso" and
+      // "Yalla ya Aso" in English, so the conversation switches instead of dying.
       if (mine.error === "language-not-supported" && lang !== ENGLISH) {
         lang = ENGLISH;
         onLanguage(lang);
@@ -554,7 +554,7 @@
       language: load(STORE.lang) === ENGLISH ? ENGLISH : LANG,
       onChange: render,
       // The chat follows the language the user actually speaks: Arabic, English,
-      // or a mix — so "Okay Asu, summarize this" is heard in English next time.
+      // or a mix — so "Okay Aso, summarize this" is heard in English next time.
       onLanguage: (lang) => save(STORE.lang, lang),
       onWake() {
         chime.play();
@@ -647,18 +647,18 @@
         ? view.phase === "listening" ? "آسو يسمعك الآن — اضغط للإرسال أو الإنهاء"
           : busy ? "آسو يعمل — اضغط للمقاطعة"
             : "محادثة صوتية مع آسو"
-        : "تحدث مع آسو — Talk to Asu");
+        : "تحدث مع آسو — Talk to Aso");
       if (hint) {
         const live = view.phase === "wake" && view.ready;
         hint.dataset.state = !on ? "off" : view.trouble ? "trouble" : live || open ? "on" : "paused";
         hint.setAttribute("aria-checked", on ? "true" : "false");
         hint.querySelector("[data-wake-label]").textContent = !on
-          ? "نداء «يلا يا آسو» · Yalla ya Asu"
+          ? "نداء «يلا يا آسو» · Yalla ya Aso"
           : view.trouble ? "تعذر الاستماع، أعيد المحاولة"
-            : view.lang === ENGLISH ? "Listening for “Okay Asu”" : "أسمع «يلا يا آسو»";
+            : view.lang === ENGLISH ? "Listening for “Okay Aso”" : "أسمع «يلا يا آسو»";
         hint.title = on
-          ? "الميكروفون مفتوح وينتظر «يلا يا آسو» أو «أوكي آسو» — أو Okay Asu / Yalla ya Asu. اضغط للإيقاف."
-          : "اضغط ليبدأ آسو عندما تناديه: «يلا يا آسو»، «أوكي آسو»، Okay Asu أو Yalla ya Asu.";
+          ? "الميكروفون مفتوح وينتظر «يلا يا آسو» أو «أوكي آسو» — أو Okay Aso / Yalla ya Aso. اضغط للإيقاف."
+          : "اضغط ليبدأ آسو عندما تناديه: «يلا يا آسو»، «أوكي آسو»، Okay Aso أو Yalla ya Aso.";
       }
     }
 

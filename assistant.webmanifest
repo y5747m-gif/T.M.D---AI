@@ -1,7 +1,7 @@
 {
-  "name": "Asu Octopus Arms — أسو الأذرع الأخطبوطية (الفقاعة الذكية)",
-  "short_name": "Asu Octopus Arms",
-  "description": "فقاعة Asu Octopus Arms (أسو الأذرع الأخطبوطية) الشفافة على شاشة الهاتف بإضاءة فيروزية متوهجة لحدود الشاشة وبث مباشر للشاشة.",
+  "name": "ASO Octopus Arms — آسو الأذرع الأخطبوطية (الفقاعة الذكية)",
+  "short_name": "ASO Octopus Arms",
+  "description": "فقاعة ASO Octopus Arms (آسو الأذرع الأخطبوطية) الشفافة على شاشة الهاتف بإضاءة فيروزية متوهجة لحدود الشاشة وبث مباشر للشاشة.",
   "id": "/assistant.html",
   "start_url": "/assistant.html?source=pwa",
   "scope": "/",

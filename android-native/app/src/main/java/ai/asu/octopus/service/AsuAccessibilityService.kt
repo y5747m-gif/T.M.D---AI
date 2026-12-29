@@ -212,6 +212,40 @@ class AsuAccessibilityService : AccessibilityService() {
         return best
     }
 
+    /**
+     * Scroll via the node's own ACTION_SCROLL_* — precise in lists/WebViews.
+     * Returns false when no scrollable node exists so the caller can fall
+     * back to a swipe gesture (games/custom-drawn UI).
+     */
+    fun scrollByAction(direction: ai.asu.octopus.arabic.ScrollDirection): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val target = findScrollableNode(root) ?: run { root.recycle(); return false }
+        val action = when (direction) {
+            ai.asu.octopus.arabic.ScrollDirection.DOWN -> AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+            ai.asu.octopus.arabic.ScrollDirection.UP -> AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+            ai.asu.octopus.arabic.ScrollDirection.LEFT -> AccessibilityNodeInfo.ACTION_SCROLL_LEFT
+            ai.asu.octopus.arabic.ScrollDirection.RIGHT -> AccessibilityNodeInfo.ACTION_SCROLL_RIGHT
+        }
+        val ok = try { target.performAction(action) } catch (_: Exception) { false }
+        target.recycle()
+        if (target !== root) root.recycle()
+        return ok
+    }
+
+    private fun findScrollableNode(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        if (node.isScrollable && node.isEnabled) return node
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findScrollableNode(child)
+            if (found != null) {
+                if (found !== child) child.recycle()
+                return found
+            }
+            child.recycle()
+        }
+        return null
+    }
+
     fun performGlobal(action: Int): Boolean =
         try { performGlobalAction(action) } catch (_: Exception) { false }
 

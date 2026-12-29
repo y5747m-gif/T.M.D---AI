@@ -183,5 +183,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Aso AI (آسو إي آي) dev server running at http://0.0.0.0:${PORT}`);
+  console.log(`ASO (آسو الأذرع الأخطبوطية) dev server running at http://0.0.0.0:${PORT}`);
 });

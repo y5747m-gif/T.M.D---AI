@@ -2,7 +2,7 @@
 
 /*
  * =========================================================
- * Aso AI (آسو إي آي) — مفاتيح Groq المتعددة
+ * ASO (آسو الأذرع الأخطبوطية) — مفاتيح Groq المتعددة
  * Vercel Serverless Helper
  * =========================================================
  *
@@ -10,6 +10,11 @@
  *   GROQ_API_KEY   المفتاح الأساسي
  *   GROQ_API_KEY2  مفتاح إضافي (لزيادة الحصة وتجاوز حدود المفتاح الواحد)
  *   GROQ_API_KEY3  ... إلخ (يدعم أي مفاتيح مرقّمة لاحقة)
+ *   GROQ_API_KEYS  بديل أسرع: مفاتيح كثيرة في متغير واحد مفصولة بفواصل أو مسافات
+ *
+ * تُقبل أيضًا قائمة مفصولة بفواصل/مسافات داخل أي متغير أعلاه،
+ * فتُضم كلها إلى تجميعة واحدة مع إزالة التكرار — إضافة مفتاح
+ * جديد لا توقف أي مفتاح موجود أبدًا.
  *
  * تُوزَّع الطلبات بالتدوير بين المفاتيح المتاحة، وعند فشل مفتاح
  * (429 / 401 / 403 / خطأ شبكة ...) ينتقل الخادم للمفتاح التالي تلقائيًا.
@@ -18,8 +23,20 @@
 const NUMBERED_KEY_PATTERN = /^GROQ_API_KEY(\d+)$/;
 let rotationCursor = 0;
 
+/*
+ * يفكّك قيمة متغير واحد إلى مفاتيح منفردة: قائمة مفصولة بفواصل
+ * أو مسافات أو أسطر تُقبل كما هي، والمفتاح الواحد يمر دون تغيير.
+ */
+function splitGroqKeys(value) {
+  return String(value || "")
+    .split(/[,\s]+/)
+    .map((key) => key.trim())
+    .filter(Boolean);
+}
+
 function collectGroqApiKeys(primaryKey, env = process.env) {
-  const primary = String(primaryKey || "").trim();
+  const primary = splitGroqKeys(primaryKey);
+  const pooled = splitGroqKeys(env.GROQ_API_KEYS);
 
   const numbered = Object.keys(env)
     .map((name) => {
@@ -28,10 +45,9 @@ function collectGroqApiKeys(primaryKey, env = process.env) {
     })
     .filter(Boolean)
     .sort((a, b) => a.index - b.index)
-    .map(({ name }) => String(env[name] || "").trim())
-    .filter(Boolean);
+    .flatMap(({ name }) => splitGroqKeys(env[name]));
 
-  return [...new Set([primary, ...numbered].filter(Boolean))];
+  return [...new Set([...primary, ...pooled, ...numbered])];
 }
 
 function getGroqApiKeys(env = process.env) {
@@ -71,6 +87,8 @@ function canRetryGroqWithAnotherKey(response, data) {
 }
 
 module.exports = {
+  splitGroqKeys,
+  collectGroqApiKeys,
   getGroqApiKeys,
   getRotatedGroqApiKeys,
   resetGroqKeyRotation,

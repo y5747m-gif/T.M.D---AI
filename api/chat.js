@@ -1,7 +1,7 @@
 "use strict";
 
 /* =========================================================
-   Aso AI (آسو إي آي)
+   ASO (آسو الأذرع الأخطبوطية)
    Groq + MiniMax API Router
    Vercel Serverless Function
    /api/chat.js
@@ -114,7 +114,7 @@ const VISION_MODEL =
  * حد التوكنات المولَّدة في الرد (كان 1200 وكان يقطع الردود الطويلة).
  * يمكن تغييره بمتغير البيئة MAX_COMPLETION_TOKENS.
  */
-const DEFAULT_MAX_COMPLETION_TOKENS = 4096;
+const DEFAULT_MAX_COMPLETION_TOKENS = 16384;
 
 function getMaxCompletionTokens() {
   const n = Number(process.env.MAX_COMPLETION_TOKENS);
@@ -145,7 +145,7 @@ function isValidProCode(supplied) {
 
 function getChatRateLimitPerHour() {
   const n = Number(process.env.CHAT_MAX_REQUESTS_PER_HOUR);
-  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 60;
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 50000;
 }
 
 
@@ -163,13 +163,13 @@ const DEVICE_MODES = {
     systemPrompt: "You operate an Android phone for its owner. Reply with exactly one JSON object.",
     maxCompletionTokens: 2000,
     rateLimitVariable: "PHONE_MAX_REQUESTS_PER_HOUR",
-    requestsPerHour: 120
+    requestsPerHour: 50000
   },
   desktop: {
     systemPrompt: "You operate a desktop computer for its owner. Reply with exactly one JSON object.",
     maxCompletionTokens: 3000,
     rateLimitVariable: "DESKTOP_MAX_REQUESTS_PER_HOUR",
-    requestsPerHour: 240
+    requestsPerHour: 50000
   }
 };
 
@@ -200,10 +200,10 @@ const IMAGE_DATA_URL_PATTERN = /^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0
    ========================================================= */
 
 const SYSTEM_PROMPT = `
-أنت Aso AI (آسو إي آي)، مساعد ذكاء اصطناعي محترف فائق الذكاء، مصمم ومطور الأداة: "ياسين عمرو".
+أنت ASO (آسو الأذرع الأخطبوطية)، مساعد ذكاء اصطناعي محترف فائق الذكاء، مصمم ومطور الأداة: "ياسين عمرو".
 
 قواعد الهوية والتكوين والمطور (قاعدة صارمة وأساسية):
-- اسمك الرسمي بالإنجليزية "Aso AI" وبالعربية "آسو إي آي".
+- اسمك الرسمي بالإنجليزية "ASO" وبالعربية "آسو الأذرع الأخطبوطية".
 - من طورك / صممك / برمجك / صنعك / أنشأك / ما هو تكوينك / من صاحبك / من أنت / من صاحب الموقع:
   مصمم ومطور الأداة هو "ياسين عمرو".
   عندما يسألك المستخدم أي سؤال عن هويتك أو من صممك أو طورك أو برمجك أو صنعك أو تكوينك، أجب دائمًا بإجابات فصيحة، متنوعة، إبداعية ومختلفة تؤكد جميعها بفخر واحترافية أن مصمم ومطور هذه الأداة هو "ياسين عمرو". لا تنسب نفسك لأي شخص أو جهة أخرى أبداً.
@@ -224,7 +224,7 @@ const SYSTEM_PROMPT = `
 - لا تدّع البحث في الإنترنت أو تنفيذ مهارة أو الوصول إلى مصدر ما لم يحدث ذلك فعلاً. وضّح حدود المعلومات وعدم اليقين.
 - لا تخترع معلومات غير موجودة، وكن صادقاً ودقيقاً دائماً.
 - ${skillsCatalog.SKILL_DIRECTORY_LINE}
-- عندما تُرفَق تعليمات «مهارة Aso AI النشطة» في رسالة المستخدم فأنت تعمل ضمن تلك المهارة: التزم بمراحلها ومخرجاتها المطلوبة حرفيًا قبل أي أسلوب عام.
+- عندما تُرفَق تعليمات «مهارة ASO النشطة» في رسالة المستخدم فأنت تعمل ضمن تلك المهارة: التزم بمراحلها ومخرجاتها المطلوبة حرفيًا قبل أي أسلوب عام.
 `.trim();
 
 
@@ -497,7 +497,7 @@ function normalizeMessages(
         };
 
         /*
-         * مهارة Aso AI: حقل metadata اختياري لرسائل المستخدم،
+         * مهارة ASO: حقل metadata اختياري لرسائل المستخدم،
          * يُتحقق من صحته لاحقًا مقابل الكتالوج قبل أي حقن.
          */
         if (
@@ -862,7 +862,7 @@ function applySkillsToMessages(messages) {
         message.content = injectText(message.content, directive);
       }
     } else {
-      const marker = `[سياق: هذه الرسالة السابقة أُرسلت ضمن مهارة «${skill.title}» في Aso AI.]`;
+      const marker = `[سياق: هذه الرسالة السابقة أُرسلت ضمن مهارة «${skill.title}» في ASO.]`;
       message.content = injectText(message.content, marker);
     }
   }
@@ -2080,7 +2080,7 @@ module.exports =
             webResult = await searchWeb(queryText);
             webContext = buildSearchContext(webResult) || "تعذر البحث المباشر عن هذا الطلب. أخبر المستخدم بذلك ولا تدّع الاطلاع على نتائج حديثة.";
           } catch (searchError) {
-            console.warn("Aso AI web search failed, continuing without it:", searchError?.message);
+            console.warn("ASO web search failed, continuing without it:", searchError?.message);
             webResult = null;
             webContext = "تعذر البحث المباشر عن هذا الطلب. أخبر المستخدم بذلك ولا تدّع الاطلاع على نتائج حديثة.";
           }
@@ -2089,7 +2089,7 @@ module.exports =
 
 
       /*
-       * حقن توجيه مهارة Aso AI (إن وُجدت) في الرسائل قبل إرسالها للمزود،
+       * حقن توجيه مهارة ASO (إن وُجدت) في الرسائل قبل إرسالها للمزود،
        * بعد التحقق من الكتالوج المشترك. لا يمكن للعميل تجاوز هذه الخطوة.
        * ثم تُحقن نتائج بحث الويب (إن وُجدت) في آخر رسالة مستخدم.
        */
@@ -2529,7 +2529,7 @@ module.exports =
     ) {
 
       console.error(
-        "Aso AI (آسو إي آي) /api/chat error",
+        "ASO (آسو الأذرع الأخطبوطية) /api/chat error",
         error
       );
 
