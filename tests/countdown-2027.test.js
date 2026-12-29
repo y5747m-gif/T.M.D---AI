@@ -46,14 +46,14 @@ test("2027 prologue ships a complete, code-only cinematic sequence", () => {
   // The emblem is a 19-node arc ending in a spark: one node for every year
   // from 2009 through 2027, not a seasonal ornament.
   assert.match(logo, />2027</);
-  // The emblem carries the Prism-Star shape, never the brand name as letterforms.
+  // The emblem carries the Octopus shape, never the brand name as letterforms.
   assert.doesNotMatch(logo, />A S O/);
   // No visible lettering other than the year: every <text> node must be the 2027 numeral.
   const textNodes = logo.match(/<text[^>]*>[\s\S]*?<\/text>/g) || [];
   assert.equal(textNodes.length, 1, "the 2027 seal only letters the year");
   assert.match(textNodes[0], />2027</);
-  assert.match(logo, /Prism-Star mini mark/);
-  assert.match(logo, /M0 -13 L2\.6 -2\.6 L13 0/);
+  assert.match(logo, /Octopus mini mark/);
+  assert.match(logo, /translate\(120 46\) scale\(/);
   assert.match(logo, /aria-labelledby="logo2027Title logo2027Desc"/);
 
   for (const content of [indexHtml, appJs, countdownJs, countdownCss, logo]) {
@@ -66,7 +66,7 @@ test("2027 prologue assets are part of the service-worker shell", () => {
   assert.match(serviceWorker, /countdown-2027\.css/);
   assert.match(serviceWorker, /countdown-2027\.js/);
   assert.match(serviceWorker, /images\/logo-2027\.svg/);
-  assert.match(serviceWorker, /aso-ai-cache-v2027-charcoal-gold-r12/);
+  assert.match(serviceWorker, /aso-ai-cache-v2027-abyss-r13/);
   assert.match(serviceWorker, /year-countdown\.css/);
   assert.match(serviceWorker, /year-countdown\.js/);
 });

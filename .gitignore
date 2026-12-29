@@ -31,3 +31,4 @@ assets-src/
 private/
 aso-octopus-signing-key.pem
 aso-octopus-signing-cert.der
+__pycache__

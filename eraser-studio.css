@@ -10,22 +10,22 @@
 .card--eraser .card-icon-wrap,
 .plus-option--eraser .plus-option-icon,
 .eraser-title-icon {
-  color: #2ea043;
+  color: #0B7A6B;
 }
 
 .card--eraser .card-icon-wrap,
 .plus-option--eraser .plus-option-icon {
-  background: rgba(63, 185, 80, 0.1);
+  background: rgba(25, 240, 195, 0.1);
 }
 
 .modal--eraser {
-  --ers-bg: #f4faf5;
+  --ers-bg: #FBFAF7;
   --ers-panel: #F3F0E8;
-  --ers-line: #d6e6db;
-  --ers-line-strong: #c2d8cb;
+  --ers-line: #E5E2DA;
+  --ers-line-strong: #D4D0C4;
   --ers-text: #1C1A14;
   --ers-muted: #6B655A;
-  --ers-accent: #2ea043;
+  --ers-accent: #0B7A6B;
   --ers-accent-ink: #75591A;
   --ers-danger: #d8463f;
   --ers-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
@@ -45,8 +45,8 @@
   --ers-line-strong: #443D2E;
   --ers-text: #F3F0E8;
   --ers-muted: #B0A896;
-  --ers-accent: #3fb950;
-  --ers-accent-ink: #7cf59a;
+  --ers-accent: #19F0C3;
+  --ers-accent-ink: #7CFFB2;
   --ers-danger: #ff8a80;
   --ers-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
 }
@@ -60,9 +60,9 @@
 }
 
 .eraser-title-icon {
-  border: 1px solid rgba(63, 185, 80, 0.26);
+  border: 1px solid rgba(25, 240, 195, 0.26);
   border-radius: 12px;
-  background: rgba(63, 185, 80, 0.1);
+  background: rgba(25, 240, 195, 0.1);
 }
 
 .eraser-title-icon svg {

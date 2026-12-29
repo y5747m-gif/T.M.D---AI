@@ -3,8 +3,8 @@
    the site is revealed, drag it down and the site is hidden again. */
 .idle-shutter {
   --idle-shutter-motion: 620ms;
-  --idle-shutter-green: #3fb950;
-  --idle-shutter-green-hi: #7cf59a;
+  --idle-shutter-gold: #19F0C3;
+  --idle-shutter-gold-hi: #7CFFB2;
   position: fixed;
   inset: 0;
   z-index: 100001;
@@ -70,12 +70,12 @@
       #111314 34px);
 }
 .idle-shutter__curtain::after {
-  /* Soft green-tinted rim light along the edges of the sheet. */
+  /* Soft gold-tinted rim light along the edges of the sheet. */
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(46, 160, 67, .1), transparent 6%, transparent 94%, rgba(46, 160, 67, .1)),
+    linear-gradient(90deg, rgba(25, 240, 195, .1), transparent 6%, transparent 94%, rgba(25, 240, 195, .1)),
     linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, .35));
   pointer-events: none;
 }
@@ -88,7 +88,7 @@
   right: 0;
   bottom: 0;
   height: max(40px, calc(env(safe-area-inset-bottom) + 30px));
-  border-top: 2px solid var(--idle-shutter-green);
+  border-top: 2px solid var(--idle-shutter-gold);
   background:
     /* Brushed streaks running across the rail. */
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 4px, rgba(0, 0, 0, .08) 4px 5px, transparent 5px 9px),
@@ -106,7 +106,7 @@
 }
 .idle-shutter__bottom-bar::before,
 .idle-shutter__bottom-bar::after {
-  /* Green rivets at both ends of the rail. */
+  /* Gold rivets at both ends of the rail. */
   content: "";
   position: absolute;
   top: 50%;
@@ -115,7 +115,7 @@
   margin-top: -6px;
   border-radius: 50%;
   border: 1px solid rgba(255, 239, 187, .55);
-  background: radial-gradient(circle at 34% 30%, var(--idle-shutter-green-hi), var(--idle-shutter-green) 46%, #5d4a12 78%);
+  background: radial-gradient(circle at 34% 30%, var(--idle-shutter-gold-hi), var(--idle-shutter-gold) 46%, #5d4a12 78%);
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .38), 0 1px 3px rgba(0, 0, 0, .6);
 }
 .idle-shutter__bottom-bar::before { left: 22px; }
@@ -144,12 +144,12 @@
   bottom: 0;
   width: 18px;
   background:
-    /* Green rivets down the channel. */
-    radial-gradient(circle, rgba(46, 160, 67, .85) 0 1.6px, rgba(90, 70, 16, .9) 1.6px 2.6px, transparent 2.8px) center 24px / 10px 64px repeat-y,
+    /* Gold rivets down the channel. */
+    radial-gradient(circle, rgba(25, 240, 195, .85) 0 1.6px, rgba(90, 70, 16, .9) 1.6px 2.6px, transparent 2.8px) center 24px / 10px 64px repeat-y,
     /* Brushed steel channel. */
     repeating-linear-gradient(180deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px),
     linear-gradient(90deg, #050607 0%, #2b2f33 24%, #6d757b 46%, #33383c 62%, #15181a 82%, #040506 100%);
-  border-inline: 1px solid rgba(46, 160, 67, .4);
+  border-inline: 1px solid rgba(25, 240, 195, .4);
   box-shadow: 0 0 14px rgba(0, 0, 0, .55);
   pointer-events: none;
 }
@@ -165,7 +165,7 @@
   right: 0;
   height: 46px;
   transform: translateY(-110%);
-  border-bottom: 1px solid var(--idle-shutter-green);
+  border-bottom: 1px solid var(--idle-shutter-gold);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .26) 0 1px, transparent 2px),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px),
@@ -213,10 +213,10 @@
   top: 10px;
   width: 26px;
   height: 26px;
-  border: 1px solid rgba(46, 160, 67, .7);
+  border: 1px solid rgba(25, 240, 195, .7);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #9aa1a7, #4a5055 42%, #0b0c0d 78%);
-  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .45), inset 0 0 0 4px rgba(46, 160, 67, .35), 0 1px 4px rgba(0, 0, 0, .6);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .45), inset 0 0 0 4px rgba(25, 240, 195, .35), 0 1px 4px rgba(0, 0, 0, .6);
 }
 .idle-shutter__housing-cap--start { left: 11px; }
 .idle-shutter__housing-cap--end { right: 11px; }
@@ -232,11 +232,11 @@
   gap: 11px;
   min-height: 50px;
   padding: 9px 18px;
-  border: 1px solid rgba(46, 160, 67, .8);
+  border: 1px solid rgba(25, 240, 195, .8);
   border-radius: 999px;
   color: inherit;
   background: linear-gradient(180deg, rgba(255, 255, 255, .08), transparent 40%), #15171a;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 22px rgba(63, 185, 80, .18), inset 0 1px 0 rgba(255, 255, 255, .16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 22px rgba(25, 240, 195, .18), inset 0 1px 0 rgba(255, 255, 255, .16);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -263,8 +263,8 @@
   height: 27px;
   border-radius: 50%;
   color: #17140c;
-  background: linear-gradient(135deg, #fff0be, #3fb950);
-  box-shadow: 0 0 12px rgba(46, 160, 67, .32), inset 0 1px rgba(255, 255, 255, .8);
+  background: linear-gradient(135deg, #fff0be, #19F0C3);
+  box-shadow: 0 0 12px rgba(25, 240, 195, .32), inset 0 1px rgba(255, 255, 255, .8);
   font-size: 20px;
   line-height: 1;
 }
@@ -274,7 +274,7 @@
   left: 50%;
   z-index: 4;
   padding: 7px 13px;
-  border: 1px solid rgba(46, 160, 67, .35);
+  border: 1px solid rgba(25, 240, 195, .35);
   border-radius: 999px;
   background: rgba(10, 11, 12, .74);
   color: rgba(255, 248, 223, .94);
