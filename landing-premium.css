@@ -1,4 +1,4 @@
-/* ASO — a restrained, black and gold front door to the existing assistant. */
+/* ASO — a restrained, black and green front door to the existing assistant. */
 #appContainer[hidden], .premium-landing[hidden] { display: none !important; }
 .premium-landing { position: fixed; inset: 0; z-index: 20; overflow-y: auto; color: #f5f3ef; background: #080808; direction: ltr; font-family: "IBM Plex Sans Arabic", Tajawal, Arial, sans-serif; }
 .premium-landing::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 52% 40%, transparent 15%, #080808 78%), repeating-linear-gradient(137deg, transparent 0 138px, rgba(216,180,111,.055) 139px, transparent 140px 153px), radial-gradient(ellipse at 95% 92%, rgba(130,96,42,.12), transparent 33%), linear-gradient(132deg,#090909,#0e0d0c 55%,#070707); }

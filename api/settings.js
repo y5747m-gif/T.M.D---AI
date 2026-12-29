@@ -6,7 +6,7 @@ const DEFAULT_SETTINGS = {
   siteDescription: "المساعد الذكي",
   developerName: "ياسين عمرو",
 
-  primaryColor: "#c9a227",
+  primaryColor: "#3fb950",
   secondaryColor: "#ffffff",
   backgroundColor: "#faf8f1",
 

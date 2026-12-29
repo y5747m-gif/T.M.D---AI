@@ -67,9 +67,9 @@
     "ساعدني في الخطوة التالية"
   ];
 
-  /* ============ شعار ASO الرسمي: فقاعة دائرية بنجمة ذهبية رباعية ============
+  /* ============ شعار ASO الرسمي: فقاعة دائرية بنجمة خضراء رباعية ============
      دائرة كاملة (لا مربع)، خلفية داكنة بشفافية 80%، إطار رفيع نظيف،
-     نجمة ذهبية رباعية حادة في المنتصف بقطر 60% من الأيقونة، وتوهج ذهبي
+     نجمة خضراء رباعية حادة في المنتصف بقطر 60% من الأيقونة، وتوهج أخضر
      ناعم جدًا بلا هالة ثقيلة. مصدر أيقونة 512×512: images/aso-bubble-icon-512.png */
   let logoCounter = 0;
   function asoLogoSVG(className) {
@@ -88,26 +88,26 @@
       "</radialGradient>" +
       '<linearGradient id="' + ringId + '" x1="18" y1="14" x2="82" y2="86" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0%" stop-color="#F0D695"/>' +
-      '<stop offset="55%" stop-color="#7CFFB2"/>' +
-      '<stop offset="100%" stop-color="#19F0C3"/>' +
+      '<stop offset="55%" stop-color="#7cf59a"/>' +
+      '<stop offset="100%" stop-color="#3fb950"/>' +
       "</linearGradient>" +
       '<linearGradient id="' + starId + '" x1="32" y1="22" x2="68" y2="78" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#FFF6DA"/>' +
+      '<stop offset="0%" stop-color="#eafbe9"/>' +
       '<stop offset="45%" stop-color="#EFD284"/>' +
       '<stop offset="100%" stop-color="#D9B45C"/>' +
       "</linearGradient>" +
       '<radialGradient id="' + haloId + '" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="#7CFFB2" stop-opacity="0.16"/>' +
-      '<stop offset="70%" stop-color="#7CFFB2" stop-opacity="0.05"/>' +
-      '<stop offset="100%" stop-color="#7CFFB2" stop-opacity="0"/>' +
+      '<stop offset="0%" stop-color="#7cf59a" stop-opacity="0.16"/>' +
+      '<stop offset="70%" stop-color="#7cf59a" stop-opacity="0.05"/>' +
+      '<stop offset="100%" stop-color="#7cf59a" stop-opacity="0"/>' +
       "</radialGradient>" +
       "</defs>" +
       '<circle cx="50" cy="50" r="49" fill="url(#' + haloId + ')"/>' +
       '<circle cx="50" cy="50" r="48.5" fill="url(#' + plateId + ')" fill-opacity="0.8" stroke="url(#' + ringId + ')" stroke-opacity="0.55" stroke-width="1"/>' +
       '<path d="M50 20 L56.5 43.5 L80 50 L56.5 56.5 L50 80 L43.5 56.5 L20 50 L43.5 43.5 Z" fill="url(#' + starId + ')"/>' +
       '<path d="M50 20 L56.5 43.5 L50 50 Z" fill="#FFFFFF" fill-opacity="0.28"/>' +
-      '<path d="M80 50 L56.5 56.5 L50 50 Z" fill="#9C7A2A" fill-opacity="0.18"/>' +
-      '<path d="M50 80 L43.5 56.5 L50 50 Z" fill="#9C7A2A" fill-opacity="0.14"/>' +
+      '<path d="M80 50 L56.5 56.5 L50 50 Z" fill="#1e7a43" fill-opacity="0.18"/>' +
+      '<path d="M50 80 L43.5 56.5 L50 50 Z" fill="#1e7a43" fill-opacity="0.14"/>' +
       '<path d="M20 50 L43.5 43.5 L50 50 Z" fill="#FFFFFF" fill-opacity="0.12"/>' +
       "</svg>"
     );

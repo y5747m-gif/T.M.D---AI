@@ -43,8 +43,8 @@
   ];
   const MILESTONE_YEARS = new Set(MILESTONES.map((item) => item.year));
 
-  const FIREWORK_COLORS = ["#f6e3b0", "#fff3cf", "#7CFFB2", "#19F0C3", "#F2D98E", "#ffffff"];
-  const CONFETTI_COLORS = ["#f6e3b0", "#fff3cf", "#7CFFB2", "#19F0C3", "#F2D98E", "#ffffff"];
+  const FIREWORK_COLORS = ["#cdebcf", "#fff3cf", "#7cf59a", "#3fb950", "#F2D98E", "#ffffff"];
+  const CONFETTI_COLORS = ["#cdebcf", "#fff3cf", "#7cf59a", "#3fb950", "#F2D98E", "#ffffff"];
   const MAX_PARTICLES = 1500;
   const MAX_CONFETTI = 110;
   const GRAVITY = 0.115;
@@ -422,7 +422,7 @@
       radius: 0,
       life: 420,
       maxLife: 420,
-      color: "#f6e3b0"
+      color: "#cdebcf"
     });
     if (particles.length > MAX_PARTICLES) {
       particles.splice(0, particles.length - MAX_PARTICLES);

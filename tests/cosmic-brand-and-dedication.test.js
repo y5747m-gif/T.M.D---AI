@@ -31,8 +31,8 @@ test("applies ASO Octopus Arms branding over the biological-darkness abyss theme
   assert.doesNotMatch(indexHtml, /T\.M\.D/);
 
   // Biological Darkness tokens (zero Spartan crimson)
-  assert.match(styleCss, /--color-primary:\s*#19F0C3/i);
-  assert.match(styleCss, /--color-secondary:\s*#2BE8D6/i);
+  assert.match(styleCss, /--color-primary:\s*#3fb950/i);
+  assert.match(styleCss, /--color-secondary:\s*#2ea043/i);
   assert.match(styleCss, /\.cosmic-logo--hero/);
   assert.match(styleCss, /\.cosmos-nebula/);
   assert.doesNotMatch(styleCss, /#ff5f6d|#e0554e|#bb3a3f|224,\s*85,\s*78|255,\s*95,\s*109/i);
@@ -54,7 +54,7 @@ test("applies ASO Octopus Arms branding over the biological-darkness abyss theme
   assert.doesNotMatch(faviconSvg, /<text\b/i, "favicon must be a pure shape without lettering");
   assert.match(faviconSvg, /<svg\b[^>]*viewBox="0 0 100 100"/);
   assert.match(faviconSvg, /Octopus Mark/);
-  assert.match(faviconSvg, /#19F0C3|#7CFFB2/i);
+  assert.match(faviconSvg, /#3fb950|#7cf59a/i);
   assert.doesNotMatch(logoMonoSvg, /<text\b/i, "mono mark must be a pure shape without lettering");
   assert.match(logoMonoSvg, /viewBox="0 0 100 100"/);
 
@@ -68,7 +68,7 @@ test("applies ASO Octopus Arms branding over the biological-darkness abyss theme
   assert.match(logoLockupSvg, /آسو الأذرع الأخطبوطية/);
 
   assert.equal(manifestJson.name, "ASO Octopus Arms — آسو الأذرع الأخطبوطية");
-  assert.equal(manifestJson.theme_color, "#0A2230");
+  assert.equal(manifestJson.theme_color, "#0e2e1f");
 
   for (const rel of [
     "index.html",

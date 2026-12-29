@@ -1,6 +1,6 @@
 /* ===========================================================================
    ASO (آسو الأذرع الأخطبوطية) — Prism-Star Brand System
-   الشعار الرسمي: نجمة رباعية الفروع («Prism-Star») داخل قرص فحمي بإطار ذهبي،
+   الشعار الرسمي: نجمة رباعية الفروع («Prism-Star») داخل قرص فحمي بإطار أخضر،
    بلا حروف ولا نص — رمزٌ هندسيّ خالص يرمز لكسر الفكرة إلى ضوء وإجابة.
    ملفات الأصول: images/logo-mark.svg · images/logo-lockup.svg · favicon.svg
    =========================================================================== */
@@ -11,7 +11,7 @@
 
 .cosmic-logo .cosmic-core {
   overflow: visible;
-  border-color: rgba(232, 199, 102, 0.34);
+  border-color: rgba(46, 160, 67, 0.34);
 }
 
 .cosmic-logo .logo-svg,
@@ -21,7 +21,7 @@
   width: 100%;
   height: 100%;
   border-radius: 30%;
-  filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.42)) drop-shadow(0 0 26px rgba(25, 240, 195, 0.24));
+  filter: drop-shadow(0 0 10px rgba(46, 160, 67, 0.42)) drop-shadow(0 0 26px rgba(63, 185, 80, 0.24));
 }
 
 /* الشعار الصغير في الشريط الجانبي أصغر من حلقة .cosmic-core فلا يحتاج حدودًا مزدوجة */
@@ -30,7 +30,7 @@
   height: 100%;
   border: 0;
   background: transparent;
-  box-shadow: 0 0 18px rgba(25, 240, 195, 0.32);
+  box-shadow: 0 0 18px rgba(63, 185, 80, 0.32);
 }
 
 .cosmic-logo--sm .logo-svg {
@@ -59,7 +59,7 @@
   flex: 0 0 auto;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 0 24px rgba(25, 240, 195, 0.28);
+  box-shadow: 0 0 24px rgba(63, 185, 80, 0.28);
 }
 
 .premium-brand .premium-brand-mark svg,
@@ -72,13 +72,13 @@
 /* 4) صفحة الهاتف (assistant.html) وبطاقة الترحيب: خلفية داكنة للشعار دائمًا */
 .aura-brand img,
 .aura-hero-logo img {
-  filter: drop-shadow(0 0 12px rgba(232, 199, 102, 0.36));
+  filter: drop-shadow(0 0 12px rgba(46, 160, 67, 0.36));
 }
 
 /* 5) الشعار في الفاتح: نُبقي القرص الفحمي بخلفيته الأصلية ليحفظ التباين */
 :root[data-theme="light"] .cosmic-logo .cosmic-core {
   background: radial-gradient(circle at 30% 30%, #1a1813, #0A0A0A 78%);
-  box-shadow: inset 0 0 18px rgba(232, 199, 102, 0.22), 0 6px 20px rgba(90, 70, 20, 0.26);
+  box-shadow: inset 0 0 18px rgba(46, 160, 67, 0.22), 0 6px 20px rgba(90, 70, 20, 0.26);
 }
 
 :root[data-theme="light"] .cosmic-logo .logo-svg,
@@ -93,8 +93,8 @@
 
 /* 7) حركة نبض هادئة للشعار الرئيسي — تحترم تقليل الحركة */
 @keyframes asoMarkPulse {
-  0%, 100% { filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.36)) drop-shadow(0 0 24px rgba(25, 240, 195, 0.2)); }
-  50% { filter: drop-shadow(0 0 16px rgba(232, 199, 102, 0.58)) drop-shadow(0 0 38px rgba(25, 240, 195, 0.32)); }
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(46, 160, 67, 0.36)) drop-shadow(0 0 24px rgba(63, 185, 80, 0.2)); }
+  50% { filter: drop-shadow(0 0 16px rgba(46, 160, 67, 0.58)) drop-shadow(0 0 38px rgba(63, 185, 80, 0.32)); }
 }
 
 #appContainer .cosmic-logo--hero .logo-svg-hero {
@@ -130,7 +130,7 @@
   flex: 0 0 auto;
   border-radius: 13px;
   overflow: hidden;
-  box-shadow: 0 0 22px rgba(25, 240, 195, 0.34);
+  box-shadow: 0 0 22px rgba(63, 185, 80, 0.34);
 }
 
 .premium-brand .premium-brand-mark img {
@@ -149,14 +149,14 @@
 }
 
 .premium-brand .premium-brand-name em {
-  color: #7CFFB2;
+  color: #7cf59a;
   font-style: normal;
 }
 
 .premium-brand .premium-brand-ar {
   padding-inline-start: 11px;
-  border-inline-start: 1px solid rgba(25, 240, 195, 0.32);
-  color: #19F0C3;
+  border-inline-start: 1px solid rgba(63, 185, 80, 0.32);
+  color: #3fb950;
   font-family: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
