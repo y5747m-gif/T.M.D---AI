@@ -1,0 +1,60 @@
+/* ===========================================================================
+   Asu Octopus Arms — Live (direct) voice conversation
+   A hands-free "live" mode: the mic stays open and recognized speech is sent
+   to the chat as it is spoken, like a call (Gemini-style). The octopus pulses
+   while listening.
+   =========================================================================== */
+
+.octo-live {
+  position: fixed; z-index: 99997;
+  right: 12px; bottom: max(14px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 13px; border-radius: 999px;
+  border: 1px solid rgba(25, 240, 195, 0.45);
+  background: rgba(6, 16, 24, 0.85); color: #EAFBF7;
+  font: 700 13px/1 Tajawal, system-ui, sans-serif;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 22px rgba(25, 240, 195, 0.25);
+  cursor: pointer; user-select: none;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.25s ease;
+}
+.octo-live:hover { transform: translateY(-1px); }
+.octo-live__icon { width: 20px; height: 20px; display: inline-flex; color: #19F0C3; }
+.octo-live__icon svg { width: 100%; height: 100%; }
+.octo-live__dot {
+  width: 9px; height: 9px; border-radius: 50%; background: #2E7D5B; transition: background 0.2s ease;
+}
+.octo-live.is-on {
+  border-color: rgba(124, 255, 178, 0.8);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 26px rgba(124, 255, 178, 0.5);
+}
+.octo-live.is-on .octo-live__dot {
+  background: #19F0C3; box-shadow: 0 0 10px #19F0C3;
+  animation: octoLivePulse 1.1s ease-in-out infinite;
+}
+.octo-live.is-error { border-color: rgba(192, 57, 43, 0.8); }
+@keyframes octoLivePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+/* live caption bar */
+.octo-live__caption {
+  position: fixed; z-index: 99996; left: 50%; transform: translateX(-50%);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px);
+  max-width: min(92vw, 560px); width: max-content;
+  padding: 10px 16px; border-radius: 16px;
+  background: rgba(6, 16, 24, 0.9); border: 1px solid rgba(25, 240, 195, 0.35);
+  color: #EAFBF7; font: 500 14px/1.5 Tajawal, system-ui, sans-serif;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease;
+  text-align: center;
+}
+.octo-live__caption.is-on { opacity: 1; visibility: visible; }
+.octo-live__caption .final { color: #EAFBF7; }
+.octo-live__caption .interim { color: #7FC9C0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .octo-live.is-on .octo-live__dot { animation: none; }
+}

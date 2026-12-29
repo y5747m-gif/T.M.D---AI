@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar notification icon: golden Aso star (must be alpha-only). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,2 l1.8,6.2 L20,10 l-6.2,1.8 L12,18 l-1.8,-6.2 L4,10 l6.2,-1.8 z" />
+</vector>
