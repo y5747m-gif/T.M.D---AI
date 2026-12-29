@@ -509,8 +509,8 @@ test("56dp circular bubble, Aso branding, and Control-first download are enforce
   assert.doesNotMatch(strings, /AURA AI/, "product name must be Aso AI everywhere user-visible");
 
   const gradle = read("android-app/app/build.gradle.kts");
-  assert.match(gradle, /versionName = "2\.5\.2"/);
-  assert.match(gradle, /versionCode = 11/);
+  assert.match(gradle, /versionName = "2\.5\.3"/);
+  assert.match(gradle, /versionCode = 12/);
 
   const landing = read("assistant.html");
   assert.match(landing, /id="downloadApkBtn" href="\/Aso-AI-Control\.apk"/, "primary download is the full Control version");
@@ -800,8 +800,8 @@ test("the published update manifest matches the committed APKs byte for byte", (
   const file = path.join(ROOT, "android-update.json");
   assert.ok(fs.existsSync(file), "CI must publish android-update.json next to the APKs");
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
-  assert.equal(manifest.versionCode, 11);
-  assert.match(manifest.versionName, /^2\.5\.2/);
+  assert.equal(manifest.versionCode, 12);
+  assert.match(manifest.versionName, /^2\.5\.3/);
   for (const [edition, name] of [["control", "Aso-AI-Control.apk"], ["standard", "Aso-AI.apk"]]) {
     const bytes = fs.readFileSync(path.join(ROOT, name));
     const entry = manifest.apk[edition];

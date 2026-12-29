@@ -18,6 +18,7 @@ if missing (it reuses an existing key). Signing uses RSA PKCS#1 v1.5 +
 SHA-256 (alg 0x103). The script self-verifies digest + signature after
 writing, using an independent section-streaming verifier.
 """
+import base64
 import hashlib
 import io
 import pathlib
@@ -32,9 +33,9 @@ CERT_PATH = ROOT / "signing" / "aso-signing-cert.der"
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import octopus_vector  # noqa: E402
 
-VERSION_CODE = 11
-VERSION_NAME = "2.5.2"
-OLD_VERSION_NAME = "2.5.1"
+VERSION_CODE = 12
+VERSION_NAME = "2.5.3"
+OLD_VERSION_NAME = "2.5.2"
 
 # repo file -> assets/ entry inside the APK
 INJECTIONS = {
@@ -213,13 +214,76 @@ def _alignment_extra(data_offset: int) -> bytes:
     return struct.pack("<HH", ALIGN_EXTRA_TAG, extra_len - 4) + b"\x00" * (extra_len - 4)
 
 
+# ---------------- v1 (JAR) signing ----------------
+# Dual-signing like AGP/apksigner defaults: v1 (META-INF/MANIFEST.MF +
+# CERT.SF + CERT.RSA PKCS#7) alongside the v2 block, so every verifier
+# generation (and strict OEM installers) accepts the package.
+V1_SIG_FILES = ("META-INF/MANIFEST.MF", "META-INF/CERT.SF", "META-INF/CERT.RSA")
+
+
+def _fold(line: bytes) -> bytes:
+    """JAR manifest line folding: max 72 bytes/line, continuation = CRLF+SP."""
+    out = b""
+    while len(line) > 72:
+        out += line[:72] + b"\r\n"
+        line = b" " + line[72:]
+    return out + line + b"\r\n"
+
+
+def _sha256_b64(data: bytes) -> str:
+    return base64.b64encode(hashlib.sha256(data).digest()).decode("ascii")
+
+
+def v1_signature_files(items, cert, private_key):
+    """items: [(name, data), ...] final entry contents (sig files excluded).
+
+    Returns [(name, bytes)] for MANIFEST.MF / CERT.SF / CERT.RSA.
+    SF per-entry digests cover the manifest section bytes exactly as
+    written (attribute lines, without the blank separator line).
+    """
+    manifest = _fold(b"Manifest-Version: 1.0") + _fold(b"Created-By: ASO repack") + b"\r\n"
+    sections = {}
+    for name, data in items:
+        section = (_fold(f"Name: {name}".encode("utf-8"))
+                   + _fold(f"SHA256-Digest: {_sha256_b64(data)}".encode("ascii")))
+        sections[name] = section
+        manifest += section + b"\r\n"
+    sf = (_fold(b"Signature-Version: 1.0")
+          + _fold(b"Created-By: ASO repack")
+          + _fold(f"SHA256-Digest-Manifest: {_sha256_b64(manifest)}".encode("ascii"))
+          + _fold(b"X-Digest-Algorithms: SHA256")
+          + b"\r\n")
+    for name, section in sections.items():
+        sf += (_fold(f"Name: {name}".encode("utf-8"))
+               + _fold(f"SHA256-Digest: {_sha256_b64(section)}".encode("ascii"))
+               + b"\r\n")
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.serialization import pkcs7
+
+    signature = (pkcs7.PKCS7SignatureBuilder()
+                 .set_data(sf)
+                 .add_signer(cert, private_key, hashes.SHA256())
+                 .sign(serialization.Encoding.DER,
+                       [pkcs7.PKCS7Options.Binary,
+                        pkcs7.PKCS7Options.DetachedSignature]))
+    return [("META-INF/MANIFEST.MF", manifest),
+            ("META-INF/CERT.SF", sf),
+            ("META-INF/CERT.RSA", signature)]
+
+
+def _load_cert():
+    from cryptography import x509
+    return x509.load_der_x509_certificate(CERT_PATH.read_bytes())
+
+
 # ---------------- zip rebuild ----------------
 def build_unsigned(apk_path: pathlib.Path) -> bytes:
     src = zipfile.ZipFile(apk_path)
-    buf = io.BytesIO()
-    out = zipfile.ZipFile(buf, "w")
+    transformed = []  # (source ZipInfo, final bytes)
     injected = {v: (ROOT / k).read_bytes() for k, v in INJECTIONS.items()}
     for info in src.infolist():
+        if info.filename in V1_SIG_FILES:
+            continue  # regenerated below from the final entry contents
         data = injected.get(info.filename, src.read(info.filename))
         if info.filename in injected:
             print(f"  injected {info.filename} ({len(data)} bytes)")
@@ -233,6 +297,29 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
                 if n:
                     data = data.replace(argb(gold), argb(teal))
                     print(f"  recoloured {gold}->{teal} x{n} in {info.filename}")
+        transformed.append((info, data))
+    src.close()
+
+    sig_items = v1_signature_files(
+        [(info.filename, data) for info, data in transformed],
+        _load_cert(), _load_key())
+    print(f"  v1 signature files regenerated ({len(sig_items)} entries)")
+    first_date = transformed[0][0].date_time
+    sig_entries = []
+    for name, data in sig_items:
+        zi = zipfile.ZipInfo(name, date_time=first_date)
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        sig_entries.append((zi, data))
+    # AGP order: signature files right after the other META-INF entries.
+    insert_at = 0
+    while (insert_at < len(transformed)
+           and transformed[insert_at][0].filename.startswith("META-INF/")):
+        insert_at += 1
+    transformed[insert_at:insert_at] = sig_entries
+
+    buf = io.BytesIO()
+    out = zipfile.ZipFile(buf, "w")
+    for info, data in transformed:
         zi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
         zi.compress_type = info.compress_type
         zi.external_attr = info.external_attr
@@ -252,7 +339,6 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
                 print(f"  zipaligned {info.filename} (extra {len(zi.extra)}B)")
         out.writestr(zi, data)
     out.close()
-    src.close()
     return buf.getvalue()
 
 
@@ -286,6 +372,9 @@ def content_digest(data: bytes) -> bytes:
     return content_digest_streaming([data])
 
 
+ALIGNMENT_PADDING_ATTR_ID = 0x42726577  # "Brew", as used by apksig
+
+
 def sign_v2(unsigned: bytes, private_key, cert_der: bytes) -> bytes:
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import padding
@@ -293,16 +382,42 @@ def sign_v2(unsigned: bytes, private_key, cert_der: bytes) -> bytes:
     digest = content_digest(unsigned)
     digests_block = lp_seq([struct.pack("<I", SIG_ALG) + lp(digest)])
     certs_block = lp_seq([cert_der])
-    attrs_block = lp(b"")
-    signed_data = digests_block + certs_block + attrs_block
-    signature = private_key.sign(signed_data, padding.PKCS1v15(), hashes.SHA256())
-    signatures_block = lp_seq([struct.pack("<I", SIG_ALG) + lp(signature)])
+    signature_len = (private_key.key_size + 7) // 8
+    signatures_len = 4 + 4 + (4 + 4 + signature_len)  # lp_seq([alg + lp(sig)])
     pubkeys_block = lp(b"")
+
+    def attrs_block(pad_len):
+        """None -> no attributes; int -> one alignment-padding attribute."""
+        if pad_len is None:
+            return lp(b"")
+        entry = struct.pack("<I", ALIGNMENT_PADDING_ATTR_ID) + lp(b"\x00" * pad_len)
+        return lp_seq([entry])
+
+    def total_block_len(pad_len):
+        signed_len = len(digests_block) + len(certs_block) + len(attrs_block(pad_len))
+        v2_len = (4 + signed_len) + (4 + signatures_len) + (4 + len(pubkeys_block))
+        return 8 + (8 + 4 + v2_len) + 8 + 16
+
+    # apksig pads the signing block to an 8-byte boundary (the padding
+    # attribute participates in the signed data). Mirror that exactly.
+    # Empty attrs_block is 4 bytes; a padding entry adds 12 bytes of
+    # framing plus its value, so total(pad) = total(None) + 12 + pad.
+    if total_block_len(None) % 8 == 0:
+        pad_len = None
+    else:
+        pad_len = (-(total_block_len(None) + 12)) % 8
+        assert total_block_len(pad_len) % 8 == 0
+    signed_data = digests_block + certs_block + attrs_block(pad_len)
+    signature = private_key.sign(signed_data, padding.PKCS1v15(), hashes.SHA256())
+    assert len(signature) == signature_len
+    signatures_block = lp_seq([struct.pack("<I", SIG_ALG) + lp(signature)])
     v2_value = lp(signed_data) + lp(signatures_block) + lp(pubkeys_block)
     pair = struct.pack("<Q", len(v2_value) + 4) + struct.pack("<I", V2_PAIR_ID) + v2_value
     size_field = len(pair) + 24
     block = (struct.pack("<Q", size_field) + pair
              + struct.pack("<Q", size_field) + b"APK Sig Block 42")
+    assert len(block) % 8 == 0, f"signing block misaligned: {len(block)}"
+    print(f"  v2 signing block padded to 8-byte boundary (pad {pad_len}B, total {len(block)}B)")
     return block
 
 
