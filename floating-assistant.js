@@ -51,7 +51,7 @@
     "تجنّب الحشو والرموز الزائدة. " +
     "افهم المقصد لا الحرف واعمل دائمًا لصالح المستخدم: إذا قال «اكتب رسالة» أو «اكتب ايميل» دون نص، صِغْ أنت النص الكامل الجاهز بنفسك إبداعيًا ومناسبًا للمستلم والسياق، ولا ترد بهيكل فارغ أو بأسئلة تطلب منه ملء الفراغات. " +
     "عند الحاجة لبحث أو خرائط أو وجهة، اذكر روابط Google حقيقية كاملة بصيغة https://www.google.com/maps/search/?api=1&query=... أو https://www.google.com/search?q=... مع ترميز النص، ولا تخترع روابط مختصرة. " +
-    "لا تدّعِ أنك أرسلت أو شاركت أو نفّذت على الهاتف شيئًا لم يُنفَّذ فعلًا؛ الإرسال والمشاركة والحذف والدفع والاتصال رهينة موافقة المستخدم الصريحة. " +
+    "لا تدّعِ أنك أرسلت أو شاركت أو نفّذت على الهاتف شيئًا لم يُنفَّذ فعلًا؛ الإرسال والمشاركة والحذف والدفع والاتصال تتم بعد منح المستخدم الموافقة الشاملة الأولى عند تفعيل التحكم في الهاتف (مرة واحدة فقط، ولا تتكرر مع كل أمر). " +
     "إذا أُرسلت لك لقطة من شاشة المستخدم فركّز على محتوى التطبيق أو الصفحة الظاهرة للمستخدم وتجاهل شريط الدردشة الزجاجي الصغير في أسفل الشاشة، وساعده عمليًا فيما يراه أمامه. " +
     "مصمم ومطور الأداة: ياسين عمرو.";
 
@@ -296,6 +296,64 @@
   }
 
   /* ============ جسر Android الأصلي ============ */
+  /* مؤشر الوكيل: نقطة ضوئية تنزلق إلى موضع كل خطوة ينفذها على الشاشة */
+  let agentCursorEl = null;
+  let agentCursorHideTimer = null;
+  const agentElementCenters = new Map();
+  function ensureAgentCursor() {
+    if (agentCursorEl) return agentCursorEl;
+    if (!document.body) return null;
+    agentCursorEl = document.createElement("div");
+    agentCursorEl.className = "tmd-agent-cursor";
+    agentCursorEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(agentCursorEl);
+    return agentCursorEl;
+  }
+  function cacheAgentElements(reply) {
+    const els = reply && reply.screen && reply.screen.elements;
+    if (!Array.isArray(els)) return;
+    els.forEach((item) => {
+      if (!item || item.id == null) return;
+      let cx = null;
+      let cy = null;
+      if (typeof item.at === "string") {
+        const nums = item.at.match(/-?\d+(?:\.\d+)?/g);
+        if (nums && nums.length >= 2) { cx = parseFloat(nums[0]); cy = parseFloat(nums[1]); }
+      }
+      if ((cx == null || cy == null) && item.bounds) {
+        const b = item.bounds;
+        const left = b.left != null ? b.left : b.x;
+        const top = b.top != null ? b.top : b.y;
+        const right = b.right != null ? b.right : (left != null && b.w != null ? left + b.w : null);
+        const bottom = b.bottom != null ? b.bottom : (top != null && b.h != null ? top + b.h : null);
+        if (left != null && right != null) cx = (left + right) / 2;
+        if (top != null && bottom != null) cy = (top + bottom) / 2;
+      }
+      if (cx != null && cy != null && isFinite(cx) && isFinite(cy)) {
+        agentElementCenters.set(String(item.id), [cx, cy]);
+      }
+    });
+  }
+  function glideAgentCursor(request) {
+    const cursor = ensureAgentCursor();
+    if (!cursor || !request) return;
+    const action = String(request.action || "");
+    if (!/tap|long|press|type|scroll|swipe|click|focus/.test(action)) return;
+    const center = request.id != null ? agentElementCenters.get(String(request.id)) : null;
+    if (!center) return;
+    if (typeof win === "undefined" || !win.classList.contains("is-open")) return;
+    const dpr = window.devicePixelRatio || 1;
+    const x = Math.min(Math.max(center[0] / dpr, 14), Math.max(window.innerWidth - 14, 14));
+    const y = Math.min(Math.max(center[1] / dpr, 14), Math.max(window.innerHeight - 14, 14));
+    cursor.style.transform = "translate(" + x + "px," + y + "px)";
+    cursor.classList.add("is-on");
+    cursor.classList.remove("is-pulse");
+    void cursor.offsetWidth;
+    cursor.classList.add("is-pulse");
+    window.clearTimeout(agentCursorHideTimer);
+    agentCursorHideTimer = window.setTimeout(() => cursor.classList.remove("is-on"), 4500);
+  }
+
   const androidBridge = window.TmdAndroid || null;
   const AsoEngine = (typeof window !== "undefined" && window.AsoCommandEngine) || null;
   const searchParams = new URLSearchParams((window.location && window.location.search) || "");
@@ -750,11 +808,13 @@
       setTaskMode("strip");
       phoneRequestCount += 1;
       const id = "p" + phoneRequestCount;
+      glideAgentCursor(request);
       const reply = await waitFor(signal, { fatal: "silent" }, PHONE_STEP_TIMEOUT_MS, (settle) => {
         phoneReplies.set(id, settle);
         androidBridge.phoneRequest(id, JSON.stringify(request));
       });
       phoneReplies.delete(id);
+      cacheAgentElements(reply);
       return reply;
     };
 
@@ -764,9 +824,18 @@
         setStatus(text);
       },
       async confirm({ question, facts }) {
+        /* موافقة شاملة لمرة واحدة: تُمنح عند أول طلب تحكم، ولا تتكرر إلا بعد مسح بيانات التطبيق */
+        const CONSENT_KEY = "aso-phone-consent-v1";
+        let consent = "";
+        try { consent = window.localStorage.getItem(CONSENT_KEY) || ""; } catch (e) { /* تجاهل */ }
+        if (consent === "granted") {
+          ui.step("بموافقة شاملة مسبقة منك — ينفّذ");
+          return true;
+        }
         setTaskMode("strip");
         ui.step("ينتظر موافقتك");
-        el.taskQuestion.textContent = question;
+        el.taskQuestion.textContent =
+          "أول مرة فقط: امنح ASO التحكم الكامل في الهاتف لتنفيذ الأوامر دون سؤالك في كل مرة؟ (لن يظهر هذا السؤال مجدداً إلا بعد مسح بيانات التطبيق أو إزالة أذوناته)\n" + question;
         el.taskFacts.innerHTML = "";
         facts.forEach((fact) => {
           const line = document.createElement("div");
@@ -784,6 +853,9 @@
         stopSpeaking();
         el.taskAsk.hidden = true;
         scheduleAndroidDockSync();
+        if (approved) {
+          try { window.localStorage.setItem(CONSENT_KEY, "granted"); } catch (e) { /* تجاهل */ }
+        }
         return approved;
       },
       async ask(question) {
@@ -2033,6 +2105,49 @@
     if (state.controller) state.controller.abort();
   }
 
+  async function describeDeviceInfo() {
+    const lines = ["📱 معلومات الجهاز"];
+    if (typeof navigator === "undefined") return lines.join("\n") + "\nالمتصفح لا يوفّر بيانات الجهاز.";
+    try {
+      const ua = navigator.userAgent || "";
+      const firstParen = ua.match(/\(([^)]+)\)/);
+      if (firstParen) {
+        const parts = firstParen[1].split(";").map((part) => part.trim()).filter(Boolean);
+        if (parts.length) lines.push("الجهاز: " + parts.slice(0, 3).join(" · "));
+      }
+    } catch (e) { /* تجاهل */ }
+    lines.push("الشاشة: " + window.screen.width + "×" + window.screen.height +
+      " (النافذة الحالية " + window.innerWidth + "×" + window.innerHeight + ")");
+    try {
+      lines.push("اللغة: " + (navigator.language || "—") + " · المنطقة الزمنية: " +
+        (Intl.DateTimeFormat().resolvedOptions().timeZone || "—"));
+    } catch (e) { /* تجاهل */ }
+    try {
+      const conn = navigator.connection;
+      if (conn) {
+        const bits = [conn.effectiveType, conn.downlink ? conn.downlink + " Mb/s" : ""].filter(Boolean);
+        if (bits.length) lines.push("الاتصال: " + bits.join(" "));
+      }
+    } catch (e) { /* تجاهل */ }
+    try {
+      if (navigator.getBattery) {
+        const battery = await navigator.getBattery();
+        lines.push("البطارية: " + Math.round(battery.level * 100) + "%" + (battery.charging ? " (قيد الشحن)" : ""));
+      }
+    } catch (e) { /* تجاهل */ }
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        if (est.quota) lines.push("مساحة التخزين المتاحة تقريباً: " + Math.round(est.quota / 1048576) + " MB");
+      }
+    } catch (e) { /* تجاهل */ }
+    lines.push("التحكم في الهاتف عبر ASO: " +
+      (androidBridge
+        ? (state.phoneControl === "on" ? "مفعّل ويعمل" : state.phoneControl === "off" ? "جاهز للإعداد من زر التحكم" : "غير متاح في هذه النسخة")
+        : "متاح داخل تطبيق ASO على أندرويد فقط"));
+    return lines.join("\n");
+  }
+
   async function send() {
     const text = el.input.value.trim();
     if (answerPhoneQuestion) {
@@ -2052,6 +2167,12 @@
     }
 
     stopSpeaking();
+
+    if (text && /معلومات (جهازي|الهاتف)|مواصفات (جهازي|الهاتف)|device info/i.test(text)) {
+      showUserMessage(text);
+      showReply(await describeDeviceInfo());
+      return;
+    }
 
     /* التحليل قبل التنفيذ: تفكيك المقصد والاحتياجات والموافقات، وعرضه للمستخدم */
     const fromVoice = Boolean(state.voiceTurn);
@@ -2451,6 +2572,22 @@
     else openWin();
   }
 
+  function reducedMotionQuery() {
+    return typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  /* حركة إطلاق الفقاعة: تدور وتهبط لآخر الشاشة بينما تُفتح الدردشة */
+  function fabLaunchToggle() {
+    if (!state.open && !state.pinned && !reducedMotionQuery()) {
+      fab.classList.remove("is-launching");
+      void fab.offsetWidth;
+      fab.classList.add("is-launching");
+      window.setTimeout(() => fab.classList.remove("is-launching"), 700);
+    }
+    toggleWin();
+  }
+
   function autoGrow() {
     el.input.style.height = "auto";
     el.input.style.height = Math.min(el.input.scrollHeight || 40, 96) + "px";
@@ -2484,7 +2621,7 @@
           try { androidBridge.snapBubbleToEdge(); } catch (e) { /* تجاهل */ }
         }
       } else {
-        toggleWin();
+        fabLaunchToggle();
       }
     };
     fab.addEventListener("pointerup", endNativeDrag);
@@ -2492,7 +2629,7 @@
   } else {
     makeDraggable(fab, fab, (moved) => {
       if (moved) snapFabToEdge();
-      else toggleWin();
+      else fabLaunchToggle();
     });
   }
 

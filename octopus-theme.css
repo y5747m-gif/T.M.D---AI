@@ -156,3 +156,186 @@
 @media (max-width: 640px) {
   :root[data-brand="octopus"] .input-shell { min-height: 54px; padding: 6px; }
 }
+
+/* ============================================================
+   ASO unified buttons v3 — one language for every button
+   (loaded last, wins over all earlier button rules without !important)
+   ============================================================ */
+.btn,
+.btn-primary,
+.btn-ghost,
+.btn-hero,
+.chip,
+.tmd-suggest-chip,
+.tmd-chip,
+.tmd-task-btn,
+.tmd-dock-btn,
+.tmd-icon-btn,
+.tmd-tool-btn,
+.tmd-mic-btn,
+.btn-danger,
+.ghost-btn,
+.lang-btn,
+.octo-lang,
+.btn-2027,
+.btn-secondary,
+.tmd-send-btn,
+.tmd-fab-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+.btn::before,
+.btn-primary::before,
+.btn-ghost::before,
+.btn-hero::before,
+.chip::before,
+.tmd-suggest-chip::before,
+.tmd-chip::before,
+.tmd-task-btn::before,
+.tmd-dock-btn::before,
+.tmd-icon-btn::before,
+.tmd-tool-btn::before,
+.tmd-mic-btn::before,
+.btn-danger::before,
+.ghost-btn::before,
+.lang-btn::before,
+.octo-lang::before,
+.btn-2027::before,
+.btn-secondary::before,
+.tmd-send-btn::before,
+.tmd-fab-cta::before {
+  content: "";
+  position: absolute;
+  left: -25%;
+  top: 96%;
+  width: 150%;
+  aspect-ratio: 1;
+  border-radius: 42% 58% 55% 45% / 55% 48% 52% 45%;
+  background: linear-gradient(112deg, rgba(25, 240, 195, 0.34), rgba(16, 150, 118, 0.26));
+  opacity: 0;
+  z-index: -1;
+  transition: top 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  animation: asoBtnWaveSpin 6s linear infinite;
+  pointer-events: none;
+}
+.btn:hover::before,
+.btn-primary:hover::before,
+.btn-ghost:hover::before,
+.btn-hero:hover::before,
+.chip:hover::before,
+.tmd-suggest-chip:hover::before,
+.tmd-chip:hover::before,
+.tmd-task-btn:hover::before,
+.tmd-dock-btn:hover::before,
+.tmd-icon-btn:hover::before,
+.tmd-tool-btn:hover::before,
+.tmd-mic-btn:hover::before,
+.btn-danger:hover::before,
+.ghost-btn:hover::before,
+.lang-btn:hover::before,
+.octo-lang:hover::before,
+.btn-2027:hover::before,
+.btn-secondary:hover::before,
+.tmd-send-btn:hover::before,
+.tmd-fab-cta:hover::before {
+  top: 20%;
+  opacity: 0.55;
+}
+.btn:active,
+.btn-primary:active,
+.btn-ghost:active,
+.btn-hero:active,
+.chip:active,
+.tmd-suggest-chip:active,
+.tmd-chip:active,
+.tmd-task-btn:active,
+.tmd-dock-btn:active,
+.tmd-icon-btn:active,
+.tmd-tool-btn:active,
+.tmd-mic-btn:active,
+.btn-danger:active,
+.ghost-btn:active,
+.lang-btn:active,
+.octo-lang:active,
+.btn-2027:active,
+.btn-secondary:active,
+.tmd-send-btn:active,
+.tmd-fab-cta:active {
+  transform: scale(0.96);
+}
+.chip:hover,
+.tmd-suggest-chip:hover,
+.tmd-chip:hover {
+  border-color: rgba(25, 240, 195, 0.55);
+  box-shadow: 0 6px 20px rgba(25, 240, 195, 0.18);
+}
+.tmd-mic-btn.is-listening,
+.tmd-mic-btn[aria-pressed="true"] {
+  border-color: rgba(25, 240, 195, 0.75);
+  box-shadow: 0 0 0 3px rgba(25, 240, 195, 0.22), 0 6px 20px rgba(25, 240, 195, 0.25);
+}
+.btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible,
+.btn-hero:focus-visible,
+.chip:focus-visible,
+.tmd-suggest-chip:focus-visible,
+.tmd-chip:focus-visible,
+.tmd-task-btn:focus-visible,
+.tmd-dock-btn:focus-visible,
+.tmd-icon-btn:focus-visible,
+.tmd-tool-btn:focus-visible,
+.tmd-mic-btn:focus-visible,
+.btn-danger:focus-visible,
+.ghost-btn:focus-visible,
+.lang-btn:focus-visible,
+.octo-lang:focus-visible,
+.btn-2027:focus-visible,
+.btn-secondary:focus-visible,
+.tmd-send-btn:focus-visible,
+.tmd-fab-cta:focus-visible {
+  outline: 2px solid rgba(25, 240, 195, 0.85);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn::before,
+  .btn-primary::before,
+  .btn-ghost::before,
+  .btn-hero::before,
+  .chip::before,
+  .tmd-suggest-chip::before,
+  .tmd-chip::before,
+  .tmd-task-btn::before,
+  .tmd-dock-btn::before,
+  .tmd-icon-btn::before,
+  .tmd-tool-btn::before,
+  .tmd-mic-btn::before,
+  .btn-danger::before,
+  .ghost-btn::before,
+  .lang-btn::before,
+  .octo-lang::before,
+  .btn-2027::before,
+  .btn-secondary::before,
+  .tmd-send-btn::before,
+  .tmd-fab-cta::before {
+    animation: none;
+  }
+}
+
+/* توقيع الموقع في آخر الصفحة */
+.site-credit {
+  text-align: center;
+  padding: 22px 16px 30px;
+  margin: 0;
+  font-family: "El Messiri", serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--teal, #19F0C3);
+  opacity: 0.85;
+}
