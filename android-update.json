@@ -2,21 +2,21 @@
   "schema": 1,
   "versionCode": 8,
   "versionName": "2.4.0",
-  "publishedAt": "2026-12-24T05:16:15Z",
+  "publishedAt": "2026-12-29T04:04:43Z",
   "notes": [
-    "تحسينات وإصلاحات في تطبيق ASO Octopus Arms.",
-    "التحديث يُثبَّت فوق النسخة الحالية دون حذف التطبيق أو فقدان المحادثات والإعدادات."
+    "تحديث ASO Octopus Arms: كل التطويرات الجديدة داخل ملف الـ APK نفسه (واجهة البابل، الألوان الموحدة، الاسم ASO، أيقونة الفقاعة الجديدة).",
+    "تنبيه التثبيت: هذه النسخة موقعة بمفتاح جديد — ثبّتها مرة واحدة بعد حذف النسخة القديمة. بعدها التحديثات ستثبت فوقها طبيعي."
   ],
   "apk": {
     "control": {
       "url": "https://t-m-d-ai.vercel.app/Aso-AI-Control.apk",
-      "sha256": "649e4695b94318845ef85c8bb62de83b46ba121e0a56d4eac32d584ee4d747f7",
-      "size": 133578
+      "sha256": "f79a738cbf24dd6415631035d8bb4b14f4de4454133b11f285486e8bfb056864",
+      "size": 130798
     },
     "standard": {
       "url": "https://t-m-d-ai.vercel.app/Aso-AI.apk",
-      "sha256": "828abe652dcb995cd32adf2ca35757e2d204c44f44601fb7f8c03895dec6ab1d",
-      "size": 122350
+      "sha256": "f2364b92d555707928469b6df346c42a30db6ede6f8d98ebbeeb4cdf454adcbc",
+      "size": 119570
     }
   }
 }
