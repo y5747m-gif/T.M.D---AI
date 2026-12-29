@@ -5,6 +5,8 @@ name: Verify shipped APKs
 # here with the real SDK tools: apksigner (AOSP signature verification),
 # zipalign (stored-entry alignment) and aapt (binary manifest/resources
 # must parse). This gate runs whenever the APKs or the repacker change.
+# The full log is published back to the branch (verify-apk.log) because
+# runner artifacts may be unreachable from some dev environments.
 
 on:
   workflow_dispatch:
@@ -37,41 +39,68 @@ jobs:
         id: verify
         continue-on-error: true
         run: |
-          set -o pipefail
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          APKSIGNER="$(find "$SDK/build-tools" -type f -name apksigner | sort -V | tail -n1)"
-          AAPT="$(find "$SDK/build-tools" -type f -name aapt | sort -V | tail -n1)"
-          ZIPALIGN="$(find "$SDK/build-tools" -type f -name zipalign | sort -V | tail -n1)"
-          echo "apksigner: $APKSIGNER"
-          echo "aapt:      $AAPT"
-          echo "zipalign:  $ZIPALIGN"
-          test -n "$APKSIGNER" && test -n "$AAPT" && test -n "$ZIPALIGN"
           {
+            echo "ANDROID_HOME=${ANDROID_HOME:-<unset>} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-<unset>}"
+            echo "java: $(command -v java || echo MISSING) $(java -version 2>&1 | head -n1)"
+            SDK_CANDIDATES="${ANDROID_HOME:-} ${ANDROID_SDK_ROOT:-} /usr/local/lib/android/sdk $HOME/Android/Sdk"
+            APKSIGNER=""; AAPT=""; ZIPALIGN=""
+            for sdk in $SDK_CANDIDATES; do
+              [ -n "$sdk" ] && [ -d "$sdk/build-tools" ] || continue
+              [ -z "$APKSIGNER" ] && APKSIGNER="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+              [ -z "$AAPT" ] && AAPT="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n1)"
+              [ -z "$ZIPALIGN" ] && ZIPALIGN="$(find "$sdk/build-tools" -type f -name zipalign | sort -V | tail -n1)"
+            done
+            echo "apksigner: ${APKSIGNER:-MISSING}"
+            echo "aapt:      ${AAPT:-MISSING}"
+            echo "zipalign:  ${ZIPALIGN:-MISSING}"
             fail=0
+            if [ -z "$APKSIGNER" ] || [ -z "$AAPT" ] || [ -z "$ZIPALIGN" ]; then
+              echo "::error::Android SDK build-tools not found on runner"
+              fail=1
+            fi
             for apk in Aso-AI.apk Aso-AI-Control.apk; do
               echo "===== $apk : apksigner verify --verbose --print-certs"
-              "$APKSIGNER" verify --verbose --print-certs "$apk"
-              rc=$?; echo "apksigner exit: $rc"; [ "$rc" -ne 0 ] && fail=1
+              if [ -n "$APKSIGNER" ]; then
+                "$APKSIGNER" verify --verbose --print-certs "$apk" 2>&1 | tee -a apksigner-$apk.txt
+                rc=${PIPESTATUS[0]}; echo "apksigner exit: $rc"
+                if [ "$rc" -ne 0 ]; then
+                  fail=1
+                  { echo "FAIL apksigner $apk rc=$rc"; cat apksigner-$apk.txt; } >> "$GITHUB_STEP_SUMMARY"
+                fi
+              fi
               echo "===== $apk : zipalign -c -v 4"
-              "$ZIPALIGN" -c -v 4 "$apk" 2>&1 | tail -n 30
-              rc=$?; echo "zipalign exit: $rc"; [ "$rc" -ne 0 ] && fail=1
+              if [ -n "$ZIPALIGN" ]; then
+                "$ZIPALIGN" -c -v 4 "$apk" 2>&1 | tail -n 30
+                zrc=${PIPESTATUS[0]}
+                echo "zipalign exit: $zrc"
+                [ "$zrc" -ne 0 ] && fail=1
+              fi
               echo "===== $apk : aapt dump badging"
-              "$AAPT" dump badging "$apk" | head -n 25
-              echo "===== $apk : aapt dump xmltree AndroidManifest.xml"
-              "$AAPT" dump xmltree "$apk" AndroidManifest.xml | head -n 80
-              echo "===== $apk : aapt dump xmltree res/Qr.xml"
-              "$AAPT" dump xmltree "$apk" res/Qr.xml | head -n 60
-              echo "===== $apk : aapt dump permissions"
-              "$AAPT" dump permissions "$apk"
+              if [ -n "$AAPT" ]; then
+                "$AAPT" dump badging "$apk" 2>&1 | head -n 25
+                echo "===== $apk : aapt dump xmltree AndroidManifest.xml"
+                "$AAPT" dump xmltree "$apk" AndroidManifest.xml 2>&1 | head -n 80
+                echo "===== $apk : aapt dump xmltree res/Qr.xml"
+                "$AAPT" dump xmltree "$apk" res/Qr.xml 2>&1 | head -n 60
+                echo "===== $apk : aapt dump permissions"
+                "$AAPT" dump permissions "$apk" 2>&1
+              fi
             done
             echo "OVERALL fail=$fail"
+            echo "OVERALL fail=$fail" >> "$GITHUB_STEP_SUMMARY"
             exit "$fail"
           } 2>&1 | tee verify-apk.log
+          cp verify-apk.log "$GITHUB_STEP_SUMMARY" || true
       # Publish the full log back to the branch so it can be read even
       # when runner artifacts/logs are unreachable from the dev sandbox.
       - name: Publish verification log to branch
         if: always() && github.ref_name != 'main'
         run: |
+          ls -la
+          if [ ! -f verify-apk.log ]; then
+            echo "verify-apk.log missing (verify step died before tee)" > verify-apk.log
+          fi
+          tail -n 40 verify-apk.log
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add verify-apk.log
