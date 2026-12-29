@@ -14,7 +14,7 @@
 .talk-button {
   --talk-ink: #F3E0A6;
   --talk-face: #14120C;
-  --talk-edge: #C9A227;
+  --talk-edge: #19F0C3;
   position: relative;
   height: 46px;
   max-width: 46px;
@@ -31,10 +31,10 @@
     radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.11), transparent 62%) padding-box,
     linear-gradient(148deg, rgba(255, 255, 255, 0.04), transparent 45%) padding-box,
     var(--talk-face) padding-box,
-    conic-gradient(from var(--talk-turn), #6B531A, #C9A227 20%, #FFF1C4 31%, #C9A227 43%, #6B531A 66%, #6B531A) border-box;
+    conic-gradient(from var(--talk-turn), #6B531A, #19F0C3 20%, #FFF1C4 31%, #19F0C3 43%, #6B531A 66%, #6B531A) border-box;
   box-shadow:
     0 8px 22px rgba(0, 0, 0, 0.42),
-    0 0 18px rgba(201, 162, 39, 0.18),
+    0 0 18px rgba(25, 240, 195, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   font: inherit;
   font-size: 0.86rem;
@@ -77,7 +77,7 @@
   color: #14110A;
   background:
     radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.6), transparent 36%),
-    linear-gradient(140deg, #F6E3AE, #C9A227 60%, #9C7A2A);
+    linear-gradient(140deg, #F6E3AE, #19F0C3 60%, #9C7A2A);
   box-shadow:
     0 2px 9px rgba(0, 0, 0, 0.34),
     inset 0 0 0 1px rgba(255, 248, 219, 0.6);
@@ -238,7 +238,7 @@
 
 .talk-button:focus-visible,
 .voice-panel__action:focus-visible {
-  outline: 2px solid #E8C766;
+  outline: 2px solid #7CFFB2;
   outline-offset: 3px;
 }
 
@@ -266,9 +266,9 @@
   color: var(--color-text);
   background:
     radial-gradient(circle at 94% 50%, rgba(232, 199, 102, 0.2), transparent 30%),
-    linear-gradient(135deg, rgba(201, 162, 39, 0.1), rgba(255, 255, 255, 0.02)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.1), rgba(255, 255, 255, 0.02)),
     rgba(16, 15, 11, 0.96);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), 0 0 44px rgba(201, 162, 39, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), 0 0 44px rgba(25, 240, 195, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   animation: voice-open 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
 }
 
@@ -286,7 +286,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1.5px solid #E8C766;
+  border: 1.5px solid #7CFFB2;
   border-radius: 50%;
   opacity: 0;
 }
@@ -295,7 +295,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0 18%, #C9A227 46%, #FFF1C4 60%, transparent 74%);
+  background: conic-gradient(from 0deg, transparent 0 18%, #19F0C3 46%, #FFF1C4 60%, transparent 74%);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   animation: voice-spin 5s linear infinite;
@@ -308,7 +308,7 @@
   place-items: center;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 26%, #3A3118, #14110A 62%);
-  box-shadow: inset 0 0 0 1px rgba(232, 199, 102, 0.42), 0 0 18px rgba(201, 162, 39, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(232, 199, 102, 0.42), 0 0 18px rgba(25, 240, 195, 0.4);
 }
 
 .voice-orb__disc svg {
@@ -370,7 +370,7 @@
   width: 3px;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(180deg, #F0D695, #C9A227);
+  background: linear-gradient(180deg, #F0D695, #19F0C3);
   opacity: 0.45;
   transform: scaleY(0.14);
   transition: opacity 200ms ease;
@@ -401,8 +401,8 @@
   border: 0;
   border-radius: 14px;
   color: #0A0A0A;
-  background: linear-gradient(135deg, #C9A227 0%, #C9A227 52%, #E8C766 100%);
-  box-shadow: 0 0 22px rgba(201, 162, 39, 0.32);
+  background: linear-gradient(135deg, #19F0C3 0%, #19F0C3 52%, #7CFFB2 100%);
+  box-shadow: 0 0 22px rgba(25, 240, 195, 0.32);
   font: inherit;
   font-size: 0.84rem;
   font-weight: 700;
@@ -429,7 +429,7 @@
   border-radius: 20px;
   color: var(--color-text);
   background:
-    linear-gradient(135deg, rgba(201, 162, 39, 0.12), rgba(255, 255, 255, 0.02)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.12), rgba(255, 255, 255, 0.02)),
     rgba(16, 15, 11, 0.97);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
   animation: voice-open 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
@@ -503,7 +503,7 @@
 }
 
 :root[data-theme="light"] .talk-button__glow {
-  background: radial-gradient(circle, rgba(201, 162, 39, 0.22), transparent 62%);
+  background: radial-gradient(circle, rgba(25, 240, 195, 0.22), transparent 62%);
 }
 
 :root[data-theme="light"] .voice-panel,
@@ -519,7 +519,7 @@
 }
 
 :root[data-theme="light"] .voice-wave i {
-  background: linear-gradient(180deg, #C9A227, #8A6D1F);
+  background: linear-gradient(180deg, #19F0C3, #8A6D1F);
 }
 
 /* ---------- Phones ---------- */
@@ -603,8 +603,8 @@
 }
 
 @keyframes wake-dot {
-  0% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.55); }
-  100% { box-shadow: 0 0 0 7px rgba(201, 162, 39, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(25, 240, 195, 0.55); }
+  100% { box-shadow: 0 0 0 7px rgba(25, 240, 195, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

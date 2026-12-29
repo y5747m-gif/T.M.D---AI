@@ -12,7 +12,11 @@
     ar: { on: "مباشر", off: "مباشر", listening: "أسو يستمع... تحدث الآن", unsupported: "المتصفح لا يدعم الإدخال الصوتي المباشر" },
     en: { on: "Live", off: "Live", listening: "Asu is listening... speak now", unsupported: "This browser doesn't support live voice input" }
   };
-  function L() { return LABELS[document.documentElement.getAttribute("lang") === "en" ? "en" : "ar"]; }
+  function curLang() {
+    try { return localStorage.getItem("octo-lang") || document.documentElement.getAttribute("lang") || "ar"; }
+    catch (_) { return document.documentElement.getAttribute("lang") || "ar"; }
+  }
+  function L(lang) { return LABELS[(lang || curLang()) === "en" ? "en" : "ar"]; }
 
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var btn = document.createElement("button");
@@ -116,6 +120,11 @@
   });
 
   // keep label in sync with language
-  document.addEventListener("octo:lang", function () { labelEl.textContent = L().off; });
-  labelEl.textContent = L().off;
+  document.addEventListener("octo:lang", function (e) {
+    var lang = (e.detail && e.detail.lang) || curLang();
+    labelEl.textContent = active ? L(lang).on : L(lang).off;
+    btn.setAttribute("aria-label", L(lang).off);
+    if (active) caption.textContent = L(lang).listening;
+  });
+  labelEl.textContent = L(curLang()).off;
 })();
