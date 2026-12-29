@@ -69,6 +69,11 @@ jobs:
                   { echo "FAIL apksigner $apk rc=$rc"; cat apksigner-$apk.txt; } >> "$GITHUB_STEP_SUMMARY"
                 fi
                 grep -E "Verified using|Number of signers|WARNING|ERROR|Exception|FATAL" "apksigner-$apk.txt" | while IFS= read -r line; do echo "::notice::$apk :: $line"; done
+                echo "===== $apk : apksigner verify v1 only (sdk 23..25)"
+                "$APKSIGNER" verify --verbose --min-sdk-version 23 --max-sdk-version 25 "$apk" 2>&1 | tee "apksigner-v1-$apk.txt"
+                rc=${PIPESTATUS[0]}; echo "apksigner v1 exit: $rc"
+                [ "$rc" -ne 0 ] && fail=1
+                grep -E "Verified using|WARNING|ERROR|Exception|FATAL" "apksigner-v1-$apk.txt" | while IFS= read -r line; do echo "::notice::$apk v1 :: $line"; done
               fi
               echo "===== $apk : zipalign -c -v 4"
               if [ -n "$ZIPALIGN" ]; then
