@@ -7,7 +7,7 @@
    - لا يخزّن /api ولا مفاتيح ولا ردود الذكاء الاصطناعي ولا ملفات .apk.
    ========================================================== */
 
-const CACHE_VERSION = "aso-ai-cache-v2027-charcoal-gold-r12";
+const CACHE_VERSION = "aso-ai-cache-v2027-abyss-r13";
 const APP_SHELL = [
   "/",
   "/style.css",

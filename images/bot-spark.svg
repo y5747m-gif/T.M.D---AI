@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Aso AI — آسو إي آي">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="ASO Octopus Arms — آسو الأذرع الأخطبوطية">
   <defs>
     <linearGradient id="bsGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF6DA"/>
-      <stop offset="42%" stop-color="#E8C766"/>
-      <stop offset="100%" stop-color="#9C7A2A"/>
+      <stop offset="0%" stop-color="#D8FFF2"/>
+      <stop offset="42%" stop-color="#19F0C3"/>
+      <stop offset="100%" stop-color="#0E9F7A"/>
     </linearGradient>
   </defs>
-  <rect x="1" y="1" width="22" height="22" rx="6.4" fill="#131210" stroke="url(#bsGrad)" stroke-width="1.2"/>
+  <rect x="1" y="1" width="22" height="22" rx="6.4" fill="#04100D" stroke="url(#bsGrad)" stroke-width="1.2"/>
   <path d="M12 3.1 L13.82 10.18 L20.9 12 L13.82 13.82 L12 20.9 L10.18 13.82 L3.1 12 L10.18 10.18 Z" fill="url(#bsGrad)"/>
-  <circle cx="12" cy="12" r="2.1" fill="#131210" stroke="url(#bsGrad)" stroke-width="0.6"/>
-  <circle cx="12" cy="12" r="0.85" fill="#FFF6DA"/>
+  <circle cx="12" cy="12" r="2.1" fill="#04100D" stroke="url(#bsGrad)" stroke-width="0.6"/>
+  <circle cx="12" cy="12" r="0.85" fill="#D8FFF2"/>
 </svg>

@@ -32,8 +32,8 @@
   --color-on-primary: #04121A;
 
   /* --- glows / legendary --- */
-  --shadow-focus: 0 0 0 3px rgba(25, 240, 195, 0.32);
-  --legendary-glow: 0 0 30px rgba(25, 240, 195, 0.32), 0 0 68px rgba(124, 255, 178, 0.14);
+  --shadow-focus: 0 0 0 2px rgba(25, 240, 195, 0.25);
+  --legendary-glow: 0 0 16px rgba(25, 240, 195, 0.20), 0 0 36px rgba(124, 255, 178, 0.08);
   --legendary-aura: radial-gradient(circle at 50% 50%, rgba(25, 240, 195, 0.22), rgba(124, 255, 178, 0.10) 44%, transparent 72%);
   --legendary-line: linear-gradient(135deg, rgba(124, 255, 178, 0.5), rgba(25, 240, 195, 0.65), rgba(110, 233, 255, 0.25));
   --line-glow: rgba(25, 240, 195, 0.35);
@@ -47,8 +47,8 @@
   --accent-grad: linear-gradient(135deg, #19F0C3 0%, #2BE8D6 58%, #7CFFB2 100%);
   --accent-grad-warm: linear-gradient(135deg, #2BE8D6 0%, #19F0C3 100%);
   --accent-grad-subtle: linear-gradient(135deg, rgba(25, 240, 195, 0.16), rgba(124, 255, 178, 0.08));
-  --glow-cyan: 0 0 25px rgba(25, 240, 195, 0.30);
-  --glow-purple: 0 0 30px rgba(25, 240, 195, 0.34);
+  --glow-cyan: 0 0 12px rgba(25, 240, 195, 0.18);
+  --glow-purple: 0 0 14px rgba(25, 240, 195, 0.20);
 
   /* ambient bioluminescent atmosphere */
   --octo-bg-dim: 0.30;
@@ -58,10 +58,10 @@
 /* ---- retint the most visible hardcoded-gold chrome to teal ---- */
 :root[data-brand="octopus"] .cosmic-logo .logo-svg,
 :root[data-brand="octopus"] .logo-mark {
-  filter: drop-shadow(0 0 10px rgba(25, 240, 195, 0.45)) drop-shadow(0 0 26px rgba(124, 255, 178, 0.26));
+  filter: drop-shadow(0 0 5px rgba(25, 240, 195, 0.32)) drop-shadow(0 0 13px rgba(124, 255, 178, 0.15));
 }
 :root[data-brand="octopus"] .cosmic-logo .cosmic-core { border-color: rgba(25, 240, 195, 0.4); }
-:root[data-brand="octopus"] .cosmic-logo--sm .logo-svg { box-shadow: 0 0 18px rgba(25, 240, 195, 0.34); }
+:root[data-brand="octopus"] .cosmic-logo--sm .logo-svg { box-shadow: 0 0 9px rgba(25, 240, 195, 0.20); }
 
 /* boot loader bar -> abyssal neon */
 :root[data-brand="octopus"] .tmd-boot-loader {
@@ -136,4 +136,23 @@
   :root[data-brand="octopus"] .brand-row img,
   :root[data-brand="octopus"] .premium-brand-mark { width: 32px; height: 32px; }
   :root[data-brand="octopus"] .octo-lang { min-height: 40px; }
+}
+
+/* ---- redesign pass: compact writing area + thinner input glow ---- */
+:root[data-brand="octopus"] .composer-wrap {
+  padding: 12px 14px max(10px, env(safe-area-inset-bottom));
+}
+:root[data-brand="octopus"] .composer-inner { gap: 6px; }
+:root[data-brand="octopus"] .input-shell {
+  background:
+    radial-gradient(circle at 6% 0%, rgba(25, 240, 195, 0.10), transparent 28%),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.09), rgba(255, 255, 255, 0.025)),
+    rgba(4, 18, 15, 0.94);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 16px rgba(25, 240, 195, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-brand="octopus"] .input-shell:focus-within {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 0 20px rgba(25, 240, 195, 0.16), var(--shadow-focus);
+}
+@media (max-width: 640px) {
+  :root[data-brand="octopus"] .input-shell { min-height: 54px; padding: 6px; }
 }

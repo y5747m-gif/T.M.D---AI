@@ -32,14 +32,14 @@
   max-height: calc(100dvh - 32px);
   overflow-x: hidden;
   overflow-y: auto;
-  border: 1px solid rgba(232, 199, 102, 0.3);
+  border: 1px solid rgba(25, 240, 195, 0.3);
   border-radius: 30px;
   outline: 0;
   color: var(--letter-text);
   background:
     radial-gradient(circle at 50% -12%, rgba(25, 240, 195, 0.3), transparent 36%),
     radial-gradient(circle at 6% 52%, rgba(138, 109, 31, 0.2), transparent 42%),
-    radial-gradient(circle at 96% 82%, rgba(232, 199, 102, 0.14), transparent 38%),
+    radial-gradient(circle at 96% 82%, rgba(25, 240, 195, 0.14), transparent 38%),
     linear-gradient(155deg, #141414 0%, #141414 50%, #0A0A0A 100%);
   box-shadow:
     0 34px 100px rgba(0, 0, 0, 0.68),
@@ -54,7 +54,7 @@
   position: absolute;
   inset: 10px;
   z-index: 1;
-  border: 1px solid rgba(232, 199, 102, 0.14);
+  border: 1px solid rgba(25, 240, 195, 0.14);
   border-radius: 22px;
   pointer-events: none;
 }
@@ -66,7 +66,7 @@
   pointer-events: none;
   background-image:
     radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 0.75px, transparent 1.25px),
-    radial-gradient(circle, rgba(232, 199, 102, 0.65) 0 0.7px, transparent 1.15px),
+    radial-gradient(circle, rgba(25, 240, 195, 0.65) 0 0.7px, transparent 1.15px),
     radial-gradient(circle, rgba(245, 238, 217, 0.68) 0 0.85px, transparent 1.3px);
   background-position: 12px 18px, 54px 72px, 90px 30px;
   background-size: 113px 127px, 151px 139px, 177px 163px;
@@ -86,7 +86,7 @@
   height: 3px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 9px #fff, 0 0 20px rgba(232, 199, 102, 0.72);
+  box-shadow: 0 0 9px #fff, 0 0 20px rgba(25, 240, 195, 0.72);
   animation: dedication-star-pulse 3.2s ease-in-out infinite;
 }
 
@@ -112,7 +112,7 @@
   height: 42px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(232, 199, 102, 0.22);
+  border: 1px solid rgba(25, 240, 195, 0.22);
   border-radius: 50%;
   color: #F5EED9;
   background: rgba(20, 20, 20, 0.68);
@@ -124,7 +124,7 @@
 
 .dedication-close:hover {
   color: #fff;
-  border-color: rgba(232, 199, 102, 0.52);
+  border-color: rgba(25, 240, 195, 0.52);
   background: rgba(25, 240, 195, 0.22);
   transform: rotate(4deg);
 }
@@ -154,7 +154,7 @@
 .dedication-eyebrow span {
   color: var(--letter-violet);
   font-size: 0.64rem;
-  text-shadow: 0 0 12px rgba(232, 199, 102, 0.78);
+  text-shadow: 0 0 12px rgba(25, 240, 195, 0.78);
 }
 
 .dedication-constellation {
@@ -182,21 +182,21 @@
 }
 
 .dedication-constellation-line {
-  stroke: rgba(232, 199, 102, 0.28);
+  stroke: rgba(25, 240, 195, 0.28);
   stroke-width: 0.8;
   stroke-dasharray: 3 5;
 }
 
 .dedication-star-points {
   fill: #FFFFFF;
-  stroke: rgba(232, 199, 102, 0.62);
+  stroke: rgba(25, 240, 195, 0.62);
   stroke-width: 4;
 }
 
 .dedication-constellation-spark {
   position: absolute;
   color: var(--letter-cyan);
-  text-shadow: 0 0 12px rgba(232, 199, 102, 0.78);
+  text-shadow: 0 0 12px rgba(25, 240, 195, 0.78);
   animation: dedication-star-pulse 2.8s ease-in-out infinite;
 }
 
@@ -245,17 +245,17 @@
 .dedication-divider span {
   height: 1px;
   flex: 1;
-  background: linear-gradient(90deg, transparent, rgba(232, 199, 102, 0.48));
+  background: linear-gradient(90deg, transparent, rgba(25, 240, 195, 0.48));
 }
 
 .dedication-divider span:last-child {
-  background: linear-gradient(90deg, rgba(232, 199, 102, 0.48), transparent);
+  background: linear-gradient(90deg, rgba(25, 240, 195, 0.48), transparent);
 }
 
 .dedication-divider b {
   font-size: 0.68rem;
   font-weight: 400;
-  text-shadow: 0 0 13px rgba(232, 199, 102, 0.78);
+  text-shadow: 0 0 13px rgba(25, 240, 195, 0.78);
 }
 
 .dedication-message {
@@ -293,7 +293,7 @@
   gap: 16px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid rgba(232, 199, 102, 0.16);
+  border-top: 1px solid rgba(25, 240, 195, 0.16);
   color: var(--letter-muted);
   text-align: right;
 }
@@ -333,7 +333,7 @@
 }
 
 .dedication-soul-trigger:focus-visible {
-  outline: 1px solid rgba(232, 199, 102, 0.35);
+  outline: 1px solid rgba(25, 240, 195, 0.35);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -354,7 +354,7 @@
   color: var(--letter-orchid);
   font-size: 0.62rem;
   font-style: normal;
-  text-shadow: 0 0 12px rgba(232, 199, 102, 0.72);
+  text-shadow: 0 0 12px rgba(25, 240, 195, 0.72);
 }
 
 @keyframes dedication-letter-enter {
@@ -411,7 +411,7 @@
   position: relative;
   width: min(100%, 430px);
   padding: 38px clamp(22px, 6vw, 42px) 34px;
-  border: 1px solid rgba(232, 199, 102, 0.3);
+  border: 1px solid rgba(25, 240, 195, 0.3);
   border-radius: 28px;
   outline: 0;
   color: var(--letter-text);
@@ -432,7 +432,7 @@
   height: 52px;
   place-items: center;
   margin: 0 auto 14px;
-  border: 1px solid rgba(232, 199, 102, 0.28);
+  border: 1px solid rgba(25, 240, 195, 0.28);
   border-radius: 18px;
   color: #F5EED9;
   background: rgba(25, 240, 195, 0.12);
@@ -465,7 +465,7 @@
   width: 100%;
   min-height: 52px;
   padding: 0 14px 0 74px;
-  border: 1px solid rgba(232, 199, 102, 0.28);
+  border: 1px solid rgba(25, 240, 195, 0.28);
   border-radius: 15px;
   outline: 0;
   color: #fff;
@@ -491,7 +491,7 @@
   cursor: pointer;
   font: 700 0.75rem "IBM Plex Sans Arabic", "Tajawal", sans-serif;
 }
-.dedication-password-toggle:hover { background: rgba(232, 199, 102, 0.12); }
+.dedication-password-toggle:hover { background: rgba(25, 240, 195, 0.12); }
 .dedication-password-error {
   min-height: 23px;
   margin: 7px 0 9px;
@@ -536,9 +536,9 @@
   width: 100%;
   margin-top: 14px;
   padding: 16px 18px 8px;
-  border: 1px solid rgba(232, 199, 102, 0.16);
+  border: 1px solid rgba(25, 240, 195, 0.16);
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(25, 240, 195, 0.09), rgba(232, 199, 102, 0.035));
+  background: linear-gradient(135deg, rgba(25, 240, 195, 0.09), rgba(25, 240, 195, 0.035));
   text-align: right;
   animation: dedication-letter-enter 360ms ease both;
 }
@@ -563,7 +563,7 @@
   flex: 0 0 7px;
   border-radius: 50%;
   background: #7CFFB2;
-  box-shadow: 0 0 12px rgba(232, 199, 102, 0.68);
+  box-shadow: 0 0 12px rgba(25, 240, 195, 0.68);
 }
 .family-letter-section p {
   margin: 0 0 10px;

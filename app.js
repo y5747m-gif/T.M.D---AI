@@ -401,12 +401,12 @@ const UI_ICONS = {
 const BOT_STAR_MARK_SVG =
   '<svg class="bot-spark-logo" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">' +
   '<defs><linearGradient id="botStarGold" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">' +
-  '<stop offset="0%" stop-color="#FFF6DA"/><stop offset="45%" stop-color="#7CFFB2"/><stop offset="100%" stop-color="#9C7A2A"/>' +
+  '<stop offset="0%" stop-color="#D8FFF2"/><stop offset="45%" stop-color="#7CFFB2"/><stop offset="100%" stop-color="#0E9F7A"/>' +
   "</linearGradient></defs>" +
   '<path d="M12 2.6 L14.1 9.9 L21.4 12 L14.1 14.1 L12 21.4 L9.9 14.1 L2.6 12 L9.9 9.9 Z" fill="url(#botStarGold)"/>' +
   '<path d="M12 2.6 L14.1 9.9 L12 12 Z" fill="#FFFFFF" fill-opacity="0.4"/>' +
   '<circle cx="12" cy="12" r="2.2" fill="#12100C" stroke="url(#botStarGold)" stroke-width="0.7"/>' +
-  '<circle cx="12" cy="12" r="0.9" fill="#FFF6DA"/>' +
+  '<circle cx="12" cy="12" r="0.9" fill="#D8FFF2"/>' +
   "</svg>";
 
 function botSparkHTML() {
@@ -567,7 +567,7 @@ class StarfieldEngine {
     // survives, so the room stays charcoal while the stars still glimmer.
     this.nebulae = [
       { fx: 0.2, fy: 0.18, radius: base * 0.5, color: "rgba(25, 240, 195, 0.045)", driftA: 0.00016, driftR: 0.045 },
-      { fx: 0.82, fy: 0.74, radius: base * 0.44, color: "rgba(232, 199, 102, 0.03)", driftA: 0.00013, driftR: 0.04 },
+      { fx: 0.82, fy: 0.74, radius: base * 0.44, color: "rgba(25, 240, 195, 0.03)", driftA: 0.00013, driftR: 0.04 },
       { fx: 0.66, fy: 0.2, radius: base * 0.34, color: "rgba(138, 109, 31, 0.035)", driftA: 0.00018, driftR: 0.03 },
       { fx: 0.3, fy: 0.82, radius: base * 0.4, color: "rgba(25, 240, 195, 0.03)", driftA: 0.00014, driftR: 0.035 }
     ];
@@ -983,11 +983,11 @@ class UserBackgroundManager {
 
     const presets = {
       "animated-stars": "",
-      "nebula": "radial-gradient(ellipse at 25% 25%, rgba(25, 240, 195, 0.34), transparent 62%), radial-gradient(ellipse at 80% 75%, rgba(232, 199, 102, 0.18), transparent 58%), #0A0A0A",
+      "nebula": "radial-gradient(ellipse at 25% 25%, rgba(25, 240, 195, 0.34), transparent 62%), radial-gradient(ellipse at 80% 75%, rgba(25, 240, 195, 0.18), transparent 58%), #0A0A0A",
       "cyberpunk": "linear-gradient(135deg, #0A0A0A 0%, #2A2210 48%, #6B551A 100%)",
       "aurora": "linear-gradient(160deg, #0A0A0A 0%, #3A2E12 48%, #19F0C3 100%)",
       "obsidian": "#0A0A0A",
-      "galaxy-gold": "radial-gradient(ellipse at 65% 25%, rgba(255, 224, 150, 0.3), rgba(25, 240, 195, 0.18) 52%, #0A0A0A 85%)"
+      "galaxy-gold": "radial-gradient(ellipse at 65% 25%, rgba(124, 255, 178, 0.28), rgba(25, 240, 195, 0.18) 52%, #04100D 85%)"
     };
 
     if (preset === "animated-stars" || !presets[preset]) {

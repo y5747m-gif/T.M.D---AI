@@ -75,26 +75,26 @@
   function asoLogoSVG(className) {
     logoCounter += 1;
     const ringId = "tmdAsoRing_" + logoCounter;
-    const starId = "tmdAsoStar_" + logoCounter;
+    const octoId = "tmdAsoOcto_" + logoCounter;
     const haloId = "tmdAsoHalo_" + logoCounter;
     const plateId = "tmdAsoPlate_" + logoCounter;
     return (
       '<svg class="' + (className || "tmd-aso-logo tmd-aura-logo") + '" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false">' +
       "<defs>" +
       '<radialGradient id="' + plateId + '" cx="35%" cy="30%" r="80%">' +
-      '<stop offset="0%" stop-color="#23211C"/>' +
-      '<stop offset="60%" stop-color="#151412"/>' +
-      '<stop offset="100%" stop-color="#0C0B0A"/>' +
+      '<stop offset="0%" stop-color="#0C332B"/>' +
+      '<stop offset="60%" stop-color="#061A16"/>' +
+      '<stop offset="100%" stop-color="#04100D"/>' +
       "</radialGradient>" +
       '<linearGradient id="' + ringId + '" x1="18" y1="14" x2="82" y2="86" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#F0D695"/>' +
-      '<stop offset="55%" stop-color="#7CFFB2"/>' +
-      '<stop offset="100%" stop-color="#19F0C3"/>' +
+      '<stop offset="0%" stop-color="#7CFFB2"/>' +
+      '<stop offset="55%" stop-color="#19F0C3"/>' +
+      '<stop offset="100%" stop-color="#0E9F7A"/>' +
       "</linearGradient>" +
-      '<linearGradient id="' + starId + '" x1="32" y1="22" x2="68" y2="78" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#FFF6DA"/>' +
-      '<stop offset="45%" stop-color="#EFD284"/>' +
-      '<stop offset="100%" stop-color="#D9B45C"/>' +
+      '<linearGradient id="' + octoId + '" x1="256" y1="118" x2="256" y2="472" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#25D3AC"/>' +
+      '<stop offset="50%" stop-color="#109676"/>' +
+      '<stop offset="100%" stop-color="#0B7A6B"/>' +
       "</linearGradient>" +
       '<radialGradient id="' + haloId + '" cx="50%" cy="50%" r="50%">' +
       '<stop offset="0%" stop-color="#7CFFB2" stop-opacity="0.16"/>' +
@@ -104,11 +104,7 @@
       "</defs>" +
       '<circle cx="50" cy="50" r="49" fill="url(#' + haloId + ')"/>' +
       '<circle cx="50" cy="50" r="48.5" fill="url(#' + plateId + ')" fill-opacity="0.8" stroke="url(#' + ringId + ')" stroke-opacity="0.55" stroke-width="1"/>' +
-      '<path d="M50 20 L56.5 43.5 L80 50 L56.5 56.5 L50 80 L43.5 56.5 L20 50 L43.5 43.5 Z" fill="url(#' + starId + ')"/>' +
-      '<path d="M50 20 L56.5 43.5 L50 50 Z" fill="#FFFFFF" fill-opacity="0.28"/>' +
-      '<path d="M80 50 L56.5 56.5 L50 50 Z" fill="#9C7A2A" fill-opacity="0.18"/>' +
-      '<path d="M50 80 L43.5 56.5 L50 50 Z" fill="#9C7A2A" fill-opacity="0.14"/>' +
-      '<path d="M20 50 L43.5 43.5 L50 50 Z" fill="#FFFFFF" fill-opacity="0.12"/>' +
+      '<g transform="translate(-14.09,-24.05) scale(0.25036)">' + '<path d="M157.5 268.5 L154.9 280.2 L152.0 291.9 L148.9 303.6 L145.9 315.5 L143.2 327.3 L141.2 339.1 L140.1 350.8 L140.1 362.2 L141.6 373.4 L144.8 384.1 L150.1 394.0 L157.5 402.6 L162.5 399.3 L158.1 389.8 L155.5 380.8 L154.5 371.7 L154.9 362.4 L156.4 352.7 L158.8 342.6 L162.0 332.2 L165.8 321.4 L170.0 310.3 L174.3 298.9 L178.6 287.2 L182.5 275.5 Z" fill="#0A6B5C"/><path d="M329.5 275.6 L333.4 287.0 L337.7 298.4 L342.0 309.6 L346.2 320.4 L350.0 331.0 L353.2 341.1 L355.6 350.9 L357.1 360.3 L357.5 369.4 L356.5 378.2 L353.9 387.0 L349.5 396.3 L354.5 399.7 L361.9 391.3 L367.2 381.6 L370.4 371.2 L371.9 360.2 L371.9 348.9 L370.8 337.5 L368.7 325.9 L366.1 314.4 L363.1 302.8 L360.0 291.3 L357.1 279.9 L354.5 268.4 Z" fill="#0A6B5C"/><path d="M181.7 281.7 L180.2 295.5 L178.4 309.3 L176.6 323.1 L174.8 336.9 L173.3 350.6 L172.3 364.2 L171.9 377.6 L172.3 390.7 L173.7 403.4 L176.3 415.6 L180.4 427.1 L186.2 437.5 L191.8 435.3 L189.4 424.3 L188.0 413.4 L187.7 402.3 L188.3 390.8 L189.7 378.8 L191.8 366.5 L194.4 353.9 L197.4 340.9 L200.7 327.6 L204.0 314.0 L207.3 300.2 L210.3 286.3 Z" fill="#0E8A6E"/><path d="M301.7 286.4 L304.7 299.8 L308.0 313.0 L311.3 326.1 L314.6 338.9 L317.6 351.3 L320.2 363.5 L322.3 375.2 L323.7 386.6 L324.3 397.7 L324.0 408.4 L322.6 418.8 L320.2 429.4 L325.8 431.6 L331.6 421.7 L335.7 410.6 L338.3 398.8 L339.7 386.6 L340.1 374.0 L339.7 361.0 L338.7 347.9 L337.2 334.7 L335.4 321.4 L333.6 308.1 L331.8 294.9 L330.3 281.6 Z" fill="#0E8A6E"/><path d="M205.6 288.6 L205.1 303.8 L204.6 318.9 L204.0 334.0 L203.5 349.0 L203.2 363.9 L203.1 378.5 L203.4 392.9 L204.2 407.0 L205.6 420.6 L207.8 433.7 L210.8 446.1 L215.1 457.6 L221.0 456.4 L220.7 444.5 L220.6 432.5 L221.0 419.9 L221.9 407.0 L223.3 393.6 L225.0 379.9 L227.1 365.8 L229.3 351.4 L231.6 336.6 L234.0 321.7 L236.3 306.6 L238.4 291.4 Z" fill="url(#' + octoId + ')"/><path d="M273.6 291.3 L275.7 307.1 L278.0 322.7 L280.4 338.2 L282.7 353.4 L284.9 368.4 L286.9 383.0 L288.7 397.2 L290.1 411.1 L291.0 424.5 L291.4 437.5 L291.3 450.0 L291.0 462.3 L296.9 463.5 L301.2 451.6 L304.2 438.7 L306.4 425.1 L307.8 411.1 L308.6 396.6 L308.9 381.7 L308.8 366.5 L308.5 351.2 L308.0 335.6 L307.4 320.0 L306.9 304.4 L306.4 288.7 Z" fill="url(#' + octoId + ')"/><path d="M227.5 288.7 L227.4 301.5 L227.2 314.2 L227.0 327.0 L226.9 339.6 L226.8 352.2 L227.0 364.5 L227.5 376.7 L228.4 388.5 L229.7 400.0 L231.6 411.0 L234.3 421.5 L238.0 431.2 L244.0 430.1 L244.2 420.1 L244.5 409.9 L245.1 399.4 L246.1 388.5 L247.4 377.3 L249.0 365.7 L250.7 353.9 L252.6 341.7 L254.6 329.4 L256.7 316.8 L258.6 304.0 L260.5 291.3 Z" fill="url(#' + octoId + ')"/><path d="M251.5 291.1 L253.4 305.7 L255.3 320.3 L257.4 334.8 L259.3 349.0 L261.3 362.9 L263.0 376.6 L264.6 389.9 L265.9 402.9 L266.9 415.4 L267.5 427.6 L267.8 439.3 L268.0 450.7 L274.0 451.6 L277.7 440.5 L280.4 428.5 L282.3 415.9 L283.6 402.9 L284.5 389.4 L285.0 375.6 L285.2 361.5 L285.1 347.1 L285.0 332.7 L284.8 318.1 L284.6 303.5 L284.5 288.9 Z" fill="url(#' + octoId + ')"/><path d="M144.0 208.0 L144.3 201.7 L145.4 195.5 L147.1 189.3 L149.5 183.3 L152.5 177.4 L156.2 171.7 L160.5 166.2 L165.4 161.0 L170.8 156.0 L176.8 151.4 L183.3 147.2 L190.2 143.3 L197.5 139.8 L205.2 136.7 L213.1 134.1 L221.4 131.9 L229.9 130.2 L238.5 129.0 L247.2 128.2 L256.0 128.0 L264.8 128.2 L273.5 129.0 L282.1 130.2 L290.6 131.9 L298.9 134.1 L306.8 136.7 L314.5 139.8 L321.8 143.3 L328.7 147.2 L335.2 151.4 L341.2 156.0 L346.6 161.0 L351.5 166.2 L355.8 171.7 L359.5 177.4 L362.5 183.3 L364.9 189.3 L366.6 195.5 L367.7 201.7 L368.0 208.0 L370.0 256.0 L352.0 282.0 L296.0 292.0 L256.0 296.0 L216.0 292.0 L160.0 282.0 L142.0 256.0 Z" fill="url(#' + octoId + ')"/>' + '</g>' +
       "</svg>"
     );
   }

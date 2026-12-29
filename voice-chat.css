@@ -77,7 +77,7 @@
   color: #14110A;
   background:
     radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.6), transparent 36%),
-    linear-gradient(140deg, #F6E3AE, #19F0C3 60%, #9C7A2A);
+    linear-gradient(140deg, #B8FFE4, #19F0C3 60%, #0E9F7A);
   box-shadow:
     0 2px 9px rgba(0, 0, 0, 0.34),
     inset 0 0 0 1px rgba(255, 248, 219, 0.6);
@@ -159,10 +159,10 @@
 .talk-button__wave i:nth-child(5) { animation-delay: -0.2s; }
 
 .talk-button:hover {
-  --talk-ink: #FFF6DA;
+  --talk-ink: #D8FFF2;
   box-shadow:
     0 10px 28px rgba(0, 0, 0, 0.45),
-    0 0 30px rgba(232, 199, 102, 0.38),
+    0 0 30px rgba(25, 240, 195, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateY(-1px);
 }
@@ -182,15 +182,15 @@
 }
 
 .talk-button[data-state="wake"] .talk-button__coin {
-  box-shadow: 0 0 14px rgba(232, 199, 102, 0.42), inset 0 0 0 1px rgba(255, 248, 219, 0.6);
+  box-shadow: 0 0 14px rgba(25, 240, 195, 0.42), inset 0 0 0 1px rgba(255, 248, 219, 0.6);
 }
 
 /* Listening: full gold light, pulsing ring, live bars. */
 .talk-button[data-state="listening"] {
-  --talk-ink: #FFF6DA;
+  --talk-ink: #D8FFF2;
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.46),
-    0 0 34px rgba(232, 199, 102, 0.46),
+    0 0 34px rgba(25, 240, 195, 0.46),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
@@ -261,11 +261,11 @@
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
-  border: 1px solid rgba(232, 199, 102, 0.46);
+  border: 1px solid rgba(25, 240, 195, 0.46);
   border-radius: 24px;
   color: var(--color-text);
   background:
-    radial-gradient(circle at 94% 50%, rgba(232, 199, 102, 0.2), transparent 30%),
+    radial-gradient(circle at 94% 50%, rgba(25, 240, 195, 0.2), transparent 30%),
     linear-gradient(135deg, rgba(25, 240, 195, 0.1), rgba(255, 255, 255, 0.02)),
     rgba(16, 15, 11, 0.96);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), 0 0 44px rgba(25, 240, 195, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -308,13 +308,13 @@
   place-items: center;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 26%, #3A3118, #14110A 62%);
-  box-shadow: inset 0 0 0 1px rgba(232, 199, 102, 0.42), 0 0 18px rgba(25, 240, 195, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(25, 240, 195, 0.42), 0 0 18px rgba(25, 240, 195, 0.4);
 }
 
 .voice-orb__disc svg {
   width: 27px;
   height: 27px;
-  fill: #F0D695;
+  fill: #8FE8D2;
 }
 
 .voice-panel[data-phase="listening"] .voice-orb::before,
@@ -334,7 +334,7 @@
 
 .voice-panel__copy strong {
   display: block;
-  color: #F0D695;
+  color: #8FE8D2;
   font-size: 0.94rem;
   font-weight: 700;
   line-height: 1.5;
@@ -370,7 +370,7 @@
   width: 3px;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(180deg, #F0D695, #19F0C3);
+  background: linear-gradient(180deg, #8FE8D2, #19F0C3);
   opacity: 0.45;
   transform: scaleY(0.14);
   transition: opacity 200ms ease;
@@ -410,7 +410,7 @@
 }
 
 .voice-panel__action:hover {
-  background: linear-gradient(135deg, #D9B238, #F0D695);
+  background: linear-gradient(135deg, #12A986, #8FE8D2);
 }
 
 .voice-panel__action svg {
@@ -425,7 +425,7 @@
   align-items: center;
   gap: 18px;
   padding: 14px 18px;
-  border: 1px solid rgba(232, 199, 102, 0.4);
+  border: 1px solid rgba(25, 240, 195, 0.4);
   border-radius: 20px;
   color: var(--color-text);
   background:
@@ -441,7 +441,7 @@
 }
 
 .voice-consent strong {
-  color: #F0D695;
+  color: #8FE8D2;
   font-size: 0.92rem;
 }
 
@@ -519,7 +519,7 @@
 }
 
 :root[data-theme="light"] .voice-wave i {
-  background: linear-gradient(180deg, #19F0C3, #8A6D1F);
+  background: linear-gradient(180deg, #19F0C3, #0B7A6B);
 }
 
 /* ---------- Phones ---------- */

@@ -269,7 +269,7 @@ select:focus-visible,
   overflow: hidden;
   background:
     radial-gradient(ellipse 80% 55% at 18% 15%, rgba(25, 240, 195, 0.28), transparent 65%),
-    radial-gradient(ellipse 70% 50% at 85% 22%, rgba(232, 199, 102, 0.16), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 22%, rgba(25, 240, 195, 0.16), transparent 60%),
     radial-gradient(ellipse 65% 60% at 74% 85%, rgba(25, 240, 195, 0.14), transparent 65%),
     radial-gradient(ellipse 60% 45% at 24% 82%, rgba(138, 109, 31, 0.16), transparent 60%),
     linear-gradient(135deg, #050611 0%, #09081b 45%, #110a24 100%);
@@ -287,7 +287,7 @@ select:focus-visible,
 
 .cosmos-nebula::before {
   background:
-    conic-gradient(from 120deg at 50% 48%, transparent 0 14%, rgba(25, 240, 195, 0.15) 18%, transparent 24% 44%, rgba(232, 199, 102, 0.11) 50%, transparent 58% 100%),
+    conic-gradient(from 120deg at 50% 48%, transparent 0 14%, rgba(25, 240, 195, 0.15) 18%, transparent 24% 44%, rgba(25, 240, 195, 0.11) 50%, transparent 58% 100%),
     repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 42px);
   opacity: 0.72;
   animation: mythic-cosmos-turn 84s linear infinite;
@@ -296,7 +296,7 @@ select:focus-visible,
 .cosmos-nebula::after {
   inset: -10%;
   background:
-    linear-gradient(115deg, transparent 0 46%, rgba(232, 199, 102, 0.085) 48%, transparent 51% 100%),
+    linear-gradient(115deg, transparent 0 46%, rgba(25, 240, 195, 0.085) 48%, transparent 51% 100%),
     linear-gradient(28deg, transparent 0 42%, rgba(25, 240, 195, 0.12) 44%, transparent 48% 100%);
   mix-blend-mode: screen;
   opacity: 0.6;
@@ -419,8 +419,8 @@ select:focus-visible,
 }
 
 .cosmic-ring.ring-1 {
-  border: 1.5px dashed rgba(232, 199, 102, 0.55);
-  box-shadow: 0 0 15px rgba(232, 199, 102, 0.25);
+  border: 1.5px dashed rgba(25, 240, 195, 0.55);
+  box-shadow: 0 0 15px rgba(25, 240, 195, 0.25);
   animation: orbitSpin 12s linear infinite;
 }
 
@@ -434,7 +434,7 @@ select:focus-visible,
 
 .cosmic-ring.ring-3 {
   inset: -8px;
-  border: 1px dotted rgba(232, 199, 102, 0.45);
+  border: 1px dotted rgba(25, 240, 195, 0.45);
   animation: orbitSpin 20s linear infinite;
 }
 
@@ -442,7 +442,7 @@ select:focus-visible,
   position: absolute;
   inset: -14px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(25, 240, 195, 0.36) 0%, rgba(232, 199, 102, 0.16) 45%, transparent 72%);
+  background: radial-gradient(circle, rgba(25, 240, 195, 0.36) 0%, rgba(25, 240, 195, 0.16) 45%, transparent 72%);
   filter: blur(10px);
   animation: pulseHalo 3.5s ease-in-out infinite alternate;
   pointer-events: none;
@@ -458,7 +458,7 @@ select:focus-visible,
   justify-content: center;
   background: radial-gradient(circle at 30% 30%, #141414, #0A0A0A 78%);
   box-shadow:
-    inset 0 0 18px rgba(232, 199, 102, 0.25),
+    inset 0 0 18px rgba(25, 240, 195, 0.25),
     0 0 24px rgba(25, 240, 195, 0.5);
   border: 1px solid rgba(25, 240, 195, 0.28);
   overflow: visible;
@@ -468,7 +468,7 @@ select:focus-visible,
 .logo-svg-hero {
   width: 92%;
   height: 92%;
-  filter: drop-shadow(0 0 6px rgba(232, 199, 102, 0.45));
+  filter: drop-shadow(0 0 6px rgba(25, 240, 195, 0.45));
 }
 
 .sparkle-dot {
@@ -548,15 +548,15 @@ select:focus-visible,
   border: 1px solid rgba(25, 240, 195, 0.32);
   border-radius: var(--radius-md);
   color: var(--color-text);
-  background: linear-gradient(135deg, rgba(25, 240, 195, 0.16), rgba(232, 199, 102, 0.08));
+  background: linear-gradient(135deg, rgba(25, 240, 195, 0.16), rgba(25, 240, 195, 0.08));
   font-weight: 600;
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .new-chat-btn:hover {
-  border-color: rgba(232, 199, 102, 0.44);
-  background: linear-gradient(135deg, rgba(25, 240, 195, 0.24), rgba(232, 199, 102, 0.14));
+  border-color: rgba(25, 240, 195, 0.44);
+  background: linear-gradient(135deg, rgba(25, 240, 195, 0.24), rgba(25, 240, 195, 0.14));
 }
 
 .new-chat-btn:active {
@@ -1316,7 +1316,7 @@ select:focus-visible,
 .card--doc .card-icon-wrap,
 .card--creator .card-icon-wrap {
   color: var(--color-secondary);
-  background: rgba(232, 199, 102, 0.08);
+  background: rgba(25, 240, 195, 0.08);
 }
 
 .card--vision .card-icon-wrap {
@@ -2134,21 +2134,21 @@ select:focus-visible,
 .mode-node:hover,
 .mode-node:focus-visible {
   color: var(--color-text);
-  border-color: rgba(232, 199, 102, 0.36);
+  border-color: rgba(25, 240, 195, 0.36);
   background: var(--bg-card-hover);
 }
 
 .mode-node:hover .mode-node__icon,
 .mode-node:focus-visible .mode-node__icon {
   color: var(--color-cyan);
-  border-color: rgba(232, 199, 102, 0.42);
-  background: rgba(232, 199, 102, 0.08);
+  border-color: rgba(25, 240, 195, 0.42);
+  background: rgba(25, 240, 195, 0.08);
 }
 
 .mode-node.is-active {
   color: var(--color-text);
   border-color: rgba(25, 240, 195, 0.48);
-  background: linear-gradient(135deg, rgba(25, 240, 195, 0.14), rgba(232, 199, 102, 0.09));
+  background: linear-gradient(135deg, rgba(25, 240, 195, 0.14), rgba(25, 240, 195, 0.09));
   box-shadow: inset 0 0 0 1px rgba(25, 240, 195, 0.05);
 }
 
@@ -2346,10 +2346,10 @@ select:focus-visible,
   gap: 12px;
   padding: 11px 13px;
   margin: 0 auto 16px;
-  border: 1px solid rgba(232, 199, 102, 0.32);
+  border: 1px solid rgba(25, 240, 195, 0.32);
   border-radius: 18px;
   color: var(--color-text);
-  background: linear-gradient(135deg, rgba(232, 199, 102, 0.12), rgba(0, 242, 254, 0.04)), var(--color-surface-soft);
+  background: linear-gradient(135deg, rgba(25, 240, 195, 0.12), rgba(0, 242, 254, 0.04)), var(--color-surface-soft);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   text-align: start;
   position: relative;
@@ -2362,7 +2362,7 @@ select:focus-visible,
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(232, 199, 102, 0.16) 48%, rgba(255, 241, 189, 0.1) 52%, transparent 70%);
+  background: linear-gradient(115deg, transparent 30%, rgba(25, 240, 195, 0.16) 48%, rgba(255, 241, 189, 0.1) 52%, transparent 70%);
   transform: translateX(-120%);
   animation: pwa-promo-shimmer 5.5s ease-in-out 1.2s infinite;
   pointer-events: none;
@@ -2383,10 +2383,10 @@ select:focus-visible,
   display: grid;
   place-items: center;
   padding: 8px;
-  border: 1px solid rgba(232, 199, 102, 0.38);
+  border: 1px solid rgba(25, 240, 195, 0.38);
   border-radius: 13px;
   color: var(--color-primary);
-  background: rgba(232, 199, 102, 0.1);
+  background: rgba(25, 240, 195, 0.1);
   animation: pwa-icon-float 3.6s ease-in-out infinite;
 }
 
@@ -2430,10 +2430,10 @@ select:focus-visible,
 
 .pwa-welcome-promo__tags li {
   padding: 3px 9px;
-  border: 1px solid rgba(232, 199, 102, 0.28);
+  border: 1px solid rgba(25, 240, 195, 0.28);
   border-radius: 999px;
   color: var(--color-secondary);
-  background: rgba(232, 199, 102, 0.08);
+  background: rgba(25, 240, 195, 0.08);
   font-size: 0.62rem;
   font-weight: 700;
   line-height: 1.5;
@@ -2461,7 +2461,7 @@ select:focus-visible,
 .pwa-welcome-promo__install {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(232, 199, 102, 0.55);
+  border: 1px solid rgba(25, 240, 195, 0.55);
   color: #17130a;
   background: linear-gradient(135deg, #F5DEA0, #19F0C3);
   box-shadow: 0 7px 18px rgba(25, 240, 195, 0.2);
@@ -2722,7 +2722,7 @@ select:focus-visible,
   background: linear-gradient(145deg, #171614, #050505);
 }
 .preview--galaxy-gold {
-  background: radial-gradient(circle at 65% 35%, rgba(232, 199, 102, 0.55), rgba(25, 240, 195, 0.24) 55%, #0A0A0A 82%);
+  background: radial-gradient(circle at 65% 35%, rgba(25, 240, 195, 0.55), rgba(25, 240, 195, 0.24) 55%, #0A0A0A 82%);
 }
 
 .preset-tag {
@@ -3046,7 +3046,7 @@ select:focus-visible,
   justify-content: center;
   gap: 7px;
   padding: 8px 15px;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -3074,6 +3074,52 @@ select:focus-visible,
   min-height: 38px;
   padding: 6px 11px;
   font-size: 0.72rem;
+}
+
+/* ASO redesign: pill primary buttons with a rising wave flood on hover */
+.daily-mission__button,
+.btn-primary-link,
+.btn-primary,
+.upload-select-btn,
+.apply-url-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.daily-mission__button::before,
+.btn-primary-link::before,
+.btn-primary::before,
+.upload-select-btn::before,
+.apply-url-btn::before {
+  content: "";
+  position: absolute;
+  left: -30%;
+  top: 82%;
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 42% 58% 55% 45% / 55% 48% 52% 45%;
+  background: var(--color-primary-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: top 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+  animation: asoBtnWaveSpin 6.5s linear infinite;
+}
+.daily-mission__button:hover::before,
+.btn-primary-link:hover::before,
+.btn-primary:hover::before,
+.upload-select-btn:hover::before,
+.apply-url-btn:hover::before {
+  top: 16%;
+  opacity: 0.5;
+}
+.daily-mission.is-locked .daily-mission__button::before { display: none; }
+@keyframes asoBtnWaveSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .daily-mission__button::before,
+  .btn-primary-link::before,
+  .btn-primary::before,
+  .upload-select-btn::before,
+  .apply-url-btn::before { animation: none; }
 }
 
 .setting {
@@ -3310,7 +3356,7 @@ body.pwa-sheet-open {
   width: 108px;
   height: 176px;
   margin-inline-start: 4px;
-  border: 2px solid rgba(232, 199, 102, 0.4);
+  border: 2px solid rgba(25, 240, 195, 0.4);
   border-radius: 22px;
   background: #0c0c0c;
   box-shadow:
@@ -3330,7 +3376,7 @@ body.pwa-sheet-open {
   inset: 5px;
   border-radius: 16px;
   background:
-    radial-gradient(circle at 24% 18%, rgba(232, 199, 102, 0.32), transparent 46%),
+    radial-gradient(circle at 24% 18%, rgba(25, 240, 195, 0.32), transparent 46%),
     radial-gradient(circle at 82% 82%, rgba(25, 240, 195, 0.22), transparent 52%),
     linear-gradient(165deg, #17130a 10%, #0a0a0a 55%, #141006 100%);
   overflow: hidden;
@@ -3360,7 +3406,7 @@ body.pwa-sheet-open {
 
 @keyframes pwa-icon-pulse {
   0%, 100% { box-shadow: 0 10px 22px rgba(25, 240, 195, 0.4), 0 0 0 1px rgba(255, 241, 189, 0.35); }
-  50% { box-shadow: 0 12px 28px rgba(25, 240, 195, 0.55), 0 0 0 4px rgba(232, 199, 102, 0.22); }
+  50% { box-shadow: 0 12px 28px rgba(25, 240, 195, 0.55), 0 0 0 4px rgba(25, 240, 195, 0.22); }
 }
 
 .pwa-phone__home-bar {
@@ -3399,10 +3445,10 @@ body.pwa-sheet-open {
   gap: 6px;
   padding: 4px 11px;
   margin-bottom: 9px;
-  border: 1px solid rgba(232, 199, 102, 0.4);
+  border: 1px solid rgba(25, 240, 195, 0.4);
   border-radius: 999px;
   color: var(--color-secondary);
-  background: rgba(232, 199, 102, 0.09);
+  background: rgba(25, 240, 195, 0.09);
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1.6;
@@ -3469,7 +3515,7 @@ body.pwa-sheet-open {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #19F0C3, #F5DEA0);
-  box-shadow: 0 0 12px rgba(232, 199, 102, 0.45);
+  box-shadow: 0 0 12px rgba(25, 240, 195, 0.45);
   transition: width 320ms var(--ease-smooth);
 }
 
@@ -3636,7 +3682,7 @@ body.pwa-sheet-open {
   flex: 1 1 200px;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(232, 199, 102, 0.55);
+  border: 1px solid rgba(25, 240, 195, 0.55);
   color: #17130a;
   background: linear-gradient(135deg, #F5DEA0, #19F0C3);
   box-shadow: 0 10px 26px rgba(25, 240, 195, 0.3);
@@ -3825,7 +3871,7 @@ body.pwa-sheet-open {
 
 .sidebar {
   background:
-    linear-gradient(180deg, rgba(25, 240, 195, 0.06), rgba(232, 199, 102, 0.015)),
+    linear-gradient(180deg, rgba(25, 240, 195, 0.06), rgba(25, 240, 195, 0.015)),
     rgba(12, 12, 12, 0.86);
   border-inline-end: 1px solid rgba(25, 240, 195, 0.16);
   box-shadow: 18px 0 60px rgba(0, 0, 0, 0.34), inset -1px 0 0 rgba(255, 255, 255, 0.03);
@@ -3834,7 +3880,7 @@ body.pwa-sheet-open {
 .topbar {
   position: relative;
   background:
-    linear-gradient(90deg, rgba(25, 240, 195, 0.08), transparent 34%, rgba(232, 199, 102, 0.06)),
+    linear-gradient(90deg, rgba(25, 240, 195, 0.08), transparent 34%, rgba(25, 240, 195, 0.06)),
     rgba(9, 9, 9, 0.78);
   -webkit-backdrop-filter: blur(18px) saturate(155%);
   backdrop-filter: blur(18px) saturate(155%);
@@ -3847,7 +3893,7 @@ body.pwa-sheet-open {
   inset-inline: 18px;
   inset-block-end: -1px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(232, 199, 102, 0.42), rgba(25, 240, 195, 0.52), rgba(25, 240, 195, 0.36), transparent);
+  background: linear-gradient(90deg, transparent, rgba(25, 240, 195, 0.42), rgba(25, 240, 195, 0.52), rgba(25, 240, 195, 0.36), transparent);
   opacity: 0.8;
   pointer-events: none;
 }
@@ -3861,7 +3907,7 @@ body.pwa-sheet-open {
 .plus-menu,
 .attachment {
   background:
-    linear-gradient(135deg, rgba(25, 240, 195, 0.08), rgba(232, 199, 102, 0.02)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.08), rgba(25, 240, 195, 0.02)),
     rgba(18, 17, 13, 0.76);
 }
 
@@ -3871,7 +3917,7 @@ body.pwa-sheet-open {
 .icon-button:hover,
 .developer-card:hover,
 .footer-btn:hover {
-  border-color: rgba(232, 199, 102, 0.34);
+  border-color: rgba(25, 240, 195, 0.34);
   box-shadow: 0 0 0 1px rgba(25, 240, 195, 0.08), 0 0 28px rgba(25, 240, 195, 0.16);
 }
 
@@ -3879,7 +3925,7 @@ body.pwa-sheet-open {
   border-color: rgba(25, 240, 195, 0.26);
   color: var(--color-secondary);
   background: rgba(25, 240, 195, 0.12);
-  box-shadow: inset 0 0 14px rgba(232, 199, 102, 0.05);
+  box-shadow: inset 0 0 14px rgba(25, 240, 195, 0.05);
 }
 
 .new-chat-btn {
@@ -3887,7 +3933,7 @@ body.pwa-sheet-open {
   overflow: hidden;
   border-color: rgba(25, 240, 195, 0.4);
   background:
-    linear-gradient(135deg, rgba(232, 199, 102, 0.28), rgba(25, 240, 195, 0.12)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.28), rgba(25, 240, 195, 0.12)),
     rgba(20, 18, 12, 0.82);
   box-shadow: 0 12px 34px rgba(25, 240, 195, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -3939,7 +3985,7 @@ body.pwa-sheet-open {
   background:
     radial-gradient(circle, rgba(25, 240, 195, 0.22), transparent 34%),
     repeating-conic-gradient(from 0deg, rgba(25, 240, 195, 0.18) 0 3deg, transparent 3deg 18deg),
-    radial-gradient(circle, transparent 0 58%, rgba(232, 199, 102, 0.14) 59% 60%, transparent 62% 100%);
+    radial-gradient(circle, transparent 0 58%, rgba(25, 240, 195, 0.14) 59% 60%, transparent 62% 100%);
   -webkit-mask: radial-gradient(circle, transparent 0 32%, #000 33% 64%, transparent 65%);
   mask: radial-gradient(circle, transparent 0 32%, #000 33% 64%, transparent 65%);
   opacity: 0.56;
@@ -3953,7 +3999,7 @@ body.pwa-sheet-open {
   inset-block-start: 16px;
   inset-inline-start: 50%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(25, 240, 195, 0.2), rgba(232, 199, 102, 0.1) 42%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(25, 240, 195, 0.2), rgba(25, 240, 195, 0.1) 42%, transparent 72%);
   filter: blur(22px);
   opacity: 0.9;
   transform: translateX(-50%);
@@ -3977,7 +4023,7 @@ body.pwa-sheet-open {
   border: 1px solid rgba(25, 240, 195, 0.34);
   border-radius: 999px;
   color: #F1EFE8;
-  background: linear-gradient(135deg, rgba(25, 240, 195, 0.16), rgba(232, 199, 102, 0.08));
+  background: linear-gradient(135deg, rgba(25, 240, 195, 0.16), rgba(25, 240, 195, 0.08));
   box-shadow: inset 0 0 16px rgba(25, 240, 195, 0.08), 0 0 18px rgba(25, 240, 195, 0.14);
   font-size: 0.66rem;
   font-weight: 700;
@@ -3988,11 +4034,11 @@ body.pwa-sheet-open {
   content: "✦";
   color: var(--color-cyan);
   font-size: 0.65rem;
-  text-shadow: 0 0 12px rgba(232, 199, 102, 0.68);
+  text-shadow: 0 0 12px rgba(25, 240, 195, 0.68);
 }
 
 .welcome-title {
-  text-shadow: 0 0 34px rgba(25, 240, 195, 0.28), 0 0 72px rgba(232, 199, 102, 0.12);
+  text-shadow: 0 0 34px rgba(25, 240, 195, 0.28), 0 0 72px rgba(25, 240, 195, 0.12);
 }
 
 .brand-highlight {
@@ -4018,7 +4064,7 @@ body.pwa-sheet-open {
 .creator-badge {
   border-color: rgba(25, 240, 195, 0.28);
   background:
-    linear-gradient(135deg, rgba(25, 240, 195, 0.14), rgba(232, 199, 102, 0.07)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.14), rgba(25, 240, 195, 0.07)),
     rgba(20, 20, 20, 0.72);
   box-shadow: inset 0 0 18px rgba(25, 240, 195, 0.06);
 }
@@ -4026,7 +4072,7 @@ body.pwa-sheet-open {
 .daily-mission {
   border-color: rgba(25, 240, 195, 0.28);
   background:
-    radial-gradient(circle at 12% 20%, rgba(232, 199, 102, 0.14), transparent 32%),
+    radial-gradient(circle at 12% 20%, rgba(25, 240, 195, 0.14), transparent 32%),
     radial-gradient(circle at 84% 80%, rgba(25, 240, 195, 0.2), transparent 40%),
     linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018)),
     rgba(20, 20, 20, 0.78);
@@ -4040,7 +4086,7 @@ body.pwa-sheet-open {
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(25, 240, 195, 0.3), rgba(232, 199, 102, 0.14) 44%, transparent 68%);
+  background: radial-gradient(circle, rgba(25, 240, 195, 0.3), rgba(25, 240, 195, 0.14) 44%, transparent 68%);
   filter: blur(18px);
   opacity: 0.8;
   animation: mythic-pulse 5.4s ease-in-out infinite;
@@ -4055,7 +4101,7 @@ body.pwa-sheet-open {
   width: 24px;
   height: 24px;
   color: var(--color-cyan);
-  filter: drop-shadow(0 0 8px rgba(232, 199, 102, 0.45));
+  filter: drop-shadow(0 0 8px rgba(25, 240, 195, 0.45));
 }
 
 .daily-mission__mark,
@@ -4066,7 +4112,7 @@ body.pwa-sheet-open {
   border-color: rgba(25, 240, 195, 0.32);
   background:
     radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.14), transparent 28%),
-    linear-gradient(135deg, rgba(25, 240, 195, 0.22), rgba(232, 199, 102, 0.12));
+    linear-gradient(135deg, rgba(25, 240, 195, 0.22), rgba(25, 240, 195, 0.12));
   box-shadow: inset 0 0 16px rgba(25, 240, 195, 0.1), 0 0 20px rgba(25, 240, 195, 0.12);
 }
 
@@ -4094,7 +4140,7 @@ body.pwa-sheet-open {
   overflow: hidden;
   border-color: rgba(25, 240, 195, 0.16);
   background:
-    linear-gradient(135deg, rgba(25, 240, 195, 0.065), rgba(232, 199, 102, 0.02)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.065), rgba(25, 240, 195, 0.02)),
     rgba(20, 20, 20, 0.74);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.055);
 }
@@ -4120,14 +4166,14 @@ body.pwa-sheet-open {
   height: 42px;
   border: 1px solid rgba(25, 240, 195, 0.22);
   border-radius: 50%;
-  background: radial-gradient(circle, transparent 0 44%, rgba(232, 199, 102, 0.15) 45% 47%, transparent 49%);
+  background: radial-gradient(circle, transparent 0 44%, rgba(25, 240, 195, 0.15) 45% 47%, transparent 49%);
   opacity: 0.55;
 }
 
 .welcome-card:hover {
-  border-color: rgba(232, 199, 102, 0.42);
+  border-color: rgba(25, 240, 195, 0.42);
   background:
-    linear-gradient(135deg, rgba(25, 240, 195, 0.2), rgba(232, 199, 102, 0.09)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.2), rgba(25, 240, 195, 0.09)),
     rgba(24, 21, 14, 0.86);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28), 0 0 34px rgba(25, 240, 195, 0.18);
   transform: translateY(-3px);
@@ -4159,14 +4205,14 @@ body.pwa-sheet-open {
   border-color: rgba(25, 240, 195, 0.26);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 6% 0%, rgba(232, 199, 102, 0.12), transparent 28%),
+    radial-gradient(circle at 6% 0%, rgba(25, 240, 195, 0.12), transparent 28%),
     linear-gradient(135deg, rgba(25, 240, 195, 0.09), rgba(255, 255, 255, 0.025)),
     rgba(16, 15, 11, 0.92);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.38), 0 0 36px rgba(25, 240, 195, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .input-shell:focus-within {
-  border-color: rgba(232, 199, 102, 0.48);
+  border-color: rgba(25, 240, 195, 0.48);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), 0 0 42px rgba(25, 240, 195, 0.24), var(--shadow-focus);
 }
 
@@ -4188,7 +4234,7 @@ body.pwa-sheet-open {
   background:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.3), transparent 26%),
     linear-gradient(135deg, #19F0C3 0%, #19F0C3 48%, #7CFFB2 100%);
-  box-shadow: 0 0 34px rgba(232, 199, 102, 0.38), 0 10px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 34px rgba(25, 240, 195, 0.38), 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
 .plus-menu {
@@ -4197,7 +4243,7 @@ body.pwa-sheet-open {
 }
 
 .plus-option:hover {
-  border-color: rgba(232, 199, 102, 0.28);
+  border-color: rgba(25, 240, 195, 0.28);
   background: rgba(25, 240, 195, 0.12);
 }
 
@@ -4444,7 +4490,7 @@ body.pwa-sheet-open {
 
 @keyframes orbit-shimmer {
   0%, 100% { opacity: 0.46; filter: drop-shadow(0 0 4px rgba(25, 240, 195, 0.28)); }
-  50% { opacity: 0.9; filter: drop-shadow(0 0 12px rgba(232, 199, 102, 0.3)); }
+  50% { opacity: 0.9; filter: drop-shadow(0 0 12px rgba(25, 240, 195, 0.3)); }
 }
 
 @keyframes mode-panel-in {
@@ -5150,8 +5196,8 @@ body.pwa-sheet-open {
 
 .gold-stardust__layer--one {
   background-image:
-    radial-gradient(circle, rgba(255, 248, 226, 0.95) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle, rgba(232, 199, 102, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(232, 255, 246, 0.95) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle, rgba(25, 240, 195, 0.8) 0 1px, transparent 1.6px),
     radial-gradient(circle, rgba(25, 240, 195, 0.62) 0 0.7px, transparent 1.2px);
   background-size: 214px 246px, 329px 287px, 157px 193px;
   background-position: 12px 26px, 78px 41px, 33px 88px;
@@ -5160,8 +5206,8 @@ body.pwa-sheet-open {
 
 .gold-stardust__layer--two {
   background-image:
-    radial-gradient(circle, rgba(255, 243, 205, 0.9) 0 1.1px, transparent 1.8px),
-    radial-gradient(circle, rgba(232, 199, 102, 0.6) 0 0.6px, transparent 1.1px);
+    radial-gradient(circle, rgba(210, 255, 238, 0.9) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle, rgba(25, 240, 195, 0.6) 0 0.6px, transparent 1.1px);
   background-size: 362px 318px, 241px 277px;
   background-position: 140px 63px, 54px 149px;
   opacity: 0.7;
@@ -5170,7 +5216,7 @@ body.pwa-sheet-open {
 
 .gold-stardust__layer--three {
   background-image:
-    radial-gradient(circle, rgba(255, 252, 240, 0.98) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(240, 255, 250, 0.98) 0 1.5px, transparent 2.4px),
     radial-gradient(circle, rgba(25, 240, 195, 0.5) 0 0.9px, transparent 1.5px);
   background-size: 523px 471px, 419px 383px;
   background-position: 201px 117px, 88px 44px;
@@ -5184,8 +5230,8 @@ body.pwa-sheet-open {
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle, rgba(255, 246, 214, 0.9) 0 1.2px, transparent 2px),
-    radial-gradient(circle, rgba(232, 199, 102, 0.7) 0 1px, transparent 1.7px);
+    radial-gradient(circle, rgba(220, 255, 244, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle, rgba(25, 240, 195, 0.7) 0 1px, transparent 1.7px);
   background-size: 631px 559px, 449px 511px;
   background-position: 76px 233px, 311px 97px;
   animation: gold-dust-rise 18s linear infinite;
@@ -5229,7 +5275,7 @@ body.pwa-sheet-open {
 }
 
 #appContainer .logo-svg-hero {
-  filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.5)) drop-shadow(0 0 26px rgba(25, 240, 195, 0.28));
+  filter: drop-shadow(0 0 10px rgba(25, 240, 195, 0.5)) drop-shadow(0 0 26px rgba(25, 240, 195, 0.28));
 }
 
 #appContainer .brand-highlight {
@@ -5278,7 +5324,7 @@ body.pwa-sheet-open {
 #appContainer .welcome-card:nth-child(6) { animation-delay: 430ms; }
 
 #appContainer .welcome-card::before {
-  background: linear-gradient(110deg, transparent 0 34%, rgba(255, 243, 205, 0.2) 48%, transparent 62% 100%);
+  background: linear-gradient(110deg, transparent 0 34%, rgba(210, 255, 238, 0.2) 48%, transparent 62% 100%);
   animation: card-gold-sheen 8.5s ease-in-out infinite;
 }
 
@@ -5306,7 +5352,7 @@ body.pwa-sheet-open {
 
 #appContainer .info-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(232, 199, 102, 0.4);
+  border-color: rgba(25, 240, 195, 0.4);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28), 0 0 26px rgba(25, 240, 195, 0.14);
 }
 
@@ -5328,12 +5374,12 @@ body.pwa-sheet-open {
 }
 
 :root[data-theme="dark"] #appContainer .message.user .message-text {
-  border-color: rgba(232, 199, 102, 0.34);
+  border-color: rgba(25, 240, 195, 0.34);
   background:
-    radial-gradient(circle at 18% 12%, rgba(232, 199, 102, 0.2), transparent 42%),
+    radial-gradient(circle at 18% 12%, rgba(25, 240, 195, 0.2), transparent 42%),
     linear-gradient(135deg, rgba(25, 240, 195, 0.2), rgba(25, 240, 195, 0.07)),
     #1C1913;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34), 0 0 24px rgba(25, 240, 195, 0.12), inset 0 1px 0 rgba(255, 243, 205, 0.16);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34), 0 0 24px rgba(25, 240, 195, 0.12), inset 0 1px 0 rgba(210, 255, 238, 0.16);
 }
 
 :root[data-theme="dark"] #appContainer .message.user .message-text a {
@@ -5341,16 +5387,16 @@ body.pwa-sheet-open {
 }
 
 :root[data-theme="dark"] #appContainer .message.assistant .message-text {
-  border-color: rgba(232, 199, 102, 0.32);
+  border-color: rgba(25, 240, 195, 0.32);
   background:
-    linear-gradient(135deg, rgba(232, 199, 102, 0.16), rgba(25, 240, 195, 0.05)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.16), rgba(25, 240, 195, 0.05)),
     rgba(20, 19, 15, 0.94);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 243, 205, 0.07);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(210, 255, 238, 0.07);
 }
 
 #appContainer .message-notice {
   background:
-    linear-gradient(135deg, rgba(232, 199, 102, 0.14), rgba(25, 240, 195, 0.06)),
+    linear-gradient(135deg, rgba(25, 240, 195, 0.14), rgba(25, 240, 195, 0.06)),
     rgba(20, 19, 15, 0.86);
 }
 
@@ -5360,7 +5406,7 @@ body.pwa-sheet-open {
 }
 
 #appContainer .input-shell:focus-within {
-  border-color: rgba(232, 199, 102, 0.62);
+  border-color: rgba(25, 240, 195, 0.62);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44), 0 0 46px rgba(25, 240, 195, 0.28), var(--shadow-focus);
   transform: translateY(-1px);
 }
@@ -5383,7 +5429,7 @@ body.pwa-sheet-open {
 }
 
 #appContainer .new-chat-btn::before {
-  background: linear-gradient(90deg, transparent, rgba(255, 243, 205, 0.22), transparent);
+  background: linear-gradient(90deg, transparent, rgba(210, 255, 238, 0.22), transparent);
 }
 
 #appContainer .new-chat-btn {
@@ -5392,7 +5438,7 @@ body.pwa-sheet-open {
 
 #appContainer .new-chat-btn:hover {
   transform: translateY(-2px);
-  border-color: rgba(232, 199, 102, 0.62);
+  border-color: rgba(25, 240, 195, 0.62);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), 0 0 30px rgba(25, 240, 195, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -5425,7 +5471,7 @@ body.pwa-sheet-open {
   height: var(--spark-size, 7px);
   border-radius: 50%;
   background: linear-gradient(135deg, #FFF6D8, #7CFFB2 45%, #19F0C3);
-  box-shadow: 0 0 10px rgba(232, 199, 102, 0.85), 0 0 20px rgba(25, 240, 195, 0.45);
+  box-shadow: 0 0 10px rgba(25, 240, 195, 0.85), 0 0 20px rgba(25, 240, 195, 0.45);
   animation: gold-sparkle-burst 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -5488,13 +5534,13 @@ body.pwa-sheet-open {
 }
 
 @keyframes gold-title-breathe {
-  0%, 100% { text-shadow: 0 0 30px rgba(25, 240, 195, 0.22), 0 0 64px rgba(232, 199, 102, 0.1); }
-  50% { text-shadow: 0 0 40px rgba(25, 240, 195, 0.36), 0 0 92px rgba(232, 199, 102, 0.18); }
+  0%, 100% { text-shadow: 0 0 30px rgba(25, 240, 195, 0.22), 0 0 64px rgba(25, 240, 195, 0.1); }
+  50% { text-shadow: 0 0 40px rgba(25, 240, 195, 0.36), 0 0 92px rgba(25, 240, 195, 0.18); }
 }
 
 @keyframes gold-send-glow {
   0%, 100% { box-shadow: 0 0 22px rgba(25, 240, 195, 0.34), 0 10px 26px rgba(0, 0, 0, 0.3); }
-  50% { box-shadow: 0 0 38px rgba(232, 199, 102, 0.55), 0 12px 30px rgba(0, 0, 0, 0.34); }
+  50% { box-shadow: 0 0 38px rgba(25, 240, 195, 0.55), 0 12px 30px rgba(0, 0, 0, 0.34); }
 }
 
 @keyframes card-gold-sheen {
@@ -5505,7 +5551,7 @@ body.pwa-sheet-open {
 
 @keyframes gold-icon-pop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.18) rotate(-5deg); box-shadow: 0 0 26px rgba(232, 199, 102, 0.4); }
+  45% { transform: scale(1.18) rotate(-5deg); box-shadow: 0 0 26px rgba(25, 240, 195, 0.4); }
   100% { transform: scale(1); }
 }
 

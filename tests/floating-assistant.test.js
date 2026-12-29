@@ -217,11 +217,11 @@ function bootAssistantEnv({ android = true, fetchHandler = null, phone = null, s
   return { api, winObj, doc, bridgeCalls, cleanup };
 }
 
-test("new Aso bubble logo: perfect circle, 60% gold star, unique gradient IDs, 512 source exists", () => {
+test("new Aso bubble logo: perfect circle, octopus mark, unique gradient IDs, 512 source exists", () => {
   const svgFile = fs.readFileSync(path.join(ROOT, "images/aso-bubble-icon.svg"), "utf8");
   assert.match(svgFile, /<svg\b[^>]*viewBox="0 0 512 512"/);
   assert.match(svgFile, /asoBubbleRing/);
-  assert.match(svgFile, /asoBubbleStar/);
+  assert.match(svgFile, /asoBubbleOcto/);
   assert.match(svgFile, /<circle\b[^>]*r="248\.3"/, "plate is a circle, not a rounded square");
   assert.doesNotMatch(svgFile, /<rect\b/, "no square edges anywhere in the bubble icon");
   assert.doesNotMatch(svgFile, /<text\b/, "brand mark stays a pure shape, no letterforms");
@@ -800,8 +800,8 @@ test("the published update manifest matches the committed APKs byte for byte", (
   const file = path.join(ROOT, "android-update.json");
   assert.ok(fs.existsSync(file), "CI must publish android-update.json next to the APKs");
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
-  assert.equal(manifest.versionCode, 8);
-  assert.match(manifest.versionName, /^2\.4\.0/);
+  assert.equal(manifest.versionCode, 9);
+  assert.match(manifest.versionName, /^2\.5\.0/);
   for (const [edition, name] of [["control", "Aso-AI-Control.apk"], ["standard", "Aso-AI.apk"]]) {
     const bytes = fs.readFileSync(path.join(ROOT, name));
     const entry = manifest.apk[edition];

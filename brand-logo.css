@@ -11,7 +11,7 @@
 
 .cosmic-logo .cosmic-core {
   overflow: visible;
-  border-color: rgba(232, 199, 102, 0.34);
+  border-color: rgba(25, 240, 195, 0.34);
 }
 
 .cosmic-logo .logo-svg,
@@ -21,7 +21,7 @@
   width: 100%;
   height: 100%;
   border-radius: 30%;
-  filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.42)) drop-shadow(0 0 26px rgba(25, 240, 195, 0.24));
+  filter: drop-shadow(0 0 10px rgba(25, 240, 195, 0.42)) drop-shadow(0 0 26px rgba(25, 240, 195, 0.24));
 }
 
 /* الشعار الصغير في الشريط الجانبي أصغر من حلقة .cosmic-core فلا يحتاج حدودًا مزدوجة */
@@ -72,13 +72,13 @@
 /* 4) صفحة الهاتف (assistant.html) وبطاقة الترحيب: خلفية داكنة للشعار دائمًا */
 .aura-brand img,
 .aura-hero-logo img {
-  filter: drop-shadow(0 0 12px rgba(232, 199, 102, 0.36));
+  filter: drop-shadow(0 0 12px rgba(25, 240, 195, 0.36));
 }
 
 /* 5) الشعار في الفاتح: نُبقي القرص الفحمي بخلفيته الأصلية ليحفظ التباين */
 :root[data-theme="light"] .cosmic-logo .cosmic-core {
   background: radial-gradient(circle at 30% 30%, #1a1813, #0A0A0A 78%);
-  box-shadow: inset 0 0 18px rgba(232, 199, 102, 0.22), 0 6px 20px rgba(90, 70, 20, 0.26);
+  box-shadow: inset 0 0 18px rgba(25, 240, 195, 0.22), 0 6px 20px rgba(90, 70, 20, 0.26);
 }
 
 :root[data-theme="light"] .cosmic-logo .logo-svg,
@@ -93,8 +93,8 @@
 
 /* 7) حركة نبض هادئة للشعار الرئيسي — تحترم تقليل الحركة */
 @keyframes asoMarkPulse {
-  0%, 100% { filter: drop-shadow(0 0 10px rgba(232, 199, 102, 0.36)) drop-shadow(0 0 24px rgba(25, 240, 195, 0.2)); }
-  50% { filter: drop-shadow(0 0 16px rgba(232, 199, 102, 0.58)) drop-shadow(0 0 38px rgba(25, 240, 195, 0.32)); }
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(25, 240, 195, 0.36)) drop-shadow(0 0 24px rgba(25, 240, 195, 0.2)); }
+  50% { filter: drop-shadow(0 0 16px rgba(25, 240, 195, 0.58)) drop-shadow(0 0 38px rgba(25, 240, 195, 0.32)); }
 }
 
 #appContainer .cosmic-logo--hero .logo-svg-hero {

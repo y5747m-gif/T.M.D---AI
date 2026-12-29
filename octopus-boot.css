@@ -79,7 +79,7 @@
   100% { opacity: 1; transform: scale(1) rotate(var(--octo-rot, 0deg)); }
 }
 
-/* the wordmark "ASU" beneath the mark */
+/* the wordmark "ASO" beneath the mark */
 .octo-boot__word {
   position: absolute; z-index: 4; bottom: 6%;
   display: flex; gap: 0.12em;

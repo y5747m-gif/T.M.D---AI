@@ -10,7 +10,7 @@
 .card--eraser .card-icon-wrap,
 .plus-option--eraser .plus-option-icon,
 .eraser-title-icon {
-  color: #8A6D1F;
+  color: #0B7A6B;
 }
 
 .card--eraser .card-icon-wrap,
@@ -25,7 +25,7 @@
   --ers-line-strong: #D4D0C4;
   --ers-text: #1C1A14;
   --ers-muted: #6B655A;
-  --ers-accent: #8A6D1F;
+  --ers-accent: #0B7A6B;
   --ers-accent-ink: #75591A;
   --ers-danger: #d8463f;
   --ers-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);

@@ -49,7 +49,7 @@ test("applies ASO Octopus Arms branding over the biological-darkness abyss theme
   assert.match(dedicationCss, /\.dedication-constellation/);
   assert.doesNotMatch(dedicationCss, /255,\s*95,\s*109/);
 
-  // الشعار الرسمي صار شكلاً هندسيًا خالصًا (Prism-Star) لا حروفًا ولا اسمًا داخله،
+  // الشعار الرسمي صار شكلاً هندسيًا خالصًا (Octopus) لا حروفًا ولا اسمًا داخله،
   // مع بقاء هوية Aso AI / آسو إي آي في النصوص والعناوين و<title>.
   assert.doesNotMatch(faviconSvg, /<text\b/i, "favicon must be a pure shape without lettering");
   assert.match(faviconSvg, /<svg\b[^>]*viewBox="0 0 100 100"/);
@@ -61,7 +61,7 @@ test("applies ASO Octopus Arms branding over the biological-darkness abyss theme
   const logoMarkSvg = readRepoFile("images/logo-mark.svg");
   const logoLockupSvg = readRepoFile("images/logo-lockup.svg");
   assert.doesNotMatch(logoMarkSvg, /<text\b/i, "official mark must not contain a name or letters");
-  assert.match(logoMarkSvg, /Prism-Star Mark/);
+  assert.match(logoMarkSvg, /Octopus Mark/);
   assert.match(indexHtml, /premium-brand-mark/);
   assert.match(indexHtml, /octopus-mark\.svg/);
   assert.match(logoLockupSvg, /ASO<tspan[^>]*>Octopus Arms<\/tspan>/);
