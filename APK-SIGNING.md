@@ -89,7 +89,9 @@ The script:
 
 Pre-2.5.4 APKs carried a **malformed v2 signer block**: the hand-rolled
 signer emitted a bare signer block without the signers-sequence
-wrapping (`lp(lp(signerBlock))`) and with an empty public-key element.
+wrapping (`lp(lp(signerBlock))`), with an empty public-key element,
+and computed the content digest by chunking the whole file as one
+stream instead of per segment (prefix / CD / EOCD, as apksig does).
 Every other check passed (zip CRCs, alignment after the zipalign fix,
 resources, dex), and the in-repo verifier repeated the same wrong
 assumption, so it kept reporting OK — while `apksigner verify` on a

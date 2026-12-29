@@ -344,23 +344,23 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
 
 # ---------------- v2 signing ----------------
 def content_digest_streaming(segments) -> bytes:
-    """Content digest over a stream of byte segments (1 MiB chunking
-    across segment boundaries, exactly like the platform verifier)."""
+    """Content digest exactly as apksig computes it
+    (ApkSigningBlockUtils.computeOneMbChunkContentDigests):
+
+    each *segment* is split into consecutive 1 MiB chunks (the chunking
+    resets at segment boundaries; empty segments produce no chunks);
+    each chunk digest is SHA-256(0xA5 || uint32le(len) || chunk); the
+    result is SHA-256(0x5A || uint32le(chunkCount) || chunkDigests...).
+    The three segments are: contents before the signing block, the
+    central directory, and the EOCD record with its CD offset pointing
+    at the start of the (absent) signing block.
+    """
     chunk_digests = []
-    current = bytearray()
     for seg in segments:
-        view = memoryview(seg)
-        while view:
-            take = min(CHUNK - len(current), len(view))
-            current += view[:take]
-            view = view[take:]
-            if len(current) == CHUNK:
-                chunk_digests.append(hashlib.sha256(
-                    b"\xa5" + struct.pack("<I", len(current)) + bytes(current)).digest())
-                current = bytearray()
-    if current or not chunk_digests:
-        chunk_digests.append(hashlib.sha256(
-            b"\xa5" + struct.pack("<I", len(current)) + bytes(current)).digest())
+        for off in range(0, len(seg), CHUNK):
+            chunk = seg[off:off + CHUNK]
+            chunk_digests.append(hashlib.sha256(
+                b"\xa5" + struct.pack("<I", len(chunk)) + chunk).digest())
     h = hashlib.sha256()
     h.update(b"\x5a" + struct.pack("<I", len(chunk_digests)))
     for d in chunk_digests:
@@ -368,8 +368,16 @@ def content_digest_streaming(segments) -> bytes:
     return h.digest()
 
 
+def _unsigned_sections(data: bytes):
+    """Split an unsigned APK into the three verifier segments."""
+    eocd_pos = data.rfind(b"PK\x05\x06")
+    assert eocd_pos > 0, "EOCD not found"
+    cd_size, cd_off = struct.unpack_from("<II", data, eocd_pos + 12)
+    return [data[:cd_off], data[cd_off:cd_off + cd_size], data[eocd_pos:]]
+
+
 def content_digest(data: bytes) -> bytes:
-    return content_digest_streaming([data])
+    return content_digest_streaming(_unsigned_sections(data))
 
 
 def sign_v2(unsigned: bytes, private_key, cert_der: bytes) -> bytes:
