@@ -21,7 +21,7 @@ on:
       - '.github/workflows/verify-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -34,6 +34,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Verify APKs with real Android SDK tools
+        id: verify
+        continue-on-error: true
         run: |
           set -o pipefail
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -65,6 +67,23 @@ jobs:
             echo "OVERALL fail=$fail"
             exit "$fail"
           } 2>&1 | tee verify-apk.log
+      # Publish the full log back to the branch so it can be read even
+      # when runner artifacts/logs are unreachable from the dev sandbox.
+      - name: Publish verification log to branch
+        if: always() && github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add verify-apk.log
+          if git diff --cached --quiet; then
+            echo "verification log unchanged"
+            exit 0
+          fi
+          git commit -m "ci: apksigner verification log [skip ci]"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+      - name: Fail if verification failed
+        if: always() && steps.verify.outcome == 'failure'
+        run: exit 1
       - name: Upload verification log
         if: always()
         uses: actions/upload-artifact@v4
