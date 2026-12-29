@@ -1,0 +1,74 @@
+name: Verify shipped APKs
+
+# The phone APKs in the repo root are repacked by scripts/repack-apk.py
+# (no Android SDK on the dev machine), so their installability is proven
+# here with the real SDK tools: apksigner (AOSP signature verification),
+# zipalign (stored-entry alignment) and aapt (binary manifest/resources
+# must parse). This gate runs whenever the APKs or the repacker change.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+    paths:
+      - 'Aso-AI.apk'
+      - 'Aso-AI-Control.apk'
+      - 'scripts/repack-apk.py'
+      - 'scripts/octopus_vector.py'
+      - 'android-update.json'
+      - '.github/workflows/verify-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify APKs with real Android SDK tools
+        run: |
+          set -o pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER="$(find "$SDK/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+          AAPT="$(find "$SDK/build-tools" -type f -name aapt | sort -V | tail -n1)"
+          ZIPALIGN="$(find "$SDK/build-tools" -type f -name zipalign | sort -V | tail -n1)"
+          echo "apksigner: $APKSIGNER"
+          echo "aapt:      $AAPT"
+          echo "zipalign:  $ZIPALIGN"
+          test -n "$APKSIGNER" && test -n "$AAPT" && test -n "$ZIPALIGN"
+          {
+            fail=0
+            for apk in Aso-AI.apk Aso-AI-Control.apk; do
+              echo "===== $apk : apksigner verify --verbose --print-certs"
+              "$APKSIGNER" verify --verbose --print-certs "$apk"
+              rc=$?; echo "apksigner exit: $rc"; [ "$rc" -ne 0 ] && fail=1
+              echo "===== $apk : zipalign -c -v 4"
+              "$ZIPALIGN" -c -v 4 "$apk" 2>&1 | tail -n 30
+              rc=$?; echo "zipalign exit: $rc"; [ "$rc" -ne 0 ] && fail=1
+              echo "===== $apk : aapt dump badging"
+              "$AAPT" dump badging "$apk" | head -n 25
+              echo "===== $apk : aapt dump xmltree AndroidManifest.xml"
+              "$AAPT" dump xmltree "$apk" AndroidManifest.xml | head -n 80
+              echo "===== $apk : aapt dump xmltree res/Qr.xml"
+              "$AAPT" dump xmltree "$apk" res/Qr.xml | head -n 60
+              echo "===== $apk : aapt dump permissions"
+              "$AAPT" dump permissions "$apk"
+            done
+            echo "OVERALL fail=$fail"
+            exit "$fail"
+          } 2>&1 | tee verify-apk.log
+      - name: Upload verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-apk-log
+          path: verify-apk.log
+          retention-days: 7
