@@ -31,6 +31,13 @@ const {
   getRotatedGroqApiKeys,
   canRetryGroqWithAnotherKey
 } = require("./_groq-keys");
+const {
+  getGroupBaseUrl,
+  getGroupVisionModel,
+  getRotatedGroupApiKeys,
+  isGroupVisionConfigured,
+  canRetryGroupWithAnotherKey
+} = require("./_group");
 
 async function requestGroqVision(apiKey, messages) {
   return fetch(
@@ -48,6 +55,26 @@ async function requestGroqVision(apiKey, messages) {
         max_completion_tokens:
           Number(process.env.IMAGE_MAX_COMPLETION_TOKENS) || 8192,
         reasoning_effort: "none"
+      })
+    }
+  );
+}
+
+async function requestGroupVision(apiKey, messages) {
+  return fetch(
+    `${getGroupBaseUrl()}/chat/completions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: getGroupVisionModel(),
+        messages,
+        temperature: 0.3,
+        max_tokens:
+          Number(process.env.IMAGE_MAX_COMPLETION_TOKENS) || 8192
       })
     }
   );
@@ -154,7 +181,7 @@ module.exports = async function handler(req, res) {
   const apiKeys = getRotatedGroqApiKeys();
 
 
-  if (!apiKeys.length) {
+  if (!apiKeys.length && !isGroupVisionConfigured()) {
 
     console.error(
       "GROQ_API_KEY / GROQ_API_KEY2 are missing."
@@ -168,7 +195,7 @@ module.exports = async function handler(req, res) {
         ok: false,
 
         error:
-          "GROQ_API_KEY أو GROQ_API_KEY2 غير موجود في Vercel."
+          "GROQ_API_KEY أو GROQ_API_KEY2 غير موجود في Vercel. أضف مفتاح Groq أو فعّل بوابة Group API (GROUP_API_KEY + GROUP_API_BASE_URL + GROUP_API_IMAGE_MODEL)."
 
       });
 
@@ -359,10 +386,84 @@ module.exports = async function handler(req, res) {
     let data = {};
 
     /*
+     * بوابة Group API (إن كانت مفعّلة) تُجرَّب أولًا لتحليل الصورة؛
+     * عند فشلها يعود التحليل تلقائيًا إلى Groq Vision كما هو حاليًا.
+     */
+    let usedGroup = false;
+
+    if (isGroupVisionConfigured()) {
+
+      const groupKeys = getRotatedGroupApiKeys();
+
+      for (let k = 0; k < groupKeys.length; k++) {
+
+        try {
+
+          response = await requestGroupVision(groupKeys[k], messages);
+          data = await response.json().catch(() => ({}));
+
+        } catch (networkError) {
+
+          if (k < groupKeys.length - 1) {
+
+            console.warn(
+              `Group API Vision key #${k + 1} unreachable (${networkError?.name || "network"}). Trying the next configured Group API key.`
+            );
+
+            continue;
+
+          }
+
+          console.warn(
+            `Group API Vision unreachable (${networkError?.name || "network"}). Falling back to Groq Vision.`
+          );
+
+          response = null;
+          data = {};
+
+          break;
+
+        }
+
+        if (response.ok) {
+
+          usedGroup = true;
+          break;
+
+        }
+
+        if (
+          k < groupKeys.length - 1 &&
+          canRetryGroupWithAnotherKey(response, data)
+        ) {
+
+          console.warn(
+            `Group API Vision key #${k + 1} failed (HTTP ${response.status}). Trying the next configured Group API key.`
+          );
+
+          continue;
+
+        }
+
+        break;
+
+      }
+
+      if (!usedGroup) {
+
+        response = null;
+        data = {};
+
+      }
+
+    }
+
+
+    /*
      * جرّب مفاتيح Groq بالترتيب: عند نفاد حصة مفتاح أو فشله
      * ينتقل تحليل الصورة تلقائيًا إلى GROQ_API_KEY2 أو المفتاح التالي.
      */
-    for (let k = 0; k < apiKeys.length; k++) {
+    for (let k = 0; !usedGroup && k < apiKeys.length; k++) {
       try {
         response = await requestGroqVision(apiKeys[k], messages);
         data = await response.json().catch(() => ({}));

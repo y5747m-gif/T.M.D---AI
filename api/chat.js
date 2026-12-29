@@ -14,6 +14,12 @@ const {
   getRotatedGroqApiKeys,
   canRetryGroqWithAnotherKey
 } = require("./_groq-keys");
+const {
+  getGroupBaseUrl,
+  getGroupChatModel,
+  getRotatedGroupApiKeys,
+  isGroupChatConfigured
+} = require("./_group");
 const skillsCatalog = require("../skills-catalog.js");
 const { searchWeb, buildSearchContext } = require("./_websearch");
 
@@ -1049,6 +1055,48 @@ async function callMiniMax(
 }
 
 
+async function callGroup(
+  apiKey,
+  model,
+  messages,
+  deviceMode = ""
+) {
+
+  const payload = {
+    model,
+    messages: [
+      {
+        role: "system",
+        content: SYSTEM_PROMPT
+      },
+      ...messages
+    ],
+    temperature: 0.35,
+    max_tokens: getMaxCompletionTokens(),
+    stream: false
+  };
+
+  if (deviceMode) {
+    payload.messages[0].content = DEVICE_MODES[deviceMode].systemPrompt;
+    payload.temperature = 0.2;
+    payload.max_tokens = DEVICE_MODES[deviceMode].maxCompletionTokens;
+  }
+
+  return fetchWithTimeout(
+    `${getGroupBaseUrl()}/chat/completions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify(payload)
+    }
+  );
+
+}
+
+
 function getProvider(
   model
 ) {
@@ -1068,9 +1116,15 @@ function callProvider(
   deviceMode
 ) {
 
-  return provider === "minimax"
-    ? callMiniMax(apiKey, model, messages)
-    : callGroq(apiKey, model, messages, deviceMode);
+  if (provider === "minimax") {
+    return callMiniMax(apiKey, model, messages);
+  }
+
+  if (provider === "group") {
+    return callGroup(apiKey, model, messages, deviceMode);
+  }
+
+  return callGroq(apiKey, model, messages, deviceMode);
 
 }
 
@@ -1113,21 +1167,21 @@ async function runProviderChain(
       }
 
       if (
-        provider === "groq" &&
+        (provider === "groq" || provider === "group") &&
         k < keys.length - 1 &&
         canRetryGroqWithAnotherKey(run.response, run.data)
       ) {
         console.warn(
-          `Groq key #${k + 1} failed (HTTP ${run.response?.status}). Trying the next configured Groq key.`
+          `${provider === "group" ? "Group API" : "Groq"} key #${k + 1} failed (HTTP ${run.response?.status}). Trying the next configured ${provider === "group" ? "Group API" : "Groq"} key.`
         );
         continue;
       }
 
       return run;
     } catch (networkError) {
-      if (provider === "groq" && k < keys.length - 1) {
+      if ((provider === "groq" || provider === "group") && k < keys.length - 1) {
         console.warn(
-          `Groq key #${k + 1} unreachable (${networkError?.name || "network"}). Trying the next configured Groq key.`
+          `${provider === "group" ? "Group API" : "Groq"} key #${k + 1} unreachable (${networkError?.name || "network"}). Trying the next configured ${provider === "group" ? "Group API" : "Groq"} key.`
         );
         continue;
       }
@@ -2019,7 +2073,7 @@ module.exports =
           ? [String(process.env.MINIMAX_API_KEY || "").trim()].filter(Boolean)
           : groqKeys;
 
-      if (!apiKeys.length) {
+      if (!apiKeys.length && !(provider === "groq" && isGroupChatConfigured())) {
         const isMiniMax =
           provider === "minimax";
 
@@ -2039,7 +2093,7 @@ module.exports =
               : "MISSING_GROQ_API_KEY",
             error: isMiniMax
               ? "مفتاح MiniMax غير موجود في Vercel. أضف MINIMAX_API_KEY ثم أعد النشر."
-              : "مفتاح Groq غير موجود في Vercel. أضف GROQ_API_KEY أو GROQ_API_KEY2 ثم أعد النشر."
+              : "مفتاح Groq غير موجود في Vercel. أضف GROQ_API_KEY أو GROQ_API_KEY2، أو فعّل بوابة Group API (GROUP_API_KEY + GROUP_API_BASE_URL + GROUP_API_MODEL)، ثم أعد النشر."
           }
         );
       }
@@ -2119,18 +2173,84 @@ module.exports =
       let data = {};
       let usedModel = "";
 
-      const primaryRun =
-        await runProviderChain(
-          provider,
-          apiKeys,
-          candidates,
-          providerMessages,
-          deviceMode
-        );
+      /*
+       * بوابة Group API (إن كانت مفعّلة بمفاتيحها في Vercel) تُجرَّب
+       * أولًا للدردشة النصية؛ عند أي فشل يعود الطلب فورًا لسلسلة
+       * Groq الحالية دون أن يتغير شيء في رد المستخدم.
+       */
+      let groupRun = null;
 
-      response = primaryRun.response;
-      data = primaryRun.data;
-      usedModel = primaryRun.usedModel;
+      if (
+        provider === "groq" &&
+        !hasImage &&
+        isGroupChatConfigured()
+      ) {
+
+        try {
+
+          groupRun =
+            await runProviderChain(
+              "group",
+              getRotatedGroupApiKeys(),
+              [getGroupChatModel()],
+              providerMessages,
+              deviceMode
+            );
+
+        } catch (groupError) {
+
+          console.warn(
+            "Group API unreachable (" +
+              (groupError?.name || "network") +
+              "). Falling back to Groq."
+          );
+
+          groupRun = null;
+
+        }
+
+      }
+
+      if (
+        groupRun &&
+        groupRun.response?.ok &&
+        !hasProviderBusinessError(
+          "group",
+          groupRun.data
+        )
+      ) {
+
+        provider = "group";
+        response = groupRun.response;
+        data = groupRun.data;
+        usedModel = groupRun.usedModel;
+
+      } else {
+
+        if (groupRun) {
+
+          console.warn(
+            "Group API failed (HTTP " +
+              groupRun.response?.status +
+              "). Falling back to Groq."
+          );
+
+        }
+
+        const primaryRun =
+          await runProviderChain(
+            provider,
+            apiKeys,
+            candidates,
+            providerMessages,
+            deviceMode
+          );
+
+        response = primaryRun.response;
+        data = primaryRun.data;
+        usedModel = primaryRun.usedModel;
+
+      }
 
 
       /*
