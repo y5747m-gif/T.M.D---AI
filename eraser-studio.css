@@ -15,7 +15,7 @@
 
 .card--eraser .card-icon-wrap,
 .plus-option--eraser .plus-option-icon {
-  background: rgba(201, 162, 39, 0.1);
+  background: rgba(25, 240, 195, 0.1);
 }
 
 .modal--eraser {
@@ -45,8 +45,8 @@
   --ers-line-strong: #443D2E;
   --ers-text: #F3F0E8;
   --ers-muted: #B0A896;
-  --ers-accent: #C9A227;
-  --ers-accent-ink: #E8C766;
+  --ers-accent: #19F0C3;
+  --ers-accent-ink: #7CFFB2;
   --ers-danger: #ff8a80;
   --ers-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
 }
@@ -60,9 +60,9 @@
 }
 
 .eraser-title-icon {
-  border: 1px solid rgba(201, 162, 39, 0.26);
+  border: 1px solid rgba(25, 240, 195, 0.26);
   border-radius: 12px;
-  background: rgba(201, 162, 39, 0.1);
+  background: rgba(25, 240, 195, 0.1);
 }
 
 .eraser-title-icon svg {

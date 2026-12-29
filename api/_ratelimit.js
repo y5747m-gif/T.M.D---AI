@@ -2,7 +2,7 @@
 
 /*
  * ============================================================
- * Aso AI (آسو إي آي) — Shared in-memory sliding-window limiter.
+ * ASO (آسو الأذرع الأخطبوطية) — Shared in-memory sliding-window limiter.
  *
  * ملاحظة مهمة: هذه الحماية ذاكرية (per serverless instance).
  * على Vercel تُعاد مع كل نسخة/تشغيل جديد، وهي طبقة أمان إضافية

@@ -1,7 +1,7 @@
 "use strict";
 
 /* ===========================================================================
-   Aso AI (آسو إي آي) — Smart Eraser Studio (أداة الإزالة الذكية)
+   ASO (آسو الأذرع الأخطبوطية) — Smart Eraser Studio (أداة الإزالة الذكية)
 
    A ChatGPT/Astra-styled object-removal workspace:
      • paint the area to remove with a soft brush (pointer + stylus pressure)

@@ -1,5 +1,5 @@
 /* =========================================================
-   Aso AI (آسو إي آي) — bundle-modals.css (ملف مولَّد — لا تحرّره يدويًا)
+   ASO (آسو الأذرع الأخطبوطية) — bundle-modals.css (ملف مولَّد — لا تحرّره يدويًا)
    مبني من: seedance-studio.css + eraser-studio.css + dedication.css + experience-2027.css
    أعد البناء عبر: npm run build:css
    ========================================================= */
@@ -1714,7 +1714,7 @@
 /* ===== END dedication.css ===== */
 
 /* ===== BEGIN experience-2027.css ===== */
-/* Aso AI · 2027 soft-aurora interface, planets, and low-cost welcome reveal. */
+/* ASO · 2027 soft-aurora interface, planets, and low-cost welcome reveal. */
 :root[data-theme="dark"] {
   --color-bg: #0A0A0A;
   --color-bg-secondary: #141414;

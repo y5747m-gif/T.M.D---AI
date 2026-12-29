@@ -22,10 +22,10 @@
 .dedication-letter {
   --letter-text: #FBFAF7;
   --letter-muted: #D9D5C9;
-  --letter-violet: #E8C766;
-  --letter-orchid: #C9A227;
-  --letter-gold: #E8C766;
-  --letter-cyan: #E8C766;
+  --letter-violet: #7CFFB2;
+  --letter-orchid: #19F0C3;
+  --letter-gold: #7CFFB2;
+  --letter-cyan: #7CFFB2;
   position: relative;
   width: min(100%, 640px);
   max-height: calc(100vh - 32px);
@@ -37,13 +37,13 @@
   outline: 0;
   color: var(--letter-text);
   background:
-    radial-gradient(circle at 50% -12%, rgba(201, 162, 39, 0.3), transparent 36%),
+    radial-gradient(circle at 50% -12%, rgba(25, 240, 195, 0.3), transparent 36%),
     radial-gradient(circle at 6% 52%, rgba(138, 109, 31, 0.2), transparent 42%),
     radial-gradient(circle at 96% 82%, rgba(232, 199, 102, 0.14), transparent 38%),
     linear-gradient(155deg, #141414 0%, #141414 50%, #0A0A0A 100%);
   box-shadow:
     0 34px 100px rgba(0, 0, 0, 0.68),
-    0 0 72px rgba(201, 162, 39, 0.24),
+    0 0 72px rgba(25, 240, 195, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   text-align: center;
   animation: dedication-letter-enter 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -125,7 +125,7 @@
 .dedication-close:hover {
   color: #fff;
   border-color: rgba(232, 199, 102, 0.52);
-  background: rgba(201, 162, 39, 0.22);
+  background: rgba(25, 240, 195, 0.22);
   transform: rotate(4deg);
 }
 
@@ -168,7 +168,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 14px rgba(201, 162, 39, 0.36));
+  filter: drop-shadow(0 0 14px rgba(25, 240, 195, 0.36));
 }
 
 .dedication-heart-line {
@@ -221,12 +221,12 @@
 .dedication-title span {
   color: var(--letter-violet);
   font-weight: 700;
-  text-shadow: 0 0 26px rgba(201, 162, 39, 0.35);
+  text-shadow: 0 0 26px rgba(25, 240, 195, 0.35);
 }
 
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .dedication-title span {
-    background: linear-gradient(105deg, #E8C766 0%, #E8C766 46%, #C9A227 78%, #E8C766 100%);
+    background: linear-gradient(105deg, #7CFFB2 0%, #7CFFB2 46%, #19F0C3 78%, #7CFFB2 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -416,9 +416,9 @@
   outline: 0;
   color: var(--letter-text);
   background:
-    radial-gradient(circle at 50% -10%, rgba(201, 162, 39, 0.28), transparent 48%),
+    radial-gradient(circle at 50% -10%, rgba(25, 240, 195, 0.28), transparent 48%),
     linear-gradient(155deg, #141414, #0A0A0A 74%);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 56px rgba(201, 162, 39, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 56px rgba(25, 240, 195, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   text-align: center;
   animation: dedication-letter-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -435,8 +435,8 @@
   border: 1px solid rgba(232, 199, 102, 0.28);
   border-radius: 18px;
   color: #F5EED9;
-  background: rgba(201, 162, 39, 0.12);
-  box-shadow: 0 0 30px rgba(201, 162, 39, 0.16);
+  background: rgba(25, 240, 195, 0.12);
+  box-shadow: 0 0 30px rgba(25, 240, 195, 0.16);
   font-size: 1.5rem;
 }
 
@@ -476,7 +476,7 @@
 }
 .dedication-password-wrap input:focus {
   border-color: rgba(245, 238, 217, 0.82);
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.18);
+  box-shadow: 0 0 0 3px rgba(25, 240, 195, 0.18);
 }
 .dedication-password-toggle {
   position: absolute;
@@ -486,7 +486,7 @@
   padding: 6px 8px;
   border: 0;
   border-radius: 8px;
-  color: #E8C766;
+  color: #7CFFB2;
   background: transparent;
   cursor: pointer;
   font: 700 0.75rem "IBM Plex Sans Arabic", "Tajawal", sans-serif;
@@ -509,8 +509,8 @@
   border: 1px solid rgba(245, 238, 217, 0.45);
   border-radius: 15px;
   color: #101010;
-  background: linear-gradient(105deg, #F5EED9, #E8C766 55%, #E8C766);
-  box-shadow: 0 8px 22px rgba(201, 162, 39, 0.2);
+  background: linear-gradient(105deg, #F5EED9, #7CFFB2 55%, #7CFFB2);
+  box-shadow: 0 8px 22px rgba(25, 240, 195, 0.2);
   cursor: pointer;
   font: 800 0.93rem "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   transition: transform 160ms ease, filter 160ms ease;
@@ -520,7 +520,7 @@
 .dedication-unlock:disabled { opacity: 0.65; cursor: wait; }
 .dedication-gate button:focus-visible,
 .dedication-gate input:focus-visible {
-  outline: 2px solid #E8C766;
+  outline: 2px solid #7CFFB2;
   outline-offset: 3px;
 }
 
@@ -538,7 +538,7 @@
   padding: 16px 18px 8px;
   border: 1px solid rgba(232, 199, 102, 0.16);
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(201, 162, 39, 0.09), rgba(232, 199, 102, 0.035));
+  background: linear-gradient(135deg, rgba(25, 240, 195, 0.09), rgba(232, 199, 102, 0.035));
   text-align: right;
   animation: dedication-letter-enter 360ms ease both;
 }
@@ -562,7 +562,7 @@
   height: 7px;
   flex: 0 0 7px;
   border-radius: 50%;
-  background: #E8C766;
+  background: #7CFFB2;
   box-shadow: 0 0 12px rgba(232, 199, 102, 0.68);
 }
 .family-letter-section p {

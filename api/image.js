@@ -2,10 +2,10 @@
 
 /*
  * ============================================================
- * Aso AI (آسو إي آي)
+ * ASO (آسو الأذرع الأخطبوطية)
  * Groq Vision API
  *
- * Aso AI (آسو إي آي) -> /api/image -> Groq Vision
+ * ASO (آسو الأذرع الأخطبوطية) -> /api/image -> Groq Vision
  *
  * لا يوجد OpenAI API Key
  * ============================================================
@@ -46,7 +46,7 @@ async function requestGroqVision(apiKey, messages) {
         messages,
         temperature: 0.3,
         max_completion_tokens:
-          Number(process.env.IMAGE_MAX_COMPLETION_TOKENS) || 2048,
+          Number(process.env.IMAGE_MAX_COMPLETION_TOKENS) || 8192,
         reasoning_effort: "none"
       })
     }
@@ -111,7 +111,7 @@ module.exports = async function handler(req, res) {
    */
 
   const rateLimitPerHour =
-    Number(process.env.IMAGE_MAX_REQUESTS_PER_HOUR) || 20;
+    Number(process.env.IMAGE_MAX_REQUESTS_PER_HOUR) || 10000;
 
   const rate = enforceRateLimit(
     req,
@@ -296,7 +296,7 @@ module.exports = async function handler(req, res) {
 
         content:
           `
-أنت Aso AI Vision (آسو إي آي)، مساعد متخصص في تحليل الصور.
+أنت ASO Vision (آسو الأذرع الأخطبوطية)، مساعد متخصص في تحليل الصور.
 
 تعليماتك:
 
@@ -503,7 +503,7 @@ module.exports = async function handler(req, res) {
      */
 
     console.error(
-      "Aso AI Vision (آسو إي آي) Error:",
+      "ASO Vision (آسو الأذرع الأخطبوطية) Error:",
       error
     );
 

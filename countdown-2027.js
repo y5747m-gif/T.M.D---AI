@@ -1,7 +1,7 @@
 "use strict";
 
 /* ===========================================================================
-   Aso AI · 2027 prologue
+   ASO · 2027 prologue
    A self-contained, code-only presentation. It has no external assets and no
    audio: a 19-node timeline travels from 2009 to 2027, the seal assembles,
    fireworks celebrate the arrival, and the chat app is released.
@@ -43,8 +43,8 @@
   ];
   const MILESTONE_YEARS = new Set(MILESTONES.map((item) => item.year));
 
-  const FIREWORK_COLORS = ["#f6e3b0", "#fff3cf", "#E8C766", "#C9A227", "#F2D98E", "#ffffff"];
-  const CONFETTI_COLORS = ["#f6e3b0", "#fff3cf", "#E8C766", "#C9A227", "#F2D98E", "#ffffff"];
+  const FIREWORK_COLORS = ["#f6e3b0", "#fff3cf", "#7CFFB2", "#19F0C3", "#F2D98E", "#ffffff"];
+  const CONFETTI_COLORS = ["#f6e3b0", "#fff3cf", "#7CFFB2", "#19F0C3", "#F2D98E", "#ffffff"];
   const MAX_PARTICLES = 1500;
   const MAX_CONFETTI = 110;
   const GRAVITY = 0.115;
@@ -354,7 +354,7 @@
         try {
           finishCallback();
         } catch (error) {
-          console.error("Aso AI 2027 prologue finish callback failed:", error);
+          console.error("ASO 2027 prologue finish callback failed:", error);
         }
       }
     }, delay);

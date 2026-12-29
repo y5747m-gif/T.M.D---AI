@@ -2,7 +2,7 @@ const { isOwner } = require("./_auth");
 const { applyCors } = require("./_cors");
 
 const DEFAULT_SETTINGS = {
-  siteName: "Aso AI (آسو إي آي)",
+  siteName: "ASO (آسو الأذرع الأخطبوطية)",
   siteDescription: "المساعد الذكي",
   developerName: "ياسين عمرو",
 

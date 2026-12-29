@@ -2,7 +2,7 @@
 
 /*
  * ============================================================
- * Aso AI (آسو إي آي) — CORS helper (same-origin + explicit allowlist).
+ * ASO (آسو الأذرع الأخطبوطية) — CORS helper (same-origin + explicit allowlist).
  *
  * لا نعيد `Access-Control-Allow-Origin: *` أبدًا: واجهات API هذه
  * محمية بمفاتيح الخادم ولا يجب أن تستهلكها مواقع خارجية.

@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Asu Octopus Arms — «الظلام البيولوجي» (Abyssal Bioluminescence) Theme
+   ASO Octopus Arms — «الظلام البيولوجي» (Abyssal Bioluminescence) Theme
    Overrides the legacy charcoal-and-gold tokens with a near-black + neon
    teal/green palette. Scoped under [data-brand="octopus"] on <html> so it
    layers cleanly over style.css without touching component logic.
@@ -22,7 +22,7 @@
   --color-secondary: #2BE8D6;
   --color-cyan: #2BE8D6;
   --color-magenta: #7CFFB2;
-  --color-gold: #FFC857;
+  --color-gold: #19F0C3;
 
   /* --- text --- */
   --color-text: #EAFBF7;
@@ -42,7 +42,7 @@
   --accent-cyan: #19F0C3;
   --accent-purple: #2BE8D6;
   --accent-magenta: #7CFFB2;
-  --accent-gold: #FFC857;
+  --accent-gold: #19F0C3;
   --accent-blue: #6FE9FF;
   --accent-grad: linear-gradient(135deg, #19F0C3 0%, #2BE8D6 58%, #7CFFB2 100%);
   --accent-grad-warm: linear-gradient(135deg, #2BE8D6 0%, #19F0C3 100%);
@@ -120,4 +120,20 @@
 :root[data-brand="octopus"] .brand-row-ar,
 :root[data-brand="octopus"] .brand-highlight--ar {
   font-family: "El Messiri", "IBM Plex Sans Arabic", serif;
+}
+
+/* ---- responsive hardening: one fluid size at every screen ---- */
+:root[data-brand="octopus"] {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-brand="octopus"] :is(img, svg, video, canvas, iframe) { max-width: 100%; }
+:root[data-brand="octopus"] :is(h1, h2, h3, p) { overflow-wrap: break-word; }
+@media (max-width: 640px) {
+  :root[data-brand="octopus"] .brand-row { gap: 8px; }
+  :root[data-brand="octopus"] .brand-row-text { font-size: 0.8rem; }
+  :root[data-brand="octopus"] .brand-row img,
+  :root[data-brand="octopus"] .premium-brand-mark { width: 32px; height: 32px; }
+  :root[data-brand="octopus"] .octo-lang { min-height: 40px; }
 }

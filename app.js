@@ -1,7 +1,7 @@
 "use strict";
 
 /* ===========================================================================
-   Aso AI (آسو إي آي) — Complete Application Script
+   ASO (آسو الأذرع الأخطبوطية) — Complete Application Script
    Architect, Developer & Designer: ياسين عمرو
    =========================================================================== */
 
@@ -57,8 +57,8 @@ const AI_MODES = {
     description: "يشغّل مسارين مستقلين للموضوع نفسه، ثم يعرض نتيجتين واضحتين لتختار النتيجة المرضية.",
     steps: ["محرك أول", "محرك ثانٍ", "اختيار النتيجة"],
     directive: "أنت في وضع المنافسة. عالج طلب المستخدم عبر نتيجتين مستقلتين بأسلوبين مختلفين، ثم اختم بملخص يساعد المستخدم على اختيار النتيجة الأنسب. لا تخلط النتيجتين، واجعل كل نتيجة كاملة ومنظمة.",
-    engineA: "أنت المحرك الأول في وضع المنافسة داخل Aso AI (آسو إي آي). قدّم نتيجة دقيقة ومنظمة ومحافظة على الموثوقية، مع نقاط واضحة وخلاصة عملية.",
-    engineB: "أنت المحرك الثاني في وضع المنافسة داخل Aso AI (آسو إي آي). قدّم نتيجة مستقلة من زاوية مختلفة وأكثر إبداعًا، مع ترتيب واضح وخلاصة قابلة للتنفيذ."
+    engineA: "أنت المحرك الأول في وضع المنافسة داخل ASO (آسو الأذرع الأخطبوطية). قدّم نتيجة دقيقة ومنظمة ومحافظة على الموثوقية، مع نقاط واضحة وخلاصة عملية.",
+    engineB: "أنت المحرك الثاني في وضع المنافسة داخل ASO (آسو الأذرع الأخطبوطية). قدّم نتيجة مستقلة من زاوية مختلفة وأكثر إبداعًا، مع ترتيب واضح وخلاصة قابلة للتنفيذ."
   },
   comparison: {
     title: "وضع المقارنة",
@@ -87,7 +87,7 @@ function normalizeAiMode(mode) {
 }
 
 /* ---------------------------------------------------------
-   مهارات Aso AI اليومية — الكتالوج المشترك skills-catalog.js
+   مهارات ASO اليومية — الكتالوج المشترك skills-catalog.js
    --------------------------------------------------------- */
 function getSkillsCatalog() {
   return (typeof window !== "undefined" && window.AsoSkills) || null;
@@ -258,17 +258,17 @@ const TMD_DAILY_MISSIONS = [
   {
     title: "حلّل قرارًا واحدًا بوضوح",
     description: "حوّل قرارًا مهنيًا أو شخصيًا إلى خيارات، معايير، وخطوة تالية عملية خلال خمس دقائق.",
-    prompt: "هذه مهمة Aso AI (آسو إي آي) اليومية: ساعدني في تحليل قرار واحد. اسألني أولًا عن القرار، ثم رتّب الخيارات والمعايير، واقترح خطوة تالية عملية ومختصرة."
+    prompt: "هذه مهمة ASO (آسو الأذرع الأخطبوطية) اليومية: ساعدني في تحليل قرار واحد. اسألني أولًا عن القرار، ثم رتّب الخيارات والمعايير، واقترح خطوة تالية عملية ومختصرة."
   },
   {
     title: "حوّل فكرة إلى خطة تنفيذ",
     description: "قسّم فكرة واحدة إلى أول ثلاث خطوات قابلة للإنجاز اليوم، مع ترتيب الأولويات.",
-    prompt: "هذه مهمة Aso AI (آسو إي آي) اليومية: حوّل فكرتي إلى خطة تنفيذ قصيرة. اسألني عن الفكرة، ثم أعطني أول ثلاث خطوات واقعية بترتيب الأولوية."
+    prompt: "هذه مهمة ASO (آسو الأذرع الأخطبوطية) اليومية: حوّل فكرتي إلى خطة تنفيذ قصيرة. اسألني عن الفكرة، ثم أعطني أول ثلاث خطوات واقعية بترتيب الأولوية."
   },
   {
     title: "ابنِ ملخصًا يحسم الأولويات",
     description: "اجمع المعلومات المتفرقة في ملخص واضح يبين ما يجب فعله الآن وما يمكن تأجيله.",
-    prompt: "هذه مهمة Aso AI (آسو إي آي) اليومية: ساعدني على ترتيب أولوياتي. اسألني عن مهامي، ثم أنشئ ملخصًا قصيرًا يحدد ما أنجزه الآن وما أؤجله ولماذا."
+    prompt: "هذه مهمة ASO (آسو الأذرع الأخطبوطية) اليومية: ساعدني على ترتيب أولوياتي. اسألني عن مهامي، ثم أنشئ ملخصًا قصيرًا يحدد ما أنجزه الآن وما أؤجله ولماذا."
   }
 ];
 
@@ -423,13 +423,13 @@ if (!VALID_MODELS.has(state.model)) {
    2. CREATOR & IDENTITY RESPONSES LIBRARY (ياسين عمرو)
    ========================================================= */
 const CREATOR_RESPONSES = [
-  `أنا **Aso AI (آسو إي آي)**، مساعد ذكاء اصطناعي فائق التطور. صمّمني وطوّرني وبرمجني **ياسين عمرو** بالكامل، لتقديم تجربة ذكية وسريعة واحترافية.`,
+  `أنا **ASO (آسو الأذرع الأخطبوطية)**، مساعد ذكاء اصطناعي فائق التطور. صمّمني وطوّرني وبرمجني **ياسين عمرو** بالكامل، لتقديم تجربة ذكية وسريعة واحترافية.`,
 
   `الفضل في وجودي وابتكاري يعود لمصمم ومطور الأداة **ياسين عمرو**؛ فقد صُمم كل جزء في هذا النظام بأحدث تقنيات الذكاء الاصطناعي.`,
 
   `صمّمني وطوّرني **ياسين عمرو**. قام ببرمجة نظامي وهندسة الواجهة التفاعلية ونظام المحادثة الذكي ليضمن تجربة استثنائية وسلسة.`,
 
-  `أنا ثمرة رؤية وإبداع **ياسين عمرو**، حيث اجتمع التصميم العصري الفاخر مع الذكاء الاصطناعي فائق السرعة في منصة **Aso AI (آسو إي آي)**.`,
+  `أنا ثمرة رؤية وإبداع **ياسين عمرو**، حيث اجتمع التصميم العصري الفاخر مع الذكاء الاصطناعي فائق السرعة في منصة **ASO (آسو الأذرع الأخطبوطية)**.`,
 
   `مصمم ومطور هذه الأداة هو **ياسين عمرو**، ويعود إليه تصميم الواجهات وبرمجة خوارزميات المحادثة وتحليل المستندات والصور.`,
 
@@ -443,7 +443,7 @@ const CREATOR_RESPONSES = [
 
   `تمت برمجتي وصياغة واجهتي بواسطة **ياسين عمرو**، بواجهة متجاوبة وفقاعة شفافة ذكية فوق النظام.`,
 
-  `أنا **Aso AI (آسو إي آي)**، ومصممي ومطوّري هو **ياسين عمرو**. إذا كان لديك أي استفسار أو مهمة، فأنا جاهز تماماً لمساعدتك.`
+  `أنا **ASO (آسو الأذرع الأخطبوطية)**، ومصممي ومطوّري هو **ياسين عمرو**. إذا كان لديك أي استفسار أو مهمة، فأنا جاهز تماماً لمساعدتك.`
 ];
 
 function getDynamicCreatorResponse() {
@@ -480,7 +480,7 @@ function isCreatorOrIdentityQuestion(text) {
 
 
 /* =========================================================
-   3. GOLD STARLIGHT ENGINE (لمعان نجوم Aso AI (آسو إي آي) الذهبي)
+   3. GOLD STARLIGHT ENGINE (لمعان نجوم ASO (آسو الأذرع الأخطبوطية) الذهبي)
    Layered parallax stars over pure charcoal, warm gold dust glow,
    4-point star flares, and rare golden shooting stars.
    ========================================================= */
@@ -1351,7 +1351,7 @@ function beginCountdownPrologue() {
   try {
     started = countdown.start({ onFinish: releaseWelcomeOverlay });
   } catch (error) {
-    console.error("Aso AI 2027 prologue failed to start:", error);
+    console.error("ASO 2027 prologue failed to start:", error);
     started = false;
   }
   if (started === false && !(typeof countdown.isRunning === "function" && countdown.isRunning())) {
@@ -1368,7 +1368,7 @@ function bootApp() {
     try {
       run();
     } catch (error) {
-      console.error(`Aso AI boot step "${label}" failed:`, error);
+      console.error(`ASO boot step "${label}" failed:`, error);
     }
   };
 
@@ -1662,7 +1662,7 @@ function bindEvents() {
     updateWebSearchToggle();
     showToast(
       state.webSearch
-        ? "تم تفعيل بحث الإنترنت — سيبحث Aso AI في الويب قبل الإجابة ويعطيك المصادر."
+        ? "تم تفعيل بحث الإنترنت — سيبحث ASO في الويب قبل الإجابة ويعطيك المصادر."
         : "تم إيقاف بحث الإنترنت."
     );
   });
@@ -1689,7 +1689,7 @@ function bindEvents() {
     }
   });
 
-  // مهارات Aso AI: مزامنة المهارة النشطة مع الواجهة عند اختيارها من نافذة المهارات
+  // مهارات ASO: مزامنة المهارة النشطة مع الواجهة عند اختيارها من نافذة المهارات
   document.addEventListener("aso:skill-applied", (event) => {
     const id = normalizeSkillId(event?.detail?.id);
     state.skill = id;
@@ -1698,7 +1698,7 @@ function bindEvents() {
     updateSkillChip();
     if (id && !event?.detail?.silent) {
       const skill = activeSkill();
-      if (skill) showToast(`مهارة «${skill.title}» جاهزة — اكتب طلبك وسيعمل Aso AI عليها.`, "info");
+      if (skill) showToast(`مهارة «${skill.title}» جاهزة — اكتب طلبك وسيعمل ASO عليها.`, "info");
     }
   });
 
@@ -1769,7 +1769,7 @@ function bindEvents() {
   // تثبيت المساعد العائم فوق كل التطبيقات (زر الشريط العلوي + الإعدادات + التلميح السريع)
   const pinFloatingAssistant = () => {
     if (state.floatingBubbleEnabled === false) {
-      showToast("فعّل خيار «إظهار فقاعة Aso AI (آسو إي آي)» من الإعدادات أولًا.");
+      showToast("فعّل خيار «إظهار فقاعة ASO (آسو الأذرع الأخطبوطية)» من الإعدادات أولًا.");
       return;
     }
     const api = window.__tmdFloatingAssistant;
@@ -2013,7 +2013,7 @@ function updateSkillChip() {
     safeRemoveItem(STORAGE_KEYS.skill);
     window.AsoSkillsHub?.clearActiveSkill?.();
     updateSkillChip();
-    showToast("أُلغيت المهارة النشطة — عاد Aso AI للمحادثة العادية.", "info");
+    showToast("أُلغيت المهارة النشطة — عاد ASO للمحادثة العادية.", "info");
   });
 }
 
@@ -2130,8 +2130,8 @@ function setFloatingBubbleEnabled(enabled) {
   }
 
   showToast(state.floatingBubbleEnabled
-    ? "تم إظهار فقاعة Aso AI (آسو إي آي)."
-    : "تم إخفاء فقاعة Aso AI (آسو إي آي). يمكنك إعادتها من الإعدادات.");
+    ? "تم إظهار فقاعة ASO (آسو الأذرع الأخطبوطية)."
+    : "تم إخفاء فقاعة ASO (آسو الأذرع الأخطبوطية). يمكنك إعادتها من الإعدادات.");
 }
 
 
@@ -2931,7 +2931,7 @@ async function sendMessage() {
         showToast("تم إيقاف المعالجة.");
       }
     } else {
-      console.warn("Aso AI (آسو إي آي) Message Error:", error?.message || error);
+      console.warn("ASO (آسو الأذرع الأخطبوطية) Message Error:", error?.message || error);
       const message = error?.message || "تعذر الاتصال بالذكاء الاصطناعي، حاول مرة أخرى.";
       showToast(message);
       addErrorMessage(
@@ -3112,7 +3112,7 @@ function renderMessage(message, index) {
     content.appendChild(fileBox);
   }
 
-  // Active skill badge (مهارة Aso AI المستخدمة في الرسالة)
+  // Active skill badge (مهارة ASO المستخدمة في الرسالة)
   if (message.skill) {
     const skillCatalog = getSkillsCatalog();
     const skill = skillCatalog ? skillCatalog.getSkill(message.skill) : null;
@@ -3641,13 +3641,13 @@ function exportCurrentChat() {
     return;
   }
 
-  let text = `# سجل محادثة Aso AI (آسو إي آي)\n`;
+  let text = `# سجل محادثة ASO (آسو الأذرع الأخطبوطية)\n`;
   text += `تاريخ التصدير: ${new Date().toLocaleString("ar-EG")}\n`;
   text += `تصميم الأداة: ياسين عمرو\n`;
   text += `---------------------------------------------------\n\n`;
 
   state.messages.forEach(m => {
-    const role = m.role === "user" ? "المستخدم" : "Aso AI (آسو إي آي)";
+    const role = m.role === "user" ? "المستخدم" : "ASO (آسو الأذرع الأخطبوطية)";
     text += `${role}:\n${m.content || ""}\n\n`;
   });
 
@@ -4184,5 +4184,5 @@ window.TMDAI = {
   updateSkillChip
 };
 
-console.log("Aso AI (آسو إي آي) loaded — ياسين عمرو");
+console.log("ASO (آسو الأذرع الأخطبوطية) loaded — ياسين عمرو");
 

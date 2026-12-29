@@ -11,7 +11,7 @@ function readRepoFile(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath), "utf8");
 }
 
-test("applies Aso AI and آسو إي آي branding over the cosmic purple starry theme", () => {
+test("applies ASO Octopus Arms branding over the biological-darkness abyss theme", () => {
   const indexHtml = readRepoFile("index.html");
   const styleCss = readRepoFile("style.css");
   const appJs = readRepoFile("app.js");
@@ -21,18 +21,18 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   const logoMonoSvg = readRepoFile("images/logo-mono.svg");
   const manifestJson = JSON.parse(readRepoFile("web.webmanifest"));
 
-  // Bilingual brand presence: Aso AI + آسو إي آي
-  assert.match(indexHtml, /Aso AI/);
-  assert.match(indexHtml, /آسو إي آي/);
+  // Bilingual brand presence: ASO Octopus Arms + آسو الأذرع الأخطبوطية
+  assert.match(indexHtml, /ASO Octopus Arms/);
+  assert.match(indexHtml, /آسو الأذرع الأخطبوطية/);
   assert.match(indexHtml, /cosmic-logo cosmic-logo--sm/);
   assert.match(indexHtml, /cosmic-logo cosmic-logo--hero/);
   assert.match(indexHtml, /data-preset="animated-stars"/);
   assert.doesNotMatch(indexHtml, /mythic-space-layer/i);
   assert.doesNotMatch(indexHtml, /T\.M\.D/);
 
-  // Charcoal & muted-gold tokens (zero Spartan crimson)
-  assert.match(styleCss, /--color-primary:\s*#C9A227/i);
-  assert.match(styleCss, /--color-secondary:\s*#E8C766/i);
+  // Biological Darkness tokens (zero Spartan crimson)
+  assert.match(styleCss, /--color-primary:\s*#19F0C3/i);
+  assert.match(styleCss, /--color-secondary:\s*#2BE8D6/i);
   assert.match(styleCss, /\.cosmic-logo--hero/);
   assert.match(styleCss, /\.cosmos-nebula/);
   assert.doesNotMatch(styleCss, /#ff5f6d|#e0554e|#bb3a3f|224,\s*85,\s*78|255,\s*95,\s*109/i);
@@ -40,12 +40,12 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   assert.match(appJs, /class StarfieldEngine/);
   assert.match(appJs, /tmd_user_bg_settings_v5/);
   assert.match(appJs, /preset:\s*"animated-stars"/);
-  assert.match(appJs, /Aso AI \(آسو إي آي\)/);
+  assert.match(appJs, /ASO \(آسو الأذرع الأخطبوطية\)/);
   assert.doesNotMatch(appJs, /mythicSigils/);
 
-  assert.match(chatApi, /اسمك الرسمي بالإنجليزية "Aso AI" وبالعربية "آسو إي آي"/);
+  assert.match(chatApi, /اسمك الرسمي بالإنجليزية "ASO" وبالعربية "آسو الأذرع الأخطبوطية"/);
 
-  assert.match(dedicationCss, /rgba\(201,\s*162,\s*39/);
+  assert.match(dedicationCss, /rgba\(25,\s*240,\s*195/);
   assert.match(dedicationCss, /\.dedication-constellation/);
   assert.doesNotMatch(dedicationCss, /255,\s*95,\s*109/);
 
@@ -53,8 +53,8 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   // مع بقاء هوية Aso AI / آسو إي آي في النصوص والعناوين و<title>.
   assert.doesNotMatch(faviconSvg, /<text\b/i, "favicon must be a pure shape without lettering");
   assert.match(faviconSvg, /<svg\b[^>]*viewBox="0 0 100 100"/);
-  assert.match(faviconSvg, /Prism-Star Mark/);
-  assert.match(faviconSvg, /#C9A227|#E8C766|#D9B45C/i);
+  assert.match(faviconSvg, /Octopus Mark/);
+  assert.match(faviconSvg, /#19F0C3|#7CFFB2/i);
   assert.doesNotMatch(logoMonoSvg, /<text\b/i, "mono mark must be a pure shape without lettering");
   assert.match(logoMonoSvg, /viewBox="0 0 100 100"/);
 
@@ -62,13 +62,13 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
   const logoLockupSvg = readRepoFile("images/logo-lockup.svg");
   assert.doesNotMatch(logoMarkSvg, /<text\b/i, "official mark must not contain a name or letters");
   assert.match(logoMarkSvg, /Prism-Star Mark/);
-  assert.match(indexHtml, /class="premium-brand-lockup" src="\/images\/logo-lockup\.svg"/);
-  assert.match(indexHtml, /id="aso-mark-prism"/);
-  assert.match(logoLockupSvg, /Aso<tspan[^>]*>AI<\/tspan>/);
-  assert.match(logoLockupSvg, /آسو إي آي/);
+  assert.match(indexHtml, /premium-brand-mark/);
+  assert.match(indexHtml, /octopus-mark\.svg/);
+  assert.match(logoLockupSvg, /ASO<tspan[^>]*>Octopus Arms<\/tspan>/);
+  assert.match(logoLockupSvg, /آسو الأذرع الأخطبوطية/);
 
-  assert.equal(manifestJson.name, "Aso AI — آسو إي آي");
-  assert.equal(manifestJson.theme_color, "#0A0A0A");
+  assert.equal(manifestJson.name, "ASO Octopus Arms — آسو الأذرع الأخطبوطية");
+  assert.equal(manifestJson.theme_color, "#0A2230");
 
   for (const rel of [
     "index.html",
@@ -94,8 +94,8 @@ test("applies Aso AI and آسو إي آي branding over the cosmic purple starry
 
   for (const rel of ["about.html", "faq.html", "privacy.html", "404.html", "assistant.html"]) {
     const content = readRepoFile(rel);
-    assert.match(content, /Aso AI|Aso\b/);
-    assert.match(content, /آسو إي آي/);
+    assert.match(content, /ASO Octopus Arms|ASO\b/);
+    assert.match(content, /آسو الأذرع الأخطبوطية/);
   }
 });
 

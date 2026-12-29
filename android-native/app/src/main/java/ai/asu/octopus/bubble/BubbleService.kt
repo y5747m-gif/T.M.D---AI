@@ -11,6 +11,8 @@ import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -65,6 +67,9 @@ class BubbleService : Service() {
         }
         view.layoutParams = params
         view.onTap = { controller.onBubbleTap() }
+        view.onFlingUp = {
+            if (controller.state.value.sessionActive) controller.stopAll() else controller.readScreenNow()
+        }
         view.onLongPress = { openPanel() }
         view.onPositionChanged = { nx, ny -> params.x = nx; params.y = ny; wm.updateViewLayout(view, params) }
         view.onSizeChanged = { size ->
@@ -140,6 +145,7 @@ class OctopusBubbleView(context: Context) : View(context) {
         set(value) { field = value; invalidate() }
 
     var onTap: (() -> Unit)? = null
+    var onFlingUp: (() -> Unit)? = null
     var onLongPress: (() -> Unit)? = null
     var onPositionChanged: ((Int, Int) -> Unit)? = null
     var onSizeChanged: ((Int) -> Unit)? = null
@@ -152,6 +158,7 @@ class OctopusBubbleView(context: Context) : View(context) {
     private var moved = false
     private var longPressed = false
     private var collapsed = false
+    private var downTimeMs = 0L
 
     private val collapseRunnable = Runnable {
         val lp = layoutParams as? WindowManager.LayoutParams ?: return@Runnable
@@ -207,6 +214,8 @@ class OctopusBubbleView(context: Context) : View(context) {
         val lp = layoutParams as? WindowManager.LayoutParams ?: return super.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                downTimeMs = event.eventTime
+                haptic()
                 downRawX = event.rawX; downRawY = event.rawY
                 startX = lp.x; startY = lp.y
                 moved = false; longPressed = false
@@ -237,15 +246,31 @@ class OctopusBubbleView(context: Context) : View(context) {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 handler.removeCallbacks(longPressRunnable)
-                if (!moved && !longPressed) {
-                    onTap?.invoke()
+                // Quick upward flick: read the screen aloud (or stop when busy)
+                val flingUp = moved && !longPressed &&
+                    event.eventTime - downTimeMs < 320 &&
+                    (downRawY - event.rawY) > 70 &&
+                    abs(downRawY - event.rawY) > abs(downRawX - event.rawX)
+                if (flingUp) {
+                    onFlingUp?.invoke()
+                } else {
+                    if (!moved && !longPressed) {
+                        onTap?.invoke()
+                    }
+                    if (moved) snapToEdge()
                 }
-                if (moved) snapToEdge()
                 handler.postDelayed(collapseRunnable, 4_000)
                 return true
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    private fun haptic() {
+        try {
+            val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+            vibrator.vibrate(VibrationEffect.createOneShot(18, VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (_: Exception) {}
     }
 
     override fun performClick(): Boolean {

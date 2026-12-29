@@ -113,7 +113,7 @@ test("drops client-supplied system messages before calling the provider", async 
   // الرسالة الأولى فقط تعليمات النظام من الخادم، والحقن اختفى تمامًا
   assert.equal(payload.messages.length, 2);
   assert.equal(payload.messages[0].role, "system");
-  assert.match(payload.messages[0].content, /Aso AI/);
+  assert.match(payload.messages[0].content, /ASO/);
   assert.equal(payload.messages[1].role, "user");
   const serialized = JSON.stringify(payload.messages);
   assert.ok(!serialized.includes("قرصان"), "client system message must be dropped");

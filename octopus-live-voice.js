@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Asu Octopus Arms — Live (direct) voice conversation
+   ASO Octopus Arms — Live (direct) voice conversation
    Adds a floating "Live" control. When active, the Web Speech API keeps the
    mic open continuously (Gemini-style) and recognized speech is streamed into
    the open chat as messages — the user speaks while the conversation stays open.
@@ -9,8 +9,8 @@
   "use strict";
 
   var LABELS = {
-    ar: { on: "مباشر", off: "مباشر", listening: "أسو يستمع... تحدث الآن", unsupported: "المتصفح لا يدعم الإدخال الصوتي المباشر" },
-    en: { on: "Live", off: "Live", listening: "Asu is listening... speak now", unsupported: "This browser doesn't support live voice input" }
+    ar: { on: "مباشر", off: "مباشر", listening: "آسو يستمع... تحدث الآن", unsupported: "المتصفح لا يدعم الإدخال الصوتي المباشر" },
+    en: { on: "Live", off: "Live", listening: "Aso is listening... speak now", unsupported: "This browser doesn't support live voice input" }
   };
   function curLang() {
     try { return localStorage.getItem("octo-lang") || document.documentElement.getAttribute("lang") || "ar"; }

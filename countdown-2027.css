@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Aso AI · 2027 prologue
+   ASO · 2027 prologue
    A cinematic, code-only presentation: 2009 → 2027, then fireworks and the
    app. Everything here is scoped to #countdownExperience so the chat UI keeps
    its own theme and typography.
@@ -11,9 +11,9 @@
   --cd-faint: #8C8472;
   --cd-gold: #e9d6a8;
   --cd-gold-bright: #fff0c8;
-  --cd-lilac: #E8C766;
+  --cd-lilac: #7CFFB2;
   --cd-ice: #D9C79A;
-  --cd-rose: #C9A227;
+  --cd-rose: #19F0C3;
   --cd-line: rgba(233, 214, 168, 0.16);
   position: fixed;
   inset: 0;
@@ -25,7 +25,7 @@
   padding: clamp(24px, 4vh, 52px) 22px clamp(88px, 11vh, 120px);
   color: var(--cd-text);
   background:
-    radial-gradient(ellipse 62% 46% at 50% 14%, rgba(201, 162, 39, 0.18), transparent 66%),
+    radial-gradient(ellipse 62% 46% at 50% 14%, rgba(25, 240, 195, 0.18), transparent 66%),
     radial-gradient(ellipse 58% 42% at 84% 78%, rgba(232, 199, 102, 0.09), transparent 70%),
     radial-gradient(ellipse 52% 40% at 12% 72%, rgba(138, 109, 31, 0.12), transparent 70%),
     linear-gradient(150deg, #0A0A0A 0%, #0A0A0A 46%, #141414 100%);
@@ -455,7 +455,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #C9A227 0%, #e9d6a8 58%, #fff1c9 100%);
+  background: linear-gradient(90deg, #19F0C3 0%, #e9d6a8 58%, #fff1c9 100%);
   transform: scaleX(0);
   transform-origin: left center;
   box-shadow: 0 0 14px rgba(233, 214, 168, 0.35);

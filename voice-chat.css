@@ -1,5 +1,5 @@
 /* ==========================================================
-   Aso AI (آسو إي آي) — «تحدث مع آسو» والمحادثة الصوتية
+   ASO (آسو الأذرع الأخطبوطية) — «تحدث مع آسو» والمحادثة الصوتية
    فحمي وذهبي من ألوان الموقع نفسها (style.css).
    ========================================================== */
 
@@ -175,7 +175,7 @@
   transform: scale(0.97);
 }
 
-/* Waiting for «يلا يا آسو» / “Okay Asu”: quiet heartbeat. */
+/* Waiting for «يلا يا آسو» / “Okay Aso”: quiet heartbeat. */
 .talk-button[data-state="wake"] .talk-button__glow {
   opacity: 0.55;
   animation: talk-breathe 3.2s ease-in-out infinite;

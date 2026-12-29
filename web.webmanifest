@@ -1,7 +1,7 @@
 {
-  "name": "Asu Octopus Arms — أسو الأذرع الأخطبوطية",
-  "short_name": "Asu Octopus Arms",
-  "description": "Asu Octopus Arms (أسو الأذرع الأخطبوطية) مساعد ذكاء اصطناعي عربي احترافي بتصميم «الظلام البيولوجي» — إضاءة فيروزية متوهجة، للمحادثة وتحليل الملفات والصور والفيديو.",
+  "name": "ASO Octopus Arms — آسو الأذرع الأخطبوطية",
+  "short_name": "ASO Octopus Arms",
+  "description": "ASO Octopus Arms (آسو الأذرع الأخطبوطية) مساعد ذكاء اصطناعي عربي احترافي بتصميم «الظلام البيولوجي» — إضاءة فيروزية متوهجة، للمحادثة وتحليل الملفات والصور والفيديو.",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
@@ -52,7 +52,7 @@
     {
       "name": "فتح المساعد العائم",
       "short_name": "المساعد",
-      "description": "افتح مساعد Aso AI (آسو إي آي) العائم مباشرة.",
+      "description": "افتح مساعد ASO (آسو الأذرع الأخطبوطية) العائم مباشرة.",
       "url": "/assistant.html?source=shortcut",
       "icons": [
         {

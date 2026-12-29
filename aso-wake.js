@@ -1,13 +1,13 @@
 "use strict";
 
 /* ==========================================================
-   Aso AI (آسو إي آي) — the wake phrase, shared by every surface
+   ASO (آسو الأذرع الأخطبوطية) — the wake phrase, shared by every surface
    - «يلا يا آسو» / «أوكي آسو» بالعربية وبأشكال ما يسمعه كروم فعلًا.
-   - "Yalla ya Asu" / "Okay Asu" بالإنجليزية (كتابة لاتينية).
+   - "Yalla ya Aso" / "Okay Aso" بالإنجليزية (كتابة لاتينية).
    - تعرف لغة الكلام ليتبعها التعرف على الكلام: عربي أو إنجليزي.
 
    Loaded before voice-chat.js on the site and inside the phone app, so the
-   floating bubble and the chat room agree on what "Yalla ya Asu" means.
+   floating bubble and the chat room agree on what "Yalla ya Aso" means.
    ========================================================== */
 
 (function (root, factory) {
@@ -31,7 +31,7 @@
   /* The spellings come from what Chrome really returned for these phrases:
      «يلا يا اسو», «يلا يا اوسو», «اوكي اسو», «اوكي هي اسو» and, for an English
      "Okay Aso", «اوكي ياسو» and «اوكي يا سو». English speech often comes back
-     in Latin script — "Yalla ya Asu", "Okay Asu", "ok aso" — so both scripts
+     in Latin script — "Yalla ya Aso", "Okay Aso", "ok aso" — so both scripts
      are matched in the same pass. */
   const CALL = "(?:يا?ل+(?:ا+|ه)|يا الله|هيا|او ?ك(?:ي+ه?|اي)?|yall?ah?|yalla|yala|ok(?:ay|ey)?|hey)";
   const NAME = "(?:(?:هي|يه|ها) )?(?:يا ?(?:او|ا|و)?سو+|(?:او|ا)سو+|(?:ya )?as[ou]+|aso)";
@@ -91,7 +91,7 @@
   }
 
   function phraseLabel(lang) {
-    return lang === ENGLISH ? "“Yalla ya Asu” or “Okay Asu”" : "«يلا يا آسو» أو «أوكي آسو»";
+    return lang === ENGLISH ? "“Yalla ya Aso” or “Okay Aso”" : "«يلا يا آسو» أو «أوكي آسو»";
   }
 
   return {

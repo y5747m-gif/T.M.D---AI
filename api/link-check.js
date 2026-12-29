@@ -1,7 +1,7 @@
 "use strict";
 
 /* =========================================================
-   Aso AI (آسو إي آي) — /api/link-check
+   ASO (آسو الأذرع الأخطبوطية) — /api/link-check
    فحص حيّ للرابط: هل يفتح فعلاً؟
    حماية SSRF: يمنع الروابط الداخلية (localhost / شبكات خاصة /
    عناوين IP داخلية) ولا يُرسل إلا لخوادم عامة على http/https.
@@ -209,7 +209,7 @@ module.exports = async function handler(req, res) {
     return sendJSON(res, 405, { ok: false, code: "METHOD_NOT_ALLOWED", error: "Method Not Allowed" });
   }
 
-  const rate = enforceRateLimit(req, { name: "link-check", limit: 40, windowMs: 60 * 60 * 1000 });
+  const rate = enforceRateLimit(req, { name: "link-check", limit: Math.max(1, Number(process.env.LINKCHECK_MAX_REQUESTS_PER_HOUR) || 10000), windowMs: 60 * 60 * 1000 });
   if (!rate.ok) {
     res.setHeader("Retry-After", String(rate.retryAfterSeconds));
     return sendJSON(res, 429, {
@@ -243,7 +243,7 @@ module.exports = async function handler(req, res) {
       error: result.error
     });
   } catch (error) {
-    console.error("Aso AI /api/link-check error", error);
+    console.error("ASO /api/link-check error", error);
     return sendJSON(res, 500, { ok: false, code: "SERVER_ERROR", error: "حدث خطأ أثناء فحص الرابط." });
   }
 };

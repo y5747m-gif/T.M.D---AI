@@ -1,7 +1,7 @@
 "use strict";
 
 /* ===========================================================================
-   Aso AI (آسو إي آي) — Smart Eraser gateway (object removal / inpainting)
+   ASO (آسو الأذرع الأخطبوطية) — Smart Eraser gateway (object removal / inpainting)
 
    The browser paints a mask over the area that must disappear and posts the
    image + mask here. This function keeps every provider key on the server and
@@ -92,7 +92,7 @@ function getClientKey(req) {
 }
 
 function enforceLimit(req) {
-  const limit = Math.max(1, Math.min(60, Number(process.env.ERASER_MAX_REQUESTS_PER_HOUR || process.env.ERASER_MAX_PER_HOUR || 20) || 20));
+  const limit = Math.max(1, Math.min(100000, Number(process.env.ERASER_MAX_REQUESTS_PER_HOUR || process.env.ERASER_MAX_PER_HOUR || 10000) || 10000));
   const now = Date.now();
   const windowMs = 60 * 60 * 1000;
   const key = getClientKey(req);

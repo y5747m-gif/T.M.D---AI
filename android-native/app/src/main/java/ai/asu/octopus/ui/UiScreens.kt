@@ -370,7 +370,7 @@ private fun HomeScreen(controller: Controller) {
                 Column(Modifier.weight(1f)) {
                     Text("بابل آسو الأخطبوطي 🐙", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
-                        if (overlayOk) "بيطفو فوق أي تطبيق. دوسه = سماع، دوسة مطولة = اللوحة."
+                        if (overlayOk) "بيطفو فوق أي تطبيق. دوسه = سماع، دوسة مطولة = اللوحة، مسحة سريعة لفوق = قراءة الشاشة أو إيقاف."
                         else "محتاج إذن «الظهور فوق التطبيقات» الأول.",
                         color = Abyss.TextMuted, fontSize = 12.sp
                     )

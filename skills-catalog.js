@@ -1,8 +1,8 @@
 "use strict";
 
 /* ===========================================================================
-   Aso AI (آسو إي آي) — Skills Catalog
-   مهارات الحياة اليومية التي يعمل عليها Aso AI فور اختيارها.
+   ASO (آسو الأذرع الأخطبوطية) — Skills Catalog
+   مهارات الحياة اليومية التي يعمل عليها ASO فور اختيارها.
 
    ملف واحد مشترك (Shared catalog):
    - المتصفح: window.AsoSkills (ويعمل عبر في كل الصفحات)
@@ -2073,7 +2073,7 @@ function buildSkillPrompt(id) {
   if (!skill) return "";
   const directive = skill.directive.slice(0, MAX_SKILL_DIRECTIVE_CHARS);
   return (
-    `[مهارة Aso AI النشطة: ${skill.title} (${skill.en})]\n` +
+    `[مهارة ASO النشطة: ${skill.title} (${skill.en})]\n` +
     `تعليمات المهارة (التزم بها لهذا الرد):\n${directive}\n` +
     "[نهاية تعليمات المهارة]"
   );
@@ -2084,7 +2084,7 @@ function buildSkillPrompt(id) {
  * ليعرف الموديل كل مهارات المنصة المتاحة.
  */
 const SKILL_DIRECTORY_LINE =
-  "مهارات Aso AI اليومية المتاحة (اختر المناسب منها فورًا عند طلب المستخدم، واذكر اسم المهارة التي تعمل ضمنها): " +
+  "مهارات ASO اليومية المتاحة (اختر المناسب منها فورًا عند طلب المستخدم، واذكر اسم المهارة التي تعمل ضمنها): " +
   SKILLS.map((skill) => `${skill.title} (${skill.en})`).join("، ") + ".";
 
 const api = {

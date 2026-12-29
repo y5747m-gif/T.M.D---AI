@@ -417,7 +417,10 @@ class CommandExecutor(
             ?: (metrics.widthPixels / 2f to metrics.heightPixels / 2f)
         val distY = metrics.heightPixels * 0.55f
         val distX = metrics.widthPixels * 0.55f
-        val ok = when (direction) {
+        // Prefer the scrollable node's own action (exact in lists/WebViews);
+        // fall back to a finger-like swipe for games/custom-drawn UI.
+        val nodeOk = svc.scrollByAction(direction)
+        val ok = nodeOk || when (direction) {
             ScrollDirection.DOWN -> Gestures.swipe(svc, cx, cy, cx, cy - distY)
             ScrollDirection.UP -> Gestures.swipe(svc, cx, cy, cx, cy + distY)
             ScrollDirection.LEFT -> Gestures.swipe(svc, cx, cy, cx - distX, cy)
