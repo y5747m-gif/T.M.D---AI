@@ -1629,3 +1629,53 @@ html:has(.tmd-assistant-page.tmd-android-overlay) {
 
 .tmd-msg--ai > div { line-height: 1.85; overflow-wrap: anywhere; }
 .tmd-rich-heading { display: block; margin: .7em 0 .25em; font-size: 1.05em; }
+
+/* ============ مؤشر الوكيل الضوئي (ASO Agent Cursor) ============ */
+.tmd-agent-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(25, 240, 195, 0.95) 0%, rgba(25, 240, 195, 0.45) 45%, rgba(25, 240, 195, 0) 72%);
+  box-shadow: 0 0 14px rgba(25, 240, 195, 0.8), 0 0 3px rgba(25, 240, 195, 0.9);
+  pointer-events: none;
+  z-index: 2147483000;
+  opacity: 0;
+  transform: translate(-100px, -100px);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  will-change: transform;
+}
+.tmd-agent-cursor::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #E8FFF6;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+.tmd-agent-cursor.is-on { opacity: 1; }
+.tmd-agent-cursor.is-pulse { animation: tmdCursorPulse 0.45s ease-out; }
+@keyframes tmdCursorPulse {
+  0% { scale: 1.7; }
+  100% { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tmd-agent-cursor { transition: none; }
+  .tmd-agent-cursor.is-pulse { animation: none; }
+}
+
+/* ============ حركة إطلاق الفقاعة (ASO icon launch) ============ */
+.tmd-fab.is-launching {
+  animation: tmdFabLaunch 0.68s cubic-bezier(0.5, 0, 0.15, 1);
+}
+@keyframes tmdFabLaunch {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  35% { transform: translateY(-14px) rotate(180deg) scale(1.12); }
+  100% { transform: translateY(46vh) rotate(360deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tmd-fab.is-launching { animation: none; }
+}

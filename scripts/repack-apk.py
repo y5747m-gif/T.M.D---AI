@@ -2,16 +2,18 @@
 """ASO — inject the current web assets into the existing APKs and re-sign (v2).
 
 The phone APKs are plain WebView shells: their whole UI lives in
-assets/*. Injecting fresh repo files + same-length binary colour swaps
-(gold -> abyss teal in compiled res/arsc) and re-signing with APK
-Signature Scheme v2 keeps the apps installable without an Android SDK.
+assets/*. Injecting fresh repo files + same-length binary patches
+(gold -> abyss teal colours, octopus launcher vectors, manifest
+version bump) and re-signing with APK Signature Scheme v2 keeps the
+apps installable without an Android SDK.
 
 Usage:
   python3 scripts/repack-apk.py [apk ...]     (defaults: Aso-AI.apk Aso-AI-Control.apk)
 
 Key/cert (signing/): regenerate once with scripts/generate-signing-key.py
-if missing. Signing always uses RSA PKCS#1 v1.5 + SHA-256 (alg 0x0103).
-The script self-verifies digest + signature after writing.
+if missing (it reuses an existing key). Signing uses RSA PKCS#1 v1.5 +
+SHA-256 (alg 0x103). The script self-verifies digest + signature after
+writing, using an independent section-streaming verifier.
 """
 import hashlib
 import io
@@ -23,6 +25,10 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEY_PATH = ROOT / "signing" / "aso-signing-key.pem"
 CERT_PATH = ROOT / "signing" / "aso-signing-cert.der"
+
+VERSION_CODE = 10
+VERSION_NAME = "2.5.1"
+OLD_VERSION_NAME = "2.4.0"
 
 # repo file -> assets/ entry inside the APK
 INJECTIONS = {
@@ -43,6 +49,24 @@ COLOR_SWAPS = {
     "#D7B67C": "#2BE8D6", "#F6E3AE": "#B8FFE4",
 }
 
+# Launcher vector pathData swaps (same byte length; padded with spaces,
+# which the Android path parser ignores): gold star -> octopus glyph.
+VECTOR_SWAPS = {
+    "res/Qr.xml": (
+        "M54,34.2L58.33,49.67L73.8,54L58.33,58.33L54,73.8L49.67,58.33L34.2,54L49.67,49.67Z",
+        "M28,60A26,26 0 0 1 80,60L74,76 68,64 62,78 54,66 46,78 40,64 34,76Z",
+    ),
+    "res/NQ.xml": (
+        "M36,15.6L40.42,31.58L56.4,36L40.42,40.42L36,56.4L31.58,40.42L15.6,36L31.58,31.58Z",
+        "M19,40A17,17 0 0 1 53,40L49,51 45,43 41,52 36,44 31,52 27,43 23,51Z",
+    ),
+    "res/vO.xml": (
+        "M12,4.5C12.7,8.8 15.2,11.3 19.5,12C15.2,12.7 12.7,15.2 12,19.5"
+        "C11.3,15.2 8.8,12.7 4.5,12C8.8,11.3 11.3,8.8 12,4.5Z",
+        "M5,13A7,7 0 0 1 19,13L17,19 14,14 12,19 10,14 7,19Z",
+    ),
+}
+
 SIG_ALG = 0x0103  # RSASSA-PKCS1-v1_5 with SHA-256
 V2_PAIR_ID = 0x7109871A
 CHUNK = 1024 * 1024
@@ -60,19 +84,106 @@ def lp_seq(items) -> bytes:
     return lp(b"".join(lp(i) for i in items))
 
 
-def content_digest(data: bytes) -> bytes:
-    chunk_digests = []
-    for i in range(0, len(data), CHUNK):
-        chunk = data[i:i + CHUNK]
-        chunk_digests.append(
-            hashlib.sha256(b"\xa5" + struct.pack("<I", len(chunk)) + chunk).digest())
-    h = hashlib.sha256()
-    h.update(b"\x5a" + struct.pack("<I", len(chunk_digests)))
-    for d in chunk_digests:
-        h.update(d)
-    return h.digest()
+# ---------------- binary manifest patching ----------------
+def _pool_strings(data):
+    """Return (strings, utf8_flag) of the first string-pool chunk."""
+    off = 8
+    while off + 8 <= len(data):
+        ctype, _hsize, size = struct.unpack_from("<HHI", data, off)
+        if ctype == 1 and size >= 28:
+            scount, _sc, flags, strings_start, _ss = struct.unpack_from(
+                "<IIIII", data, off + 8)
+            utf8 = bool(flags & 0x100)
+            offsets = [struct.unpack_from("<I", data, off + 28 + 4 * i)[0]
+                       for i in range(scount)]
+            base = off + strings_start
+            out = []
+            for so in offsets:
+                p = base + so
+                if utf8:
+                    def u8(p):
+                        n = data[p]
+                        return (n, p + 1) if n < 0x80 else (((n & 0x7F) << 8) | data[p + 1], p + 2)
+                    _, p = u8(p)
+                    blen, p = u8(p)
+                    out.append(data[p:p + blen].decode("utf-8", "ignore"))
+                else:
+                    n = struct.unpack_from("<H", data, p)[0]
+                    p += 2
+                    if n & 0x8000:
+                        n = ((n & 0x7FFF) << 16) | struct.unpack_from("<H", data, p)[0]
+                        p += 2
+                    out.append(data[p:p + 2 * n].decode("utf-16-le", "ignore"))
+            return out, utf8
+        if size == 0:
+            break
+        off += size
+    return [], True
 
 
+def patch_manifest(data: bytes) -> bytes:
+    """Bump versionCode/versionName in the binary manifest (same length)."""
+    pool, _utf8 = _pool_strings(data)
+    assert "versionCode" in pool and "manifest" in pool, "manifest pool unexpected"
+
+    out = bytearray(data)
+    patched_code = False
+    off = 8
+    while off + 8 <= len(data):
+        ctype, _hsize, size = struct.unpack_from("<HHI", data, off)
+        if ctype == 258:  # RES_XML_START_ELEMENT_TYPE
+            name_idx, = struct.unpack_from("<I", data, off + 20)
+            attr_start, attr_size, attr_count = struct.unpack_from("<HHH", data, off + 24)
+            if pool[name_idx] == "manifest":
+                abase = off + 16 + attr_start
+                for i in range(attr_count):
+                    aoff = abase + i * attr_size
+                    _ns, nm = struct.unpack_from("<II", data, aoff)
+                    if pool[nm] == "versionCode":
+                        _ts, _r0, dtype = struct.unpack_from("<HBB", data, aoff + 12)
+                        assert dtype == 0x10, "versionCode is not a typed int"
+                        struct.pack_into("<I", out, aoff + 16, VERSION_CODE)
+                        patched_code = True
+        if size == 0:
+            break
+        off += size
+    assert patched_code, "versionCode attribute not patched"
+
+    hits = 0
+    for enc in ("utf-8", "utf-16-le"):
+        old = OLD_VERSION_NAME.encode(enc)
+        new = VERSION_NAME.encode(enc)
+        if len(old) != len(new):
+            continue
+        c = bytes(out).count(old)
+        if c:
+            out = bytearray(bytes(out).replace(old, new))
+            hits += c
+        else:
+            # already bumped by an earlier run: re-running must stay safe
+            hits += bytes(out).count(new)
+    assert hits == 1, f"versionName replacements: {hits}"
+    print(f"  manifest bumped -> versionCode {VERSION_CODE}, versionName {VERSION_NAME}")
+    return bytes(out)
+
+
+def patch_vector(entry_name: str, data: bytes) -> bytes:
+    old, new = VECTOR_SWAPS[entry_name]
+    old_b = old.encode()
+    assert len(new) <= len(old), f"{entry_name}: new path longer than slot"
+    cnt = data.count(old_b)
+    if cnt == 0:
+        # already replaced by an earlier run: re-running must stay safe
+        assert new.encode() in data, f"{entry_name}: neither star nor octopus path found"
+        print(f"  launcher vector already octopus in {entry_name}")
+        return data
+    assert cnt == 1, f"{entry_name}: star path found {cnt} times"
+    padded = new + " " * (len(old) - len(new))
+    print(f"  launcher vector -> octopus in {entry_name}")
+    return data.replace(old_b, padded.encode())
+
+
+# ---------------- zip rebuild ----------------
 def build_unsigned(apk_path: pathlib.Path) -> bytes:
     src = zipfile.ZipFile(apk_path)
     buf = io.BytesIO()
@@ -82,6 +193,10 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
         data = injected.get(info.filename, src.read(info.filename))
         if info.filename in injected:
             print(f"  injected {info.filename} ({len(data)} bytes)")
+        if info.filename == "AndroidManifest.xml":
+            data = patch_manifest(data)
+        if info.filename in VECTOR_SWAPS:
+            data = patch_vector(info.filename, data)
         if info.filename.startswith("res/") or info.filename == "resources.arsc":
             for gold, teal in COLOR_SWAPS.items():
                 n = data.count(argb(gold))
@@ -93,10 +208,43 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
         zi.external_attr = info.external_attr
         zi.internal_attr = info.internal_attr
         zi.create_system = info.create_system
+        zi.create_version = info.create_version
+        zi.extract_version = info.extract_version
+        zi.comment = info.comment
         out.writestr(zi, data)
     out.close()
     src.close()
     return buf.getvalue()
+
+
+# ---------------- v2 signing ----------------
+def content_digest_streaming(segments) -> bytes:
+    """Content digest over a stream of byte segments (1 MiB chunking
+    across segment boundaries, exactly like the platform verifier)."""
+    chunk_digests = []
+    current = bytearray()
+    for seg in segments:
+        view = memoryview(seg)
+        while view:
+            take = min(CHUNK - len(current), len(view))
+            current += view[:take]
+            view = view[take:]
+            if len(current) == CHUNK:
+                chunk_digests.append(hashlib.sha256(
+                    b"\xa5" + struct.pack("<I", len(current)) + bytes(current)).digest())
+                current = bytearray()
+    if current or not chunk_digests:
+        chunk_digests.append(hashlib.sha256(
+            b"\xa5" + struct.pack("<I", len(current)) + bytes(current)).digest())
+    h = hashlib.sha256()
+    h.update(b"\x5a" + struct.pack("<I", len(chunk_digests)))
+    for d in chunk_digests:
+        h.update(d)
+    return h.digest()
+
+
+def content_digest(data: bytes) -> bytes:
+    return content_digest_streaming([data])
 
 
 def sign_v2(unsigned: bytes, private_key, cert_der: bytes) -> bytes:
@@ -129,89 +277,95 @@ def insert_block(unsigned: bytes, block: bytes) -> bytes:
     return bytes(final)
 
 
+# ---------------- independent verification (AOSP-style) ----------------
 def verify(final: bytes) -> None:
     from cryptography import x509
+    from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import padding
-    from cryptography.exceptions import InvalidSignature
 
-    magic = b"APK Sig Block 42"
-    magic_pos = final.rfind(magic)
-    assert magic_pos > 0, "signing block magic not found"
-    block_end = magic_pos + len(magic)
+    eocd_pos = final.rfind(b"PK\x05\x06")
+    assert eocd_pos > 0, "EOCD not found"
+    cd_size, = struct.unpack_from("<I", final, eocd_pos + 12)
+    cd_offset, = struct.unpack_from("<I", final, eocd_pos + 16)
+
+    magic_pos = cd_offset - 16
+    assert final[magic_pos:magic_pos + 16] == b"APK Sig Block 42", "signing magic missing"
     size2, = struct.unpack_from("<Q", final, magic_pos - 8)
-    block_start = block_end - (size2 + 8)
+    block_size = size2 + 8
+    block_start = cd_offset - block_size
     size1, = struct.unpack_from("<Q", final, block_start)
     assert size1 == size2, "signing block size fields mismatch"
-    assert struct.unpack_from("<Q", final, block_start)[0] + 8 == block_end - block_start
 
-    # parse the v2 pair
+    # --- content digest over sections (prefix + CD + patched EOCD tail) ---
+    eocd = bytearray(final[eocd_pos:])
+    struct.pack_into("<I", eocd, 16, cd_offset - block_size)
+    expected = content_digest_streaming([
+        final[:block_start],
+        final[cd_offset:cd_offset + cd_size],
+        bytes(eocd),
+    ])
+
+    # --- parse pairs ---
     pos = block_start + 8
-    pair_len, pair_id = struct.unpack_from("<QI", final, pos)
-    assert pair_id == V2_PAIR_ID, f"unexpected pair id {pair_id:#x}"
-    vpos = pos + 12
-    vend = vpos + pair_len - 4
+    pairs_end = magic_pos - 8
+    v2_value = None
+    while pos < pairs_end:
+        pair_len, pair_id = struct.unpack_from("<QI", final, pos)
+        if pair_id == V2_PAIR_ID:
+            v2_value = final[pos + 12:pos + 8 + pair_len]
+        pos += 8 + pair_len
+    assert v2_value is not None, "v2 pair not found"
 
-    def read_lp(p):
-        n, = struct.unpack_from("<I", final, p)
-        return final[p + 4:p + 4 + n], p + 4 + n
-
-    signed_data, vpos = read_lp(vpos)
-    signatures_block, vpos = read_lp(vpos)
-    _, vpos = read_lp(vpos)
-    assert vpos == vend, "v2 value parse overrun"
+    def read_lp(blob, p):
+        n, = struct.unpack_from("<I", blob, p)
+        return blob[p + 4:p + 4 + n], p + 4 + n
 
     def parse_seq(blob):
-        # blob is the content of an LP-wrapped sequence: concat of LP items
-        items = []
-        p = 0
-        while p < len(blob):
-            n, = struct.unpack_from("<I", blob, p)
-            items.append(blob[p + 4:p + 4 + n])
-            p += 4 + n
+        items, q = [], 0
+        while q < len(blob):
+            n, = struct.unpack_from("<I", blob, q)
+            items.append(blob[q + 4:q + 4 + n])
+            q += 4 + n
         return items
 
-    # strip block + fix EOCD offset -> unsigned equivalent, recompute digest
-    stripped = bytearray(final[:block_start] + final[block_end:])
-    eocd_pos = bytes(stripped).rfind(b"PK\x05\x06")
-    cd_off, = struct.unpack_from("<I", stripped, eocd_pos + 16)
-    struct.pack_into("<I", stripped, eocd_pos + 16, cd_off - (block_end - block_start))
-    expected = content_digest(bytes(stripped))
+    signed_data, vp = read_lp(v2_value, 0)
+    signatures_wrap, vp = read_lp(v2_value, vp)
+    _pubkeys, vp = read_lp(v2_value, vp)
+    assert vp == len(v2_value), "v2 value parse overrun"
 
-    # digests section
-    p = 0
+    digests_blob, sp = read_lp(signed_data, 0)
+    certs_blob, sp = read_lp(signed_data, sp)
+    _attrs_blob, sp = read_lp(signed_data, sp)
 
-    def blob_lp(bts, p):
-        n, = struct.unpack_from("<I", bts, p)
-        return bts[p + 4:p + 4 + n], p + 4 + n
-
-    digests_blob, p = blob_lp(signed_data, p)
-    certs_blob, p = blob_lp(signed_data, p)
     digest_entries = parse_seq(digests_blob)
     assert len(digest_entries) == 1
     alg_id, = struct.unpack_from("<I", digest_entries[0], 0)
-    assert alg_id == SIG_ALG
-    stored_digest = digest_entries[0][8:]
-    assert stored_digest == expected, "content digest mismatch"
+    assert alg_id == SIG_ALG, f"digest alg {alg_id:#x}"
+    stored_digest, = struct.unpack_from("<I", digest_entries[0], 4)
+    assert struct.unpack_from("<I", digest_entries[0], 4)[0] == len(expected)
+    assert digest_entries[0][8:] == expected, "content digest mismatch"
 
     certs = parse_seq(certs_blob)
     assert len(certs) == 1
     cert = x509.load_der_x509_certificate(certs[0])
     pub = cert.public_key()
-    assert pub.public_numbers().n == _load_key().public_key().public_numbers().n, \
+    key = _load_key()
+    assert pub.public_numbers().n == key.public_key().public_numbers().n, \
         "cert does not match signing key"
 
-    signatures_seq, _ = blob_lp(signatures_block, 0)
-    sig_entries = parse_seq(signatures_seq)
+    sig_seq, _ = read_lp(signatures_wrap, 0)
+    sig_entries = parse_seq(sig_seq)
     assert len(sig_entries) == 1
     sig_alg, = struct.unpack_from("<I", sig_entries[0], 0)
-    assert sig_alg == SIG_ALG
+    assert sig_alg == SIG_ALG, f"signature alg {sig_alg:#x}"
     signature = sig_entries[0][8:]
     try:
         pub.verify(signature, signed_data, padding.PKCS1v15(), hashes.SHA256())
     except InvalidSignature:
         raise AssertionError("RSA signature verification FAILED")
-    print("  VERIFY OK: digest + RSA-SHA256 signature + cert/key match")
+    print(f"  VERIFY OK: digest + RSA-SHA256 signature + cert/key match "
+          f"(cert {cert.not_valid_before_utc.date()} -> {cert.not_valid_after_utc.date()})")
 
 
 def _load_key():

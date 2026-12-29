@@ -21,8 +21,8 @@ android {
         applicationId = "ai.tmd.assistant"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.4.0"
+        versionCode = 10
+        versionName = "2.5.1"
     }
 
     // نسختان بالمعرّف والتوقيع نفسهما، فتُثبَّت إحداهما فوق الأخرى دون فقد شيء:

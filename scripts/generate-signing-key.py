@@ -20,7 +20,13 @@ OUT = ROOT / "signing"
 
 def main():
     OUT.mkdir(exist_ok=True)
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    key_path = OUT / "aso-signing-key.pem"
+    if key_path.exists():
+        # REUSE the existing key: updates must keep one signature identity.
+        key = serialization.load_pem_private_key(key_path.read_bytes(), password=None)
+        print("reusing existing signing key")
+    else:
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([
         x509.NameAttribute(NameOID.COUNTRY_NAME, "FR"),
         x509.NameAttribute(NameOID.ORGANIZATION_NAME, "ASO Octopus Arms"),
@@ -32,8 +38,8 @@ def main():
         .issuer_name(name)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
-        .not_valid_before(datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc))
-        .not_valid_after(datetime.datetime(2056, 1, 1, tzinfo=datetime.timezone.utc))
+        .not_valid_before(datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc))
+        .not_valid_after(datetime.datetime(2045, 1, 1, tzinfo=datetime.timezone.utc))
         .sign(key, hashes.SHA256())
     )
     key_pem = key.private_bytes(
