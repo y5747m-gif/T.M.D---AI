@@ -23,25 +23,38 @@ Certificate: `CN=ASO Octopus Arms`, valid 2020-01-01 → 2045-01-01 (deliberatel
 
 ## What the repacker patches besides assets
 
-`scripts/repack-apk.py` also makes **same-length binary patches**, so the
-shipped APK is always fully consistent (this fixed "APK won't install"
-reports — a stale internal versionCode can make Android reject updates):
+`scripts/repack-apk.py` also keeps the binary package fully consistent
+(a stale internal versionCode can make Android reject updates):
 
 - **Manifest version bump** — `versionCode`/`versionName` inside the
   binary `AndroidManifest.xml` are raised to the constants at the top of
-  the script (currently 10 / 2.5.1), matching `android-update.json` and
-  `build.gradle.kts`. The old `2.4.0` string is replaced in place.
-- **Launcher icon vectors** — the gold star `pathData` in `res/NQ.xml`,
-  `res/Qr.xml` and `res/vO.xml` is replaced (same byte length, padded
-  with spaces) by the ASO octopus glyph, so the home-screen icon matches
-  the website icon.
+  the script (currently 11 / 2.5.2), matching `android-update.json` and
+  `build.gradle.kts`. The previous versionName string is replaced in place.
+- **Launcher icon vectors (regenerated)** — `res/Qr.xml` (adaptive-icon
+  foreground), `res/NQ.xml` (app logo) and `res/vO.xml` (notification
+  icon), plus the gradient drawables they reference (`res/Fd.xml`,
+  `res/71.xml`, `res/RV.xml`), are regenerated as proper compiled
+  binary-XML vectors by `scripts/octopus_vector.py`. The geometry is
+  read from the website mark itself (`favicon.svg`: gradient dome +
+  eight tapered arms), so the home-screen icon is the same green
+  octopus as on the site. (An earlier same-length string patch left the
+  gold star's ring/triangles/yellow gradient drawn over a zig-zag —
+  users saw a "sun over mountains" icon; do not reintroduce it.)
 - **Gold colour ints** — compiled `res/*.xml` + `resources.arsc` gold
   ARGB values are swapped to the abyss-teal ramp.
+- **Zip alignment** — stored entries (`resources.arsc`) are padded to a
+  4-byte boundary in the local header (extra field `0xD935`), exactly
+  like `zipalign`. Python's `zipfile` rebuild otherwise drops AGP's
+  alignment padding; the misaligned `resources.arsc` in the control APK
+  (data offset ≡ 3 mod 4) made strict devices reject the install with
+  "App not installed as the package appears to be invalid" even though
+  the v2 signature verified. The repacker now asserts alignment.
 
-The script is idempotent (safe to re-run) and self-verifies after
-writing: independent AOSP-style check of the content digest over the
-three sections (prefix / central directory / EOCD tail), the
-RSA-SHA256 signature, and the cert↔key match.
+The script is idempotent (safe to re-run; byte-identical output) and
+self-verifies after writing: independent AOSP-style check of the
+content digest over the three sections (prefix / central directory /
+EOCD tail), the RSA-SHA256 signature, the cert↔key match, and stored
+entry alignment.
 
 ## Repack + resign (after any web UI change)
 
@@ -54,12 +67,13 @@ The script:
 
 1. Rebuilds each APK zip, injecting fresh repo assets
    (`floating-assistant.css/js`, bubble SVGs, `assistant.html`).
-2. Recolours compiled resources (`res/*.xml`, `resources.arsc`) with
-   same-length binary swaps: gold ramp → abyss teal ramp.
-3. Signs with scheme v2 and self-verifies (content digest over the
-   stripped file, RSA signature, cert/key match) before writing.
-4. Prints the new size + SHA-256 — paste them into
-   `android-update.json` (and bump `versionCode`/`versionName`).
+2. Regenerates the octopus icon drawables and recolours any remaining
+   gold ints in compiled resources to the abyss-teal ramp.
+3. Zipaligns stored entries, signs with scheme v2 and self-verifies
+   (content digest, RSA signature, cert/key match, alignment) before
+   writing.
+4. Prints the new size + SHA-256 — then refresh `android-update.json`
+   with `scripts/android-update-manifest.py` (see its `--help`).
 
 ## Installing a newly-signed build
 

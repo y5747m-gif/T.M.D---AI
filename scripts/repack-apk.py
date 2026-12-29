@@ -2,10 +2,13 @@
 """ASO — inject the current web assets into the existing APKs and re-sign (v2).
 
 The phone APKs are plain WebView shells: their whole UI lives in
-assets/*. Injecting fresh repo files + same-length binary patches
-(gold -> abyss teal colours, octopus launcher vectors, manifest
-version bump) and re-signing with APK Signature Scheme v2 keeps the
-apps installable without an Android SDK.
+assets/*. Injecting fresh repo files + binary patches (gold -> abyss
+teal colours, manifest version bump), regenerating the launcher icon
+drawables as real octopus vectors (scripts/octopus_vector.py, geometry
+taken from the website mark in favicon.svg), zipaligning stored
+entries (resources.arsc must sit on a 4-byte boundary or Android
+rejects the package as invalid), and re-signing with APK Signature
+Scheme v2 keeps the apps installable without an Android SDK.
 
 Usage:
   python3 scripts/repack-apk.py [apk ...]     (defaults: Aso-AI.apk Aso-AI-Control.apk)
@@ -26,9 +29,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEY_PATH = ROOT / "signing" / "aso-signing-key.pem"
 CERT_PATH = ROOT / "signing" / "aso-signing-cert.der"
 
-VERSION_CODE = 10
-VERSION_NAME = "2.5.1"
-OLD_VERSION_NAME = "2.4.0"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import octopus_vector  # noqa: E402
+
+VERSION_CODE = 11
+VERSION_NAME = "2.5.2"
+OLD_VERSION_NAME = "2.5.1"
 
 # repo file -> assets/ entry inside the APK
 INJECTIONS = {
@@ -40,32 +46,26 @@ INJECTIONS = {
 }
 
 # same-length binary colour swaps (AARRGGBB little-endian ints) in compiled
-# resources: gold ramp -> abyss teal ramp
+# resources: gold ramp -> abyss teal ramp (belt-and-braces for any entry
+# not regenerated below; includes the old gradient mid-stop #EFD284 that
+# the previous table missed, which left a yellow stop in the launcher icon)
 COLOR_SWAPS = {
     "#E8C766": "#19F0C3", "#C9A227": "#12A986", "#D9AA4A": "#0E9F7A",
     "#F3D18B": "#7CFFB2", "#DCAE50": "#2BE8D6", "#8A6D1F": "#0B7A6B",
     "#F0D695": "#8FE8D2", "#FFF6DA": "#D8FFF2", "#D9B45C": "#12A986",
     "#B58B4E": "#0E9F7A", "#ECD4A0": "#19F0C3", "#FFF1C9": "#B8FFE4",
-    "#D7B67C": "#2BE8D6", "#F6E3AE": "#B8FFE4",
+    "#D7B67C": "#2BE8D6", "#F6E3AE": "#B8FFE4", "#EFD284": "#109676",
 }
 
-# Launcher vector pathData swaps (same byte length; padded with spaces,
-# which the Android path parser ignores): gold star -> octopus glyph.
-VECTOR_SWAPS = {
-    "res/Qr.xml": (
-        "M54,34.2L58.33,49.67L73.8,54L58.33,58.33L54,73.8L49.67,58.33L34.2,54L49.67,49.67Z",
-        "M28,60A26,26 0 0 1 80,60L74,76 68,64 62,78 54,66 46,78 40,64 34,76Z",
-    ),
-    "res/NQ.xml": (
-        "M36,15.6L40.42,31.58L56.4,36L40.42,40.42L36,56.4L31.58,40.42L15.6,36L31.58,31.58Z",
-        "M19,40A17,17 0 0 1 53,40L49,51 45,43 41,52 36,44 31,52 27,43 23,51Z",
-    ),
-    "res/vO.xml": (
-        "M12,4.5C12.7,8.8 15.2,11.3 19.5,12C15.2,12.7 12.7,15.2 12,19.5"
-        "C11.3,15.2 8.8,12.7 4.5,12C8.8,11.3 11.3,8.8 12,4.5Z",
-        "M5,13A7,7 0 0 1 19,13L17,19 14,14 12,19 10,14 7,19Z",
-    ),
-}
+# Launcher/notification drawables are regenerated from the website
+# octopus mark (scripts/octopus_vector.py) instead of byte-patched:
+#   res/Qr.xml  adaptive-icon foreground (108dp), dome = gradient res
+#               referenced by the original file (read back dynamically)
+#   res/NQ.xml  app-logo drawable (72dp), same treatment
+#   res/vO.xml  notification icon (24dp), white silhouette
+#   res/Fd.xml  dome gradient for Qr, res/71.xml dome gradient for NQ
+#   res/RV.xml  backdrop gradient referenced by res/0w.xml (untouched)
+GENERATED_GRADIENTS = ("res/Fd.xml", "res/71.xml", "res/RV.xml")
 
 SIG_ALG = 0x0103  # RSASSA-PKCS1-v1_5 with SHA-256
 V2_PAIR_ID = 0x7109871A
@@ -167,20 +167,50 @@ def patch_manifest(data: bytes) -> bytes:
     return bytes(out)
 
 
-def patch_vector(entry_name: str, data: bytes) -> bytes:
-    old, new = VECTOR_SWAPS[entry_name]
-    old_b = old.encode()
-    assert len(new) <= len(old), f"{entry_name}: new path longer than slot"
-    cnt = data.count(old_b)
-    if cnt == 0:
-        # already replaced by an earlier run: re-running must stay safe
-        assert new.encode() in data, f"{entry_name}: neither star nor octopus path found"
-        print(f"  launcher vector already octopus in {entry_name}")
-        return data
-    assert cnt == 1, f"{entry_name}: star path found {cnt} times"
-    padded = new + " " * (len(old) - len(new))
-    print(f"  launcher vector -> octopus in {entry_name}")
-    return data.replace(old_b, padded.encode())
+def generated_icon(entry_name: str, original: bytes) -> bytes:
+    """Regenerate one launcher drawable from the website octopus mark."""
+    if entry_name == "res/Qr.xml":
+        ref = octopus_vector.find_fill_reference(original)
+        print(f"  launcher foreground -> green octopus (108, dome gradient {ref:#x})")
+        return octopus_vector.build_launcher_foreground(108, ref)
+    if entry_name == "res/NQ.xml":
+        ref = octopus_vector.find_fill_reference(original)
+        print(f"  app logo -> green octopus (72, dome gradient {ref:#x})")
+        return octopus_vector.build_launcher_foreground(72, ref)
+    if entry_name == "res/vO.xml":
+        print("  notification icon -> white octopus silhouette (24)")
+        return octopus_vector.build_notification_icon()
+    if entry_name == "res/Fd.xml":
+        start, end = octopus_vector.dome_gradient_coords(108)
+        print("  dome gradient (108) -> abyss teal ramp")
+        return octopus_vector.build_gradient(octopus_vector.DOME_STOPS, start, end)
+    if entry_name == "res/71.xml":
+        start, end = octopus_vector.dome_gradient_coords(72)
+        print("  dome gradient (72) -> abyss teal ramp")
+        return octopus_vector.build_gradient(octopus_vector.DOME_STOPS, start, end)
+    if entry_name == "res/RV.xml":
+        print("  backdrop gradient -> deep abyss green")
+        return octopus_vector.build_gradient(
+            octopus_vector.BG_STOPS, (0, 0), (0, 108))
+    raise KeyError(entry_name)
+
+
+GENERATED_ICONS = {"res/Qr.xml", "res/NQ.xml", "res/vO.xml"} | set(GENERATED_GRADIENTS)
+
+# zipalign: stored entries (resources.arsc) must start on a 4-byte
+# boundary inside the zip. Python's writestr drops the alignment extra
+# field AGP originally wrote, which left Aso-AI-Control.apk's
+# resources.arsc at offset %4 == 3 — Android then rejects the package
+# ("App not installed as the package appears to be invalid").
+ALIGN_EXTRA_TAG = 0xD935
+
+
+def _alignment_extra(data_offset: int) -> bytes:
+    pad = (-data_offset) % 4
+    if pad == 0:
+        return b""
+    extra_len = pad + 4  # 4-byte extra-field header + at least 1 data byte
+    return struct.pack("<HH", ALIGN_EXTRA_TAG, extra_len - 4) + b"\x00" * (extra_len - 4)
 
 
 # ---------------- zip rebuild ----------------
@@ -195,8 +225,8 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
             print(f"  injected {info.filename} ({len(data)} bytes)")
         if info.filename == "AndroidManifest.xml":
             data = patch_manifest(data)
-        if info.filename in VECTOR_SWAPS:
-            data = patch_vector(info.filename, data)
+        if info.filename in GENERATED_ICONS:
+            data = generated_icon(info.filename, data)
         if info.filename.startswith("res/") or info.filename == "resources.arsc":
             for gold, teal in COLOR_SWAPS.items():
                 n = data.count(argb(gold))
@@ -211,6 +241,15 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
         zi.create_version = info.create_version
         zi.extract_version = info.extract_version
         zi.comment = info.comment
+        if zi.compress_type == zipfile.ZIP_STORED:
+            # local header: 30 bytes + filename + extra; data must follow
+            # on a 4-byte boundary (zipalign rule for stored entries).
+            data_offset = (buf.tell() + 30
+                           + len(info.filename.encode("utf-8"))
+                           + len(zi.extra))
+            zi.extra = _alignment_extra(data_offset)
+            if zi.extra:
+                print(f"  zipaligned {info.filename} (extra {len(zi.extra)}B)")
         out.writestr(zi, data)
     out.close()
     src.close()
@@ -368,6 +407,27 @@ def verify(final: bytes) -> None:
           f"(cert {cert.not_valid_before_utc.date()} -> {cert.not_valid_after_utc.date()})")
 
 
+def verify_alignment(final: bytes) -> None:
+    """Stored entries (resources.arsc) must be 4-byte aligned in the zip.
+
+    This is the zipalign rule AGP/apksigner enforce; a misaligned
+    resources.arsc makes PackageManager reject the install with
+    "package appears to be invalid" on strict devices.
+    """
+    zf = zipfile.ZipFile(io.BytesIO(final))
+    for info in zf.infolist():
+        if info.compress_type != zipfile.ZIP_STORED:
+            continue
+        lh = info.header_offset
+        assert final[lh:lh + 4] == b"PK\x03\x04", f"{info.filename}: bad local header"
+        nlen, elen = struct.unpack_from("<HH", final, lh + 26)
+        data_offset = lh + 30 + nlen + elen
+        assert data_offset % 4 == 0, (
+            f"{info.filename}: stored data at offset {data_offset} "
+            f"is not 4-byte aligned")
+    print("  VERIFY OK: stored entries are 4-byte aligned (zipalign)")
+
+
 def _load_key():
     from cryptography.hazmat.primitives import serialization
     return serialization.load_pem_private_key(KEY_PATH.read_bytes(), password=None)
@@ -380,6 +440,7 @@ def repack(apk_path: pathlib.Path) -> None:
     block = sign_v2(unsigned, _load_key(), cert_der)
     final = insert_block(unsigned, block)
     verify(final)
+    verify_alignment(final)
     apk_path.write_bytes(final)
     print(f"  wrote {apk_path.name}: {len(final)} bytes")
     print(f"  sha256 {hashlib.sha256(final).hexdigest()}")
