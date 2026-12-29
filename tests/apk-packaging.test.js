@@ -147,7 +147,10 @@ test("shipped APKs are dual-signed (v1 JAR + v2) with a well-formed v2 signer bl
     const mf = entries.get("META-INF/MANIFEST.MF").data.toString("utf8");
     assert.match(mf, /Manifest-Version: 1\.0/, `${name}: v1 manifest header missing`);
     const sf = entries.get("META-INF/CERT.SF").data.toString("utf8");
-    assert.match(sf, /SHA256-Digest-Manifest:/, `${name}: v1 SF manifest digest missing`);
+    assert.match(sf, /SHA-256-Digest-Manifest:/, `${name}: v1 SF manifest digest missing`);
+    assert.match(sf, /SHA-256-Digest:/, `${name}: v1 SF entry digests missing`);
+    assert.ok(!sf.includes("SHA256-Digest"),
+      `${name}: nonstandard SHA256-Digest attribute name (apksig needs SHA-256-Digest)`);
     // v2 pair value must be lp(signers) wrapping exactly one lp(signerBlock)
     // — the wrapping apksig requires ("Malformed signer block" otherwise).
     const eocd = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
