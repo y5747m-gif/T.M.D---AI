@@ -112,13 +112,15 @@ const VISION_MODEL =
 
 /*
  * حد التوكنات المولَّدة في الرد (كان 1200 وكان يقطع الردود الطويلة).
- * يمكن تغييره بمتغير البيئة MAX_COMPLETION_TOKENS.
+ * يمكن تغييره بمتغير البيئة MAX_COMPLETION_TOKENS حتى 131072.
+ * الافتراضي 65536: أقصى مدخل آمن مع سياق موديلات Groq الحالي
+ * (131072) بعد خصم توكنات البرومبت، فيعمل مع المفتاحين بأقصى قدر.
  */
-const DEFAULT_MAX_COMPLETION_TOKENS = 16384;
+const DEFAULT_MAX_COMPLETION_TOKENS = 65536;
 
 function getMaxCompletionTokens() {
   const n = Number(process.env.MAX_COMPLETION_TOKENS);
-  return Number.isFinite(n) && n >= 256 && n <= 32768
+  return Number.isFinite(n) && n >= 256 && n <= 131072
     ? Math.floor(n)
     : DEFAULT_MAX_COMPLETION_TOKENS;
 }
@@ -1037,7 +1039,7 @@ async function callMiniMax(
           ...messages
         ],
         temperature: 0.35,
-        max_completion_tokens: getMaxCompletionTokens(),
+        max_completion_tokens: Math.min(getMaxCompletionTokens(), 32768),
         thinking: {
           type: "disabled"
         },
