@@ -18,6 +18,7 @@ if missing (it reuses an existing key). Signing uses RSA PKCS#1 v1.5 +
 SHA-256 (alg 0x103). The script self-verifies digest + signature after
 writing, using an independent section-streaming verifier.
 """
+import base64
 import hashlib
 import io
 import pathlib
@@ -32,9 +33,9 @@ CERT_PATH = ROOT / "signing" / "aso-signing-cert.der"
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import octopus_vector  # noqa: E402
 
-VERSION_CODE = 11
-VERSION_NAME = "2.5.2"
-OLD_VERSION_NAME = "2.5.1"
+VERSION_CODE = 13
+VERSION_NAME = "2.5.4"
+OLD_VERSION_NAME = "2.5.3"
 
 # repo file -> assets/ entry inside the APK
 INJECTIONS = {
@@ -213,13 +214,75 @@ def _alignment_extra(data_offset: int) -> bytes:
     return struct.pack("<HH", ALIGN_EXTRA_TAG, extra_len - 4) + b"\x00" * (extra_len - 4)
 
 
+# ---------------- v1 (JAR) signing ----------------
+# Dual-signing like AGP/apksigner defaults: v1 (META-INF/MANIFEST.MF +
+# CERT.SF + CERT.RSA PKCS#7) alongside the v2 block, so every verifier
+# generation (and strict OEM installers) accepts the package.
+V1_SIG_FILES = ("META-INF/MANIFEST.MF", "META-INF/CERT.SF", "META-INF/CERT.RSA")
+
+
+def _fold(line: bytes) -> bytes:
+    """JAR manifest line folding: max 72 bytes/line, continuation = CRLF+SP."""
+    out = b""
+    while len(line) > 72:
+        out += line[:72] + b"\r\n"
+        line = b" " + line[72:]
+    return out + line + b"\r\n"
+
+
+def _sha256_b64(data: bytes) -> str:
+    return base64.b64encode(hashlib.sha256(data).digest()).decode("ascii")
+
+
+def v1_signature_files(items, cert, private_key):
+    """items: [(name, data), ...] final entry contents (sig files excluded).
+
+    Returns [(name, bytes)] for MANIFEST.MF / CERT.SF / CERT.RSA.
+    SF per-entry digests cover the manifest section bytes exactly as
+    written (attribute lines, without the blank separator line).
+    """
+    manifest = _fold(b"Manifest-Version: 1.0") + _fold(b"Created-By: ASO repack") + b"\r\n"
+    sections = {}
+    for name, data in items:
+        section = (_fold(f"Name: {name}".encode("utf-8"))
+                   + _fold(f"SHA-256-Digest: {_sha256_b64(data)}".encode("ascii")))
+        sections[name] = section
+        manifest += section + b"\r\n"
+    sf = (_fold(b"Signature-Version: 1.0")
+          + _fold(b"Created-By: ASO repack")
+          + _fold(f"SHA-256-Digest-Manifest: {_sha256_b64(manifest)}".encode("ascii"))
+          + b"\r\n")
+    for name, section in sections.items():
+        sf += (_fold(f"Name: {name}".encode("utf-8"))
+               + _fold(f"SHA-256-Digest: {_sha256_b64(section)}".encode("ascii"))
+               + b"\r\n")
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.serialization import pkcs7
+
+    signature = (pkcs7.PKCS7SignatureBuilder()
+                 .set_data(sf)
+                 .add_signer(cert, private_key, hashes.SHA256())
+                 .sign(serialization.Encoding.DER,
+                       [pkcs7.PKCS7Options.Binary,
+                        pkcs7.PKCS7Options.DetachedSignature]))
+    return [("META-INF/MANIFEST.MF", manifest),
+            ("META-INF/CERT.SF", sf),
+            ("META-INF/CERT.RSA", signature)]
+
+
+def _load_cert():
+    from cryptography import x509
+    return x509.load_der_x509_certificate(CERT_PATH.read_bytes())
+
+
 # ---------------- zip rebuild ----------------
 def build_unsigned(apk_path: pathlib.Path) -> bytes:
     src = zipfile.ZipFile(apk_path)
-    buf = io.BytesIO()
-    out = zipfile.ZipFile(buf, "w")
+    transformed = []  # (source ZipInfo, final bytes)
     injected = {v: (ROOT / k).read_bytes() for k, v in INJECTIONS.items()}
     for info in src.infolist():
+        if info.filename in V1_SIG_FILES:
+            continue  # regenerated below from the final entry contents
         data = injected.get(info.filename, src.read(info.filename))
         if info.filename in injected:
             print(f"  injected {info.filename} ({len(data)} bytes)")
@@ -233,6 +296,29 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
                 if n:
                     data = data.replace(argb(gold), argb(teal))
                     print(f"  recoloured {gold}->{teal} x{n} in {info.filename}")
+        transformed.append((info, data))
+    src.close()
+
+    sig_items = v1_signature_files(
+        [(info.filename, data) for info, data in transformed],
+        _load_cert(), _load_key())
+    print(f"  v1 signature files regenerated ({len(sig_items)} entries)")
+    first_date = transformed[0][0].date_time
+    sig_entries = []
+    for name, data in sig_items:
+        zi = zipfile.ZipInfo(name, date_time=first_date)
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        sig_entries.append((zi, data))
+    # AGP order: signature files right after the other META-INF entries.
+    insert_at = 0
+    while (insert_at < len(transformed)
+           and transformed[insert_at][0].filename.startswith("META-INF/")):
+        insert_at += 1
+    transformed[insert_at:insert_at] = sig_entries
+
+    buf = io.BytesIO()
+    out = zipfile.ZipFile(buf, "w")
+    for info, data in transformed:
         zi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
         zi.compress_type = info.compress_type
         zi.external_attr = info.external_attr
@@ -252,29 +338,28 @@ def build_unsigned(apk_path: pathlib.Path) -> bytes:
                 print(f"  zipaligned {info.filename} (extra {len(zi.extra)}B)")
         out.writestr(zi, data)
     out.close()
-    src.close()
     return buf.getvalue()
 
 
 # ---------------- v2 signing ----------------
 def content_digest_streaming(segments) -> bytes:
-    """Content digest over a stream of byte segments (1 MiB chunking
-    across segment boundaries, exactly like the platform verifier)."""
+    """Content digest exactly as apksig computes it
+    (ApkSigningBlockUtils.computeOneMbChunkContentDigests):
+
+    each *segment* is split into consecutive 1 MiB chunks (the chunking
+    resets at segment boundaries; empty segments produce no chunks);
+    each chunk digest is SHA-256(0xA5 || uint32le(len) || chunk); the
+    result is SHA-256(0x5A || uint32le(chunkCount) || chunkDigests...).
+    The three segments are: contents before the signing block, the
+    central directory, and the EOCD record with its CD offset pointing
+    at the start of the (absent) signing block.
+    """
     chunk_digests = []
-    current = bytearray()
     for seg in segments:
-        view = memoryview(seg)
-        while view:
-            take = min(CHUNK - len(current), len(view))
-            current += view[:take]
-            view = view[take:]
-            if len(current) == CHUNK:
-                chunk_digests.append(hashlib.sha256(
-                    b"\xa5" + struct.pack("<I", len(current)) + bytes(current)).digest())
-                current = bytearray()
-    if current or not chunk_digests:
-        chunk_digests.append(hashlib.sha256(
-            b"\xa5" + struct.pack("<I", len(current)) + bytes(current)).digest())
+        for off in range(0, len(seg), CHUNK):
+            chunk = seg[off:off + CHUNK]
+            chunk_digests.append(hashlib.sha256(
+                b"\xa5" + struct.pack("<I", len(chunk)) + chunk).digest())
     h = hashlib.sha256()
     h.update(b"\x5a" + struct.pack("<I", len(chunk_digests)))
     for d in chunk_digests:
@@ -282,23 +367,50 @@ def content_digest_streaming(segments) -> bytes:
     return h.digest()
 
 
+def _unsigned_sections(data: bytes):
+    """Split an unsigned APK into the three verifier segments."""
+    eocd_pos = data.rfind(b"PK\x05\x06")
+    assert eocd_pos > 0, "EOCD not found"
+    cd_size, cd_off = struct.unpack_from("<II", data, eocd_pos + 12)
+    return [data[:cd_off], data[cd_off:cd_off + cd_size], data[eocd_pos:]]
+
+
 def content_digest(data: bytes) -> bytes:
-    return content_digest_streaming([data])
+    return content_digest_streaming(_unsigned_sections(data))
 
 
 def sign_v2(unsigned: bytes, private_key, cert_der: bytes) -> bytes:
-    from cryptography.hazmat.primitives import hashes
+    """Build the APK Signature Scheme v2 signing block, byte-compatible
+    with apksig's V2SchemeSigner:
+
+        pair value = lp(signers)
+        signers    = lp(signerBlock)
+        signerBlock = lp(signedData) + lp(signatures) + lp(publicKey)
+        signedData  = lp(digests) + lp(certificates)
+                      + lp(additionalAttributes) + lp("")
+
+    where each sequence is concatenated length-prefixed entries and
+    lp(x) is a little-endian uint32 length prefix. (An earlier version
+    of this script omitted the signers wrapping and shipped an empty
+    public-key element — apksigner rejects that as "Malformed signer
+    block", which is exactly the on-device install failure.)
+    """
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import padding
 
     digest = content_digest(unsigned)
-    digests_block = lp_seq([struct.pack("<I", SIG_ALG) + lp(digest)])
-    certs_block = lp_seq([cert_der])
-    attrs_block = lp(b"")
-    signed_data = digests_block + certs_block + attrs_block
+    spki = (x509.load_der_x509_certificate(cert_der)
+            .public_key()
+            .public_bytes(serialization.Encoding.DER,
+                          serialization.PublicFormat.SubjectPublicKeyInfo))
+    digests_seq = lp(struct.pack("<I", SIG_ALG) + lp(digest))
+    certs_seq = lp(cert_der)
+    signed_data = lp(digests_seq) + lp(certs_seq) + lp(b"") + lp(b"")
     signature = private_key.sign(signed_data, padding.PKCS1v15(), hashes.SHA256())
-    signatures_block = lp_seq([struct.pack("<I", SIG_ALG) + lp(signature)])
-    pubkeys_block = lp(b"")
-    v2_value = lp(signed_data) + lp(signatures_block) + lp(pubkeys_block)
+    signatures_seq = lp(struct.pack("<I", SIG_ALG) + lp(signature))
+    signer_block = lp(signed_data) + lp(signatures_seq) + lp(spki)
+    v2_value = lp(lp(signer_block))
     pair = struct.pack("<Q", len(v2_value) + 4) + struct.pack("<I", V2_PAIR_ID) + v2_value
     size_field = len(pair) + 24
     block = (struct.pack("<Q", size_field) + pair
@@ -368,14 +480,23 @@ def verify(final: bytes) -> None:
             q += 4 + n
         return items
 
-    signed_data, vp = read_lp(v2_value, 0)
-    signatures_wrap, vp = read_lp(v2_value, vp)
-    _pubkeys, vp = read_lp(v2_value, vp)
+    # Correct apksig layout: value = lp(signers), signers = lp(signerBlock),
+    # signerBlock = lp(signedData) + lp(signatures) + lp(publicKey).
+    signers_seq, vp = read_lp(v2_value, 0)
     assert vp == len(v2_value), "v2 value parse overrun"
+    signer_block, sp2 = read_lp(signers_seq, 0)
+    assert sp2 == len(signers_seq), "expected exactly one signer"
+    signed_data, hp = read_lp(signer_block, 0)
+    signatures_blob, hp = read_lp(signer_block, hp)
+    spki, hp = read_lp(signer_block, hp)
+    assert hp == len(signer_block), "signer block parse overrun"
 
     digests_blob, sp = read_lp(signed_data, 0)
     certs_blob, sp = read_lp(signed_data, sp)
-    _attrs_blob, sp = read_lp(signed_data, sp)
+    attrs_blob, sp = read_lp(signed_data, sp)
+    trailing, sp = read_lp(signed_data, sp)
+    assert sp == len(signed_data), "signed-data parse overrun"
+    assert attrs_blob == b"" and trailing == b"", "unexpected signed-data attributes"
 
     digest_entries = parse_seq(digests_blob)
     assert len(digest_entries) == 1
@@ -393,8 +514,12 @@ def verify(final: bytes) -> None:
     assert pub.public_numbers().n == key.public_key().public_numbers().n, \
         "cert does not match signing key"
 
-    sig_seq, _ = read_lp(signatures_wrap, 0)
-    sig_entries = parse_seq(sig_seq)
+    from cryptography.hazmat.primitives import serialization
+    expected_spki = pub.public_bytes(
+        serialization.Encoding.DER,
+        serialization.PublicFormat.SubjectPublicKeyInfo)
+    assert spki == expected_spki, "public key mismatch between certificate and signer block"
+    sig_entries = parse_seq(signatures_blob)
     assert len(sig_entries) == 1
     sig_alg, = struct.unpack_from("<I", sig_entries[0], 0)
     assert sig_alg == SIG_ALG, f"signature alg {sig_alg:#x}"
