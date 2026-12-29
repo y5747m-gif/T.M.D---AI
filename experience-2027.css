@@ -1,65 +1,65 @@
 /* ASO · 2027 soft-aurora interface, planets, and low-cost welcome reveal. */
 :root[data-theme="dark"] {
   --color-bg: #0A0A0A;
-  --color-bg-secondary: #141414;
+  --color-bg-secondary: #0f1f16;
   --color-surface: #171614;
   --color-surface-hover: #211F1A;
   --color-surface-soft: #141310;
   --color-input: #1A1915;
-  --color-primary: #19F0C3;
-  --color-primary-hover: #7CFFB2;
-  --color-secondary: #7CFFB2;
-  --color-cyan: #7CFFB2;
-  --color-magenta: #19F0C3;
-  --color-gold: #7CFFB2;
+  --color-primary: #3fb950;
+  --color-primary-hover: #7cf59a;
+  --color-secondary: #7cf59a;
+  --color-cyan: #7cf59a;
+  --color-magenta: #3fb950;
+  --color-green: #7cf59a;
   --color-text: #FFFFFF;
   --color-muted: #BEB8AA;
   --color-subtle: #8A8375;
-  --color-border: rgba(25, 240, 195, 0.16);
-  --color-border-strong: rgba(25, 240, 195, 0.3);
-  --accent-cyan: #7CFFB2;
-  --accent-purple: #19F0C3;
-  --accent-magenta: #7CFFB2;
-  --accent-gold: #19F0C3;
-  --accent-grad: linear-gradient(125deg, #7CFFB2, #19F0C3 58%, #7CFFB2);
-  --accent-grad-subtle: linear-gradient(125deg, rgba(25, 240, 195, 0.14), rgba(232, 199, 102, 0.08));
-  --legendary-glow: 0 0 24px rgba(25, 240, 195, 0.22), 0 0 52px rgba(232, 199, 102, 0.1);
-  --legendary-aura: radial-gradient(circle, rgba(25, 240, 195, 0.2), rgba(232, 199, 102, 0.09) 46%, transparent 74%);
-  --legendary-line: linear-gradient(135deg, rgba(232, 199, 102, 0.3), rgba(25, 240, 195, 0.44), rgba(184, 184, 184, 0.22));
+  --color-border: rgba(63, 185, 80, 0.16);
+  --color-border-strong: rgba(63, 185, 80, 0.3);
+  --accent-cyan: #7cf59a;
+  --accent-purple: #3fb950;
+  --accent-magenta: #7cf59a;
+  --accent-green: #3fb950;
+  --accent-grad: linear-gradient(125deg, #7cf59a, #3fb950 58%, #7cf59a);
+  --accent-grad-subtle: linear-gradient(125deg, rgba(63, 185, 80, 0.14), rgba(46, 160, 67, 0.08));
+  --legendary-glow: 0 0 24px rgba(63, 185, 80, 0.22), 0 0 52px rgba(46, 160, 67, 0.1);
+  --legendary-aura: radial-gradient(circle, rgba(63, 185, 80, 0.2), rgba(46, 160, 67, 0.09) 46%, transparent 74%);
+  --legendary-line: linear-gradient(135deg, rgba(46, 160, 67, 0.3), rgba(63, 185, 80, 0.44), rgba(184, 184, 184, 0.22));
 }
 
 /* Cosmic scene removed: the whole app now sits on charcoal with a faint
-   warm-gold ambient glow. Only the gold star shimmer remains. */
+   warm-green ambient glow. Only the green star shimmer remains. */
 .cosmos-nebula {
   background:
-    radial-gradient(ellipse 70% 48% at 16% 12%, rgba(25, 240, 195, 0.10), transparent 64%),
-    radial-gradient(ellipse 58% 42% at 86% 20%, rgba(232, 199, 102, 0.07), transparent 62%),
-    radial-gradient(ellipse 62% 52% at 76% 88%, rgba(25, 240, 195, 0.06), transparent 66%),
-    radial-gradient(ellipse 52% 40% at 20% 84%, rgba(138, 109, 31, 0.07), transparent 62%),
+    radial-gradient(ellipse 70% 48% at 16% 12%, rgba(63, 185, 80, 0.10), transparent 64%),
+    radial-gradient(ellipse 58% 42% at 86% 20%, rgba(46, 160, 67, 0.07), transparent 62%),
+    radial-gradient(ellipse 62% 52% at 76% 88%, rgba(63, 185, 80, 0.06), transparent 66%),
+    radial-gradient(ellipse 52% 40% at 20% 84%, rgba(30, 86, 56, 0.07), transparent 62%),
     linear-gradient(150deg, #050505 0%, #0A0A0A 48%, #14110A 100%);
   animation: none;
 }
 .cosmos-nebula::before {
   background:
-    conic-gradient(from 120deg at 50% 48%, transparent 0 20%, rgba(25, 240, 195, 0.07) 24%, transparent 30% 52%, rgba(232, 199, 102, 0.05) 56%, transparent 64% 100%);
+    conic-gradient(from 120deg at 50% 48%, transparent 0 20%, rgba(63, 185, 80, 0.07) 24%, transparent 30% 52%, rgba(46, 160, 67, 0.05) 56%, transparent 64% 100%);
   opacity: 0.5;
   animation-duration: 110s;
 }
 .cosmos-nebula::after {
   background:
-    linear-gradient(115deg, transparent 0 46%, rgba(232, 199, 102, 0.05) 48%, transparent 51% 100%),
-    linear-gradient(28deg, transparent 0 42%, rgba(25, 240, 195, 0.06) 44%, transparent 48% 100%);
+    linear-gradient(115deg, transparent 0 46%, rgba(46, 160, 67, 0.05) 48%, transparent 51% 100%),
+    linear-gradient(28deg, transparent 0 42%, rgba(63, 185, 80, 0.06) 44%, transparent 48% 100%);
   opacity: 0.5;
 }
 :root[data-theme="light"] .cosmos-nebula {
   background:
-    radial-gradient(ellipse at 18% 16%, rgba(25, 240, 195, 0.12), transparent 55%),
-    radial-gradient(ellipse at 82% 30%, rgba(232, 199, 102, 0.1), transparent 50%),
-    linear-gradient(135deg, #FBFAF7, #F7F6F2 54%, #FDFBF6);
+    radial-gradient(ellipse at 18% 16%, rgba(63, 185, 80, 0.12), transparent 55%),
+    radial-gradient(ellipse at 82% 30%, rgba(46, 160, 67, 0.1), transparent 50%),
+    linear-gradient(135deg, #f4faf5, #edf6ef 54%, #FDFBF6);
 }
 
 /* The old cosmic planets and lightning were removed so the chat reads as a
-   clean black-and-gold room with glimmering stars. The selectors stay inert
+   clean black-and-green room with glimmering stars. The selectors stay inert
    so cached markup can never bring the cosmic scene back. */
 .planetarium,
 .cosmic-lightning {
@@ -80,23 +80,23 @@
 .mode-node:hover svg { transform: translateY(-1px) scale(1.06); }
 :root[data-theme="dark"] .welcome-card,
 :root[data-theme="dark"] .daily-mission {
-  border-color: rgba(25, 240, 195, 0.2);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(232, 199, 102, 0.06);
+  border-color: rgba(63, 185, 80, 0.2);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(46, 160, 67, 0.06);
 }
 :root[data-theme="dark"] .welcome-card:hover {
-  border-color: rgba(232, 199, 102, 0.42);
-  background: linear-gradient(135deg, rgba(25, 240, 195, 0.18), rgba(232, 199, 102, 0.08)), rgba(26, 23, 16, 0.92);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(25, 240, 195, 0.18);
+  border-color: rgba(46, 160, 67, 0.42);
+  background: linear-gradient(135deg, rgba(63, 185, 80, 0.18), rgba(46, 160, 67, 0.08)), rgba(26, 23, 16, 0.92);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(63, 185, 80, 0.18);
 }
 :root[data-theme="dark"] .brand-highlight {
-  background-image: linear-gradient(110deg, #7CFFB2, #19F0C3 52%, #7CFFB2);
-  filter: drop-shadow(0 0 18px rgba(25, 240, 195, 0.32));
+  background-image: linear-gradient(110deg, #7cf59a, #3fb950 52%, #7cf59a);
+  filter: drop-shadow(0 0 18px rgba(63, 185, 80, 0.32));
 }
 :root[data-theme="dark"] .mythic-kicker span {
-  border-color: rgba(25, 240, 195, 0.3);
-  color: #F1EFE8;
-  background: linear-gradient(120deg, rgba(25, 240, 195, 0.14), rgba(232, 199, 102, 0.06));
-  box-shadow: inset 0 0 14px rgba(25, 240, 195, 0.06);
+  border-color: rgba(63, 185, 80, 0.3);
+  color: #e4f2e9;
+  background: linear-gradient(120deg, rgba(63, 185, 80, 0.14), rgba(46, 160, 67, 0.06));
+  box-shadow: inset 0 0 14px rgba(63, 185, 80, 0.06);
 }
 .mythic-kicker span::before {
   content: "";
@@ -105,7 +105,7 @@
   border-radius: 1px;
   background: var(--color-cyan);
   transform: rotate(45deg);
-  box-shadow: 0 0 9px rgba(25, 240, 195, 0.65);
+  box-shadow: 0 0 9px rgba(63, 185, 80, 0.65);
 }
 .message-mode-badge > svg {
   width: 15px;
@@ -142,8 +142,8 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   isolation: isolate;
   color: #F5F1E6;
   background:
-    radial-gradient(ellipse 44% 32% at 50% 38%, rgba(25, 240, 195, 0.14), transparent 74%),
-    radial-gradient(ellipse 90% 80% at 50% 100%, rgba(138, 109, 31, 0.1), transparent 75%),
+    radial-gradient(ellipse 44% 32% at 50% 38%, rgba(63, 185, 80, 0.14), transparent 74%),
+    radial-gradient(ellipse 90% 80% at 50% 100%, rgba(30, 86, 56, 0.1), transparent 75%),
     radial-gradient(circle at 50% 30%, #14120C 0%, #0A0A0A 55%, #050505 100%);
   text-align: center;
   transition: opacity 180ms ease;
@@ -155,7 +155,7 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(255, 246, 218, 0.44) 0 0.6px, transparent 1px), radial-gradient(rgba(232, 199, 102, 0.3) 0 0.7px, transparent 1.1px);
+  background-image: radial-gradient(rgba(255, 246, 218, 0.44) 0 0.6px, transparent 1px), radial-gradient(rgba(46, 160, 67, 0.3) 0 0.7px, transparent 1.1px);
   background-size: 117px 137px, 193px 181px;
   background-position: 20px 30px, 87px 64px;
   opacity: 0.36;
@@ -168,7 +168,7 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   pointer-events: none;
   opacity: 0;
   clip-path: circle(0 at var(--lamp-origin-x) var(--lamp-origin-y));
-  background: radial-gradient(circle at var(--lamp-origin-x) var(--lamp-origin-y), rgba(255, 250, 224, 0.98), rgba(240, 213, 138, 0.66) 18%, rgba(138, 109, 31, 0.24) 40%, transparent 72%);
+  background: radial-gradient(circle at var(--lamp-origin-x) var(--lamp-origin-y), rgba(255, 250, 224, 0.98), rgba(240, 213, 138, 0.66) 18%, rgba(30, 86, 56, 0.24) 40%, transparent 72%);
 }
 .light-experience.is-lighting { animation: intro-curtain 900ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
 .light-experience.is-lighting::after { animation: lamp-wave 880ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -178,13 +178,13 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  color: #7CFFB2;
+  color: #7cf59a;
   font: 700 0.66rem/1.4 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   letter-spacing: 0.2em;
 }
-.light-experience__eyebrow span { width: 5px; height: 5px; border-radius: 50%; background: #7CFFB2; box-shadow: 0 0 11px rgba(232, 199, 102, 0.7); }
+.light-experience__eyebrow span { width: 5px; height: 5px; border-radius: 50%; background: #7cf59a; box-shadow: 0 0 11px rgba(46, 160, 67, 0.7); }
 .light-experience h1 { margin: 0; color: #F7F4EA; font-size: clamp(1.65rem, 5vw, 2.7rem); font-weight: 600; line-height: 1.4; }
-.light-experience h1 em { color: #7CFFB2; font-style: normal; }
+.light-experience h1 em { color: #7cf59a; font-style: normal; }
 .light-experience__hint { margin: 7px 0 0; color: #BEB8AA; font-size: clamp(0.82rem, 2vw, 0.95rem); }
 .light-experience__footer { position: absolute; inset-inline: 18px; inset-block-end: max(12px, env(safe-area-inset-bottom)); color: rgba(201, 182, 137, 0.55); font-size: 0.65rem; letter-spacing: 0.04em; }
 .light-experience__skip {
@@ -194,7 +194,7 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   inset-block-end: max(20px, env(safe-area-inset-bottom));
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid rgba(25, 240, 195, 0.24);
+  border: 1px solid rgba(63, 185, 80, 0.24);
   border-radius: 999px;
   color: #D9D2C0;
   background: rgba(18, 17, 13, 0.78);
@@ -202,8 +202,8 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   font-size: 0.76rem;
   transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
 }
-.light-experience__skip:hover { color: #fff; border-color: rgba(232, 199, 102, 0.5); background: rgba(41, 35, 20, 0.88); }
-.light-experience button:focus-visible { outline: 2px solid #7CFFB2; outline-offset: 4px; }
+.light-experience__skip:hover { color: #fff; border-color: rgba(46, 160, 67, 0.5); background: rgba(41, 35, 20, 0.88); }
+.light-experience button:focus-visible { outline: 2px solid #7cf59a; outline-offset: 4px; }
 .lamp-stage {
   position: relative;
   z-index: 1;
@@ -245,7 +245,7 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   inset: 10% -36%;
   border-radius: 50%;
   opacity: 0.12;
-  background: radial-gradient(ellipse, rgba(247, 229, 170, 0.78), rgba(25, 240, 195, 0.16) 44%, transparent 72%);
+  background: radial-gradient(ellipse, rgba(247, 229, 170, 0.78), rgba(63, 185, 80, 0.16) 44%, transparent 72%);
   filter: blur(11px);
   transition: opacity 280ms ease, transform 280ms ease;
 }
@@ -300,14 +300,14 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   border: 1px solid rgba(222, 211, 178, 0.35);
   border-radius: 999px;
   color: #F5EBD0;
-  background: linear-gradient(120deg, rgba(232, 199, 102, 0.2), rgba(138, 109, 31, 0.14));
+  background: linear-gradient(120deg, rgba(46, 160, 67, 0.2), rgba(30, 86, 56, 0.14));
   box-shadow: 0 0 28px rgba(224, 204, 146, 0.08), inset 0 1px rgba(255, 255, 255, 0.08);
   cursor: pointer;
   font-weight: 700;
 }
-.lamp-mobile-action svg { width: 19px; height: 19px; color: #7CFFB2; }
-.lamp-orbit { position: absolute; width: min(72vw, 620px); aspect-ratio: 1; top: 7%; left: 50%; border: 1px solid rgba(25, 240, 195, 0.06); border-radius: 50%; transform: translateX(-50%); pointer-events: none; }
-.lamp-orbit--two { width: min(52vw, 450px); top: 14%; border-color: rgba(232, 199, 102, 0.08); }
+.lamp-mobile-action svg { width: 19px; height: 19px; color: #7cf59a; }
+.lamp-orbit { position: absolute; width: min(72vw, 620px); aspect-ratio: 1; top: 7%; left: 50%; border: 1px solid rgba(63, 185, 80, 0.06); border-radius: 50%; transform: translateX(-50%); pointer-events: none; }
+.lamp-orbit--two { width: min(52vw, 450px); top: 14%; border-color: rgba(46, 160, 67, 0.08); }
 
 @keyframes planet-drift { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
 @keyframes quiet-lightning {

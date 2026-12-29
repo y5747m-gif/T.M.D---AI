@@ -10,7 +10,7 @@
   var CURSOR_SVG =
     '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
     '<defs><radialGradient id="obcGrad" cx="40%" cy="32%" r="70%">' +
-    '<stop offset="0" stop-color="#7CFFB2"/><stop offset="55%" stop-color="#19F0C3"/><stop offset="100%" stop-color="#0E5B53"/>' +
+    '<stop offset="0" stop-color="#7cf59a"/><stop offset="55%" stop-color="#3fb950"/><stop offset="100%" stop-color="#0E5B53"/>' +
     '</radialGradient></defs>' +
     '<g fill="url(#obcGrad)">' +
     '<path d="M22 30 C16 30 13 33 14 37 C15 40 18 39 19 36 C20 33 21 33 22 35 C23 33 24 33 25 36 C26 39 29 40 30 37 C31 33 28 30 22 30 Z"/>' +
@@ -19,7 +19,7 @@
     '<ellipse cx="17.5" cy="17" rx="3" ry="3.6" fill="#04121A"/>' +
     '<ellipse cx="26.5" cy="17" rx="3" ry="3.6" fill="#04121A"/>' +
     '<circle cx="17.5" cy="16" r="1.1" fill="#BFFFF0"/><circle cx="26.5" cy="16" r="1.1" fill="#BFFFF0"/>' +
-    '<circle cx="35" cy="9" r="1.2" fill="#7CFFB2"/><circle cx="9" cy="12" r="1" fill="#19F0C3"/>' +
+    '<circle cx="35" cy="9" r="1.2" fill="#7cf59a"/><circle cx="9" cy="12" r="1" fill="#3fb950"/>' +
     '</svg>';
 
   var isFine = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
@@ -128,7 +128,7 @@
   toggle.setAttribute("aria-pressed", "false");
   toggle.innerHTML =
     '<svg viewBox="0 0 44 44" aria-hidden="true">' +
-    '<defs><radialGradient id="obcTG" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#7CFFB2"/><stop offset="100%" stop-color="#0E5B53"/></radialGradient></defs>' +
+    '<defs><radialGradient id="obcTG" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#7cf59a"/><stop offset="100%" stop-color="#0E5B53"/></radialGradient></defs>' +
     '<ellipse cx="22" cy="20" rx="12" ry="11" fill="url(#obcTG)"/><circle cx="17.5" cy="19" r="3" fill="#04121A"/><circle cx="26.5" cy="19" r="3" fill="#04121A"/></svg>' +
     '<span class="octo-cursor-toggle__label"></span>' +
     '<span class="octo-cursor-toggle__dot"></span>';
