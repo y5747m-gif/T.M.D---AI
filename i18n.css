@@ -7,32 +7,32 @@
   top: max(12px, env(safe-area-inset-top)); right: 12px;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 11px; border-radius: 999px;
-  border: 1px solid rgba(25, 240, 195, 0.4);
-  background: rgba(6, 16, 24, 0.82); color: #EAFBF7;
+  border: 1px solid rgba(63, 185, 80, 0.4);
+  background: rgba(6, 16, 24, 0.82); color: #e9fbef;
   font: 700 13px/1 "IBM Plex Sans Arabic", Tajawal, system-ui, sans-serif; letter-spacing: 0.04em;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), var(--legendary-glow, 0 0 22px rgba(25, 240, 195, 0.25));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), var(--legendary-glow, 0 0 22px rgba(63, 185, 80, 0.25));
   cursor: pointer; user-select: none;
   transition: transform 0.18s ease, border-color 0.18s ease;
 }
-.octo-lang:hover { transform: translateY(-1px); border-color: rgba(124, 255, 178, 0.7); }
-.octo-lang__globe { width: 18px; height: 18px; display: inline-flex; color: #19F0C3; }
+.octo-lang:hover { transform: translateY(-1px); border-color: rgba(124, 245, 154, 0.7); }
+.octo-lang__globe { width: 18px; height: 18px; display: inline-flex; color: #3fb950; }
 .octo-lang__globe svg { width: 100%; height: 100%; }
 .octo-lang__code {
   min-width: 1.4em; text-align: center;
-  background: linear-gradient(135deg, #19F0C3, #7CFFB2);
+  background: linear-gradient(135deg, #3fb950, #7cf59a);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 /* header brand: inline octopus mark + name */
 .premium-brand { display: inline-flex; align-items: center; gap: 10px; }
-.premium-brand-mark { width: 40px; height: 40px; border-radius: 11px; filter: drop-shadow(0 0 10px rgba(25, 240, 195, 0.45)); flex: 0 0 auto; }
+.premium-brand-mark { width: 40px; height: 40px; border-radius: 11px; filter: drop-shadow(0 0 10px rgba(63, 185, 80, 0.45)); flex: 0 0 auto; }
 .premium-brand-name {
   font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em;
-  background: linear-gradient(135deg, #EAFBF7, #7CFFB2 60%, #19F0C3);
+  background: linear-gradient(135deg, #e9fbef, #7cf59a 60%, #3fb950);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .premium-eyebrow-dot {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #19F0C3; box-shadow: 0 0 10px #19F0C3; margin-left: 8px;
+  background: #3fb950; box-shadow: 0 0 10px #3fb950; margin-left: 8px;
 }

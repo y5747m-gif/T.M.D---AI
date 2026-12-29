@@ -1,6 +1,6 @@
 /* ===========================================================================
    ASO (آسو الأذرع الأخطبوطية) — بطاقات الروابط (Link Cards)
-   تصميم فحمي مع لمسات ذهبية متوافقة مع هوية المنصة.
+   تصميم فحمي مع لمسات خضراء متوافقة مع هوية المنصة.
    =========================================================================== */
 
 .aso-link-card {
@@ -37,7 +37,7 @@ a.aso-link-card:focus-visible {
   justify-content: center;
   border-radius: 11px;
   background: rgba(212, 175, 55, 0.12);
-  color: #d4af37;
+  color: #3fb950;
 }
 
 .aso-link-card__glyph svg {
@@ -102,7 +102,7 @@ a.aso-link-card:focus-visible {
 
 .aso-link-card__status.is-ok {
   background: rgba(212, 175, 55, 0.14);
-  color: #d4af37;
+  color: #3fb950;
 }
 
 .aso-link-card__status.is-caution,

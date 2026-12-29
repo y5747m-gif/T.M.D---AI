@@ -2708,6 +2708,35 @@ async function runCompetitionMode(apiMessages, signal) {
  * Purely decorative: skipped for reduced-motion users and when the element
  * has no measurable box (e.g. jsdom / hidden UI).
  */
+/* Tiny one-off sparkle burst from an element (send-button joy). */
+function spawnGreenSparkleBurst(origin) {
+  if (!origin || !document.body) return;
+  if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const rect = typeof origin.getBoundingClientRect === "function" ? origin.getBoundingClientRect() : null;
+  if (!rect || (!rect.width && !rect.height)) return;
+
+  const burst = document.createElement("div");
+  burst.className = "green-sparkle-burst";
+  burst.setAttribute("aria-hidden", "true");
+  burst.style.left = (rect.left + rect.width / 2) + "px";
+  burst.style.top = (rect.top + rect.height / 2) + "px";
+
+  const total = 12;
+  for (let i = 0; i < total; i++) {
+    const spark = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / total + Math.random() * 0.4;
+    const distance = 34 + Math.random() * 58;
+    spark.style.setProperty("--spark-dx", (Math.cos(angle) * distance).toFixed(1) + "px");
+    spark.style.setProperty("--spark-dy", (Math.sin(angle) * distance - 14).toFixed(1) + "px");
+    spark.style.setProperty("--spark-size", (5 + Math.random() * 5).toFixed(1) + "px");
+    burst.appendChild(spark);
+  }
+
+  document.body.appendChild(burst);
+  window.setTimeout(() => burst.remove(), 900);
+}
+
 function spawnGoldSparkleBurst(origin) {
   if (!origin || !document.body) return;
   if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2748,6 +2777,9 @@ async function sendMessage() {
     return;
   }
   const isDailyMissionRequest = input?.dataset.tmdDailyMission === tmdTodayKey();
+
+  // Small burst of green joy when the user sends a message.
+  spawnGreenSparkleBurst(sendButton);
 
   // Small burst of gold joy when the user sends a message.
   spawnGoldSparkleBurst(sendButton);
