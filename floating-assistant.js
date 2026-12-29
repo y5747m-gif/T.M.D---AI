@@ -88,8 +88,8 @@
       "</radialGradient>" +
       '<linearGradient id="' + ringId + '" x1="18" y1="14" x2="82" y2="86" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0%" stop-color="#F0D695"/>' +
-      '<stop offset="55%" stop-color="#E8C766"/>' +
-      '<stop offset="100%" stop-color="#C9A227"/>' +
+      '<stop offset="55%" stop-color="#7CFFB2"/>' +
+      '<stop offset="100%" stop-color="#19F0C3"/>' +
       "</linearGradient>" +
       '<linearGradient id="' + starId + '" x1="32" y1="22" x2="68" y2="78" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0%" stop-color="#FFF6DA"/>' +
@@ -97,9 +97,9 @@
       '<stop offset="100%" stop-color="#D9B45C"/>' +
       "</linearGradient>" +
       '<radialGradient id="' + haloId + '" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="#E8C766" stop-opacity="0.16"/>' +
-      '<stop offset="70%" stop-color="#E8C766" stop-opacity="0.05"/>' +
-      '<stop offset="100%" stop-color="#E8C766" stop-opacity="0"/>' +
+      '<stop offset="0%" stop-color="#7CFFB2" stop-opacity="0.16"/>' +
+      '<stop offset="70%" stop-color="#7CFFB2" stop-opacity="0.05"/>' +
+      '<stop offset="100%" stop-color="#7CFFB2" stop-opacity="0"/>' +
       "</radialGradient>" +
       "</defs>" +
       '<circle cx="50" cy="50" r="49" fill="url(#' + haloId + ')"/>' +

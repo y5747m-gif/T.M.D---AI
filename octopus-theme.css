@@ -7,14 +7,14 @@
 
 :root[data-brand="octopus"] {
   /* --- abyssal surfaces --- */
-  --color-bg: #04070B;
-  --color-bg-secondary: #06101A;
-  --color-surface: #07121C;
-  --color-surface-hover: #0B1A26;
-  --color-surface-soft: #07121C;
-  --color-input: #0A1A24;
-  --color-border: #0E2630;
-  --color-border-strong: #14414B;
+  --color-bg: #02050A;
+  --color-bg-secondary: #06121C;
+  --color-surface: #0A2230;
+  --color-surface-hover: #0E2E40;
+  --color-surface-soft: #0A2230;
+  --color-input: #0C2436;
+  --color-border: #14384C;
+  --color-border-strong: #1D4A63;
 
   /* --- bioluminescent accents --- */
   --color-primary: #19F0C3;
@@ -22,13 +22,13 @@
   --color-secondary: #2BE8D6;
   --color-cyan: #2BE8D6;
   --color-magenta: #7CFFB2;
-  --color-gold: #19F0C3;
+  --color-gold: #FFC857;
 
   /* --- text --- */
   --color-text: #EAFBF7;
   --color-muted: #9FC7C4;
-  --color-subtle: #5E7A7C;
-  --color-overlay: rgba(4, 7, 11, 0.82);
+  --color-subtle: #7FA0AD;
+  --color-overlay: rgba(2, 5, 10, 0.82);
   --color-on-primary: #04121A;
 
   /* --- glows / legendary --- */
@@ -42,7 +42,7 @@
   --accent-cyan: #19F0C3;
   --accent-purple: #2BE8D6;
   --accent-magenta: #7CFFB2;
-  --accent-gold: #19F0C3;
+  --accent-gold: #FFC857;
   --accent-blue: #6FE9FF;
   --accent-grad: linear-gradient(135deg, #19F0C3 0%, #2BE8D6 58%, #7CFFB2 100%);
   --accent-grad-warm: linear-gradient(135deg, #2BE8D6 0%, #19F0C3 100%);

@@ -401,7 +401,7 @@ const UI_ICONS = {
 const BOT_STAR_MARK_SVG =
   '<svg class="bot-spark-logo" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">' +
   '<defs><linearGradient id="botStarGold" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">' +
-  '<stop offset="0%" stop-color="#FFF6DA"/><stop offset="45%" stop-color="#E8C766"/><stop offset="100%" stop-color="#9C7A2A"/>' +
+  '<stop offset="0%" stop-color="#FFF6DA"/><stop offset="45%" stop-color="#7CFFB2"/><stop offset="100%" stop-color="#9C7A2A"/>' +
   "</linearGradient></defs>" +
   '<path d="M12 2.6 L14.1 9.9 L21.4 12 L14.1 14.1 L12 21.4 L9.9 14.1 L2.6 12 L9.9 9.9 Z" fill="url(#botStarGold)"/>' +
   '<path d="M12 2.6 L14.1 9.9 L12 12 Z" fill="#FFFFFF" fill-opacity="0.4"/>' +
@@ -566,10 +566,10 @@ class StarfieldEngine {
     // The violet cosmic scene is gone. Only a faint warm-gold ambient haze
     // survives, so the room stays charcoal while the stars still glimmer.
     this.nebulae = [
-      { fx: 0.2, fy: 0.18, radius: base * 0.5, color: "rgba(201, 162, 39, 0.045)", driftA: 0.00016, driftR: 0.045 },
+      { fx: 0.2, fy: 0.18, radius: base * 0.5, color: "rgba(25, 240, 195, 0.045)", driftA: 0.00016, driftR: 0.045 },
       { fx: 0.82, fy: 0.74, radius: base * 0.44, color: "rgba(232, 199, 102, 0.03)", driftA: 0.00013, driftR: 0.04 },
       { fx: 0.66, fy: 0.2, radius: base * 0.34, color: "rgba(138, 109, 31, 0.035)", driftA: 0.00018, driftR: 0.03 },
-      { fx: 0.3, fy: 0.82, radius: base * 0.4, color: "rgba(201, 162, 39, 0.03)", driftA: 0.00014, driftR: 0.035 }
+      { fx: 0.3, fy: 0.82, radius: base * 0.4, color: "rgba(25, 240, 195, 0.03)", driftA: 0.00014, driftR: 0.035 }
     ];
   }
 
@@ -603,8 +603,8 @@ class StarfieldEngine {
     // Warm gold starlight: champagne, muted gold, antique gold and pearl.
     const palette = [
       { color: "255, 248, 226", weight: 0.34 },
-      { color: "232, 199, 102", weight: 0.3 },
-      { color: "201, 162, 39", weight: 0.17 },
+      { color: "124, 255, 178", weight: 0.3 },
+      { color: "25, 240, 195", weight: 0.17 },
       { color: "255, 255, 255", weight: 0.11 },
       { color: "184, 176, 152", weight: 0.08 }
     ];
@@ -657,7 +657,7 @@ class StarfieldEngine {
     const speed = Math.random() * 5.5 + 8.5;
     const angle = (Math.PI / 4) + (Math.random() * 0.35 - 0.175);
     const direction = fromLeft ? 1 : -1;
-    const hues = ["255, 248, 226", "232, 199, 102", "201, 162, 39"];
+    const hues = ["255, 248, 226", "124, 255, 178", "25, 240, 195"];
 
     this.meteors.push({
       x: startX,
@@ -983,11 +983,11 @@ class UserBackgroundManager {
 
     const presets = {
       "animated-stars": "",
-      "nebula": "radial-gradient(ellipse at 25% 25%, rgba(201, 162, 39, 0.34), transparent 62%), radial-gradient(ellipse at 80% 75%, rgba(232, 199, 102, 0.18), transparent 58%), #0A0A0A",
+      "nebula": "radial-gradient(ellipse at 25% 25%, rgba(25, 240, 195, 0.34), transparent 62%), radial-gradient(ellipse at 80% 75%, rgba(232, 199, 102, 0.18), transparent 58%), #0A0A0A",
       "cyberpunk": "linear-gradient(135deg, #0A0A0A 0%, #2A2210 48%, #6B551A 100%)",
-      "aurora": "linear-gradient(160deg, #0A0A0A 0%, #3A2E12 48%, #C9A227 100%)",
+      "aurora": "linear-gradient(160deg, #0A0A0A 0%, #3A2E12 48%, #19F0C3 100%)",
       "obsidian": "#0A0A0A",
-      "galaxy-gold": "radial-gradient(ellipse at 65% 25%, rgba(255, 224, 150, 0.3), rgba(201, 162, 39, 0.18) 52%, #0A0A0A 85%)"
+      "galaxy-gold": "radial-gradient(ellipse at 65% 25%, rgba(255, 224, 150, 0.3), rgba(25, 240, 195, 0.18) 52%, #0A0A0A 85%)"
     };
 
     if (preset === "animated-stars" || !presets[preset]) {
