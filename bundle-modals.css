@@ -1600,7 +1600,7 @@
   outline: 0;
   color: #fff;
   background: rgba(10, 10, 10, 0.64);
-  font: 600 1rem/1.4 "Tajawal", sans-serif;
+  font: 600 1rem/1.4 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   letter-spacing: 0.04em;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -1619,7 +1619,7 @@
   color: #7CFFB2;
   background: transparent;
   cursor: pointer;
-  font: 700 0.75rem "Tajawal", sans-serif;
+  font: 700 0.75rem "IBM Plex Sans Arabic", "Tajawal", sans-serif;
 }
 .dedication-password-toggle:hover { background: rgba(232, 199, 102, 0.12); }
 .dedication-password-error {
@@ -1642,7 +1642,7 @@
   background: linear-gradient(105deg, #F5EED9, #7CFFB2 55%, #7CFFB2);
   box-shadow: 0 8px 22px rgba(25, 240, 195, 0.2);
   cursor: pointer;
-  font: 800 0.93rem "Tajawal", sans-serif;
+  font: 800 0.93rem "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   transition: transform 160ms ease, filter 160ms ease;
 }
 .dedication-unlock:hover { transform: translateY(-1px); filter: brightness(1.04); }
@@ -1895,7 +1895,7 @@ html.lamp-intro-seen #lightExperience { display: none !important; }
   gap: 8px;
   margin: 0 0 10px;
   color: #7CFFB2;
-  font: 700 0.66rem/1.4 "Tajawal", sans-serif;
+  font: 700 0.66rem/1.4 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   letter-spacing: 0.2em;
 }
 .light-experience__eyebrow span { width: 5px; height: 5px; border-radius: 50%; background: #7CFFB2; box-shadow: 0 0 11px rgba(232, 199, 102, 0.7); }

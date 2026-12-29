@@ -100,3 +100,24 @@
 @media (prefers-reduced-motion: reduce) {
   .octo-abyss { animation: none; }
 }
+
+/* ---- typography: El Messiri display + IBM Plex Sans Arabic body + Unbounded Latin brand ---- */
+:root[data-brand="octopus"] body {
+  font-family: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
+}
+:root[data-brand="octopus"] :is(h1, h2, h3, h4, h5, h6),
+:root[data-brand="octopus"] .welcome-title,
+:root[data-brand="octopus"] .landing-title,
+:root[data-brand="octopus"] .info-title,
+:root[data-brand="octopus"] .modal-title,
+:root[data-brand="octopus"] .premium-brand-name {
+  font-family: "El Messiri", "IBM Plex Sans Arabic", serif;
+}
+:root[data-brand="octopus"] .brand-row-text,
+:root[data-brand="octopus"] .brand-highlight {
+  font-family: "Unbounded", "Space Grotesk", "IBM Plex Sans Arabic", sans-serif;
+}
+:root[data-brand="octopus"] .brand-row-ar,
+:root[data-brand="octopus"] .brand-highlight--ar {
+  font-family: "El Messiri", "IBM Plex Sans Arabic", serif;
+}

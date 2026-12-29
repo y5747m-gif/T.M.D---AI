@@ -34,7 +34,7 @@ body {
   gap: 10px;
   color: var(--color-text);
   text-decoration: none;
-  font: 700 0.96rem/1 "Tajawal", sans-serif;
+  font: 700 0.96rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   letter-spacing: 0.04em;
   direction: ltr;
 }
@@ -60,7 +60,7 @@ body {
 }
 
 .brand-row-ar {
-  font-family: "Tajawal", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0;

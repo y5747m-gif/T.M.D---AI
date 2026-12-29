@@ -47,6 +47,9 @@
   --legendary-aura: radial-gradient(circle at 50% 50%, rgba(25, 240, 195, 0.22), rgba(124, 255, 178, 0.10) 44%, transparent 72%);
   --legendary-line: linear-gradient(135deg, rgba(124, 255, 178, 0.5), rgba(25, 240, 195, 0.65), rgba(110, 233, 255, 0.25));
 
+  --font-body: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
+  --font-heading: "El Messiri", "IBM Plex Sans Arabic", serif;
+  --font-latin-display: "Unbounded", "Space Grotesk", "IBM Plex Sans Arabic", sans-serif;
   --transition-fast: 160ms ease;
   --transition-normal: 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
@@ -151,7 +154,7 @@ html {
 }
 
 body {
-  font-family: "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.65;
   direction: rtl;
@@ -164,7 +167,7 @@ body {
 
 h1, h2, h3, h4, h5, h6,
 .welcome-title, .section-title, .page-title, .brand-highlight {
-  font-family: "Tajawal", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   font-weight: 700;
 }
 
@@ -1055,7 +1058,7 @@ select:focus-visible,
 }
 
 .brand-highlight--ar {
-  font-family: "Tajawal", sans-serif !important;
+  font-family: "IBM Plex Sans Arabic", "Tajawal", sans-serif !important;
   letter-spacing: 0 !important;
 }
 
@@ -2450,7 +2453,7 @@ select:focus-visible,
   min-height: 38px;
   padding: 7px 12px;
   border-radius: 10px;
-  font: 700 0.7rem/1 "Tajawal", sans-serif;
+  font: 700 0.7rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
   transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
@@ -3618,7 +3621,7 @@ body.pwa-sheet-open {
   gap: 8px;
   padding: 10px 16px;
   border-radius: 13px;
-  font: 800 0.82rem/1 "Tajawal", sans-serif;
+  font: 800 0.82rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
   transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -4786,7 +4789,7 @@ body.pwa-sheet-open {
 
 .trust-item strong {
   color: #b8b8b8;
-  font-family: "Space Grotesk", "Tajawal", sans-serif;
+  font-family: "Space Grotesk", "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   font-size: clamp(1rem, 2.4vw, 1.3rem);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -4871,7 +4874,7 @@ body.pwa-sheet-open {
 
 .pricing-price strong {
   color: var(--color-text);
-  font-family: "Space Grotesk", "Tajawal", sans-serif;
+  font-family: "Space Grotesk", "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   font-size: 2.3rem;
   font-weight: 700;
 }

@@ -33,7 +33,7 @@
   --tmd-fast: 170ms cubic-bezier(0.22, 1, 0.36, 1);
   --tmd-normal: 280ms cubic-bezier(0.22, 1, 0.36, 1);
   box-sizing: border-box;
-  font-family: "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 :root[data-theme="light"] .tmd-fab,
@@ -378,7 +378,7 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: var(--tmd-text);
-  font: 500 0.68rem/1.75 "Tajawal", sans-serif;
+  font: 500 0.68rem/1.75 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   white-space: pre-line;
   max-height: 190px;
   overflow-y: auto;
@@ -429,7 +429,7 @@
   border-radius: 999px;
   color: var(--tmd-text);
   background: rgba(255, 255, 255, 0.08);
-  font: 700 0.84rem/1 "Tajawal", sans-serif;
+  font: 700 0.84rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
 }
 
@@ -560,7 +560,7 @@
   border-radius: 999px;
   color: var(--tmd-muted);
   background: rgba(255, 255, 255, 0.06);
-  font: 600 0.61rem/1 "Tajawal", sans-serif;
+  font: 600 0.61rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
   transition: color var(--tmd-fast), background var(--tmd-fast), border-color var(--tmd-fast), transform var(--tmd-fast);
 }
@@ -828,7 +828,7 @@
   border-radius: 999px;
   color: var(--tmd-muted);
   background: rgba(255, 255, 255, 0.06);
-  font: 600 0.58rem/1 "Tajawal", sans-serif;
+  font: 600 0.58rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
   transition: color var(--tmd-fast), border-color var(--tmd-fast), background var(--tmd-fast);
 }
@@ -921,7 +921,7 @@
   border-radius: 9px;
   color: var(--tmd-text);
   background: rgba(255, 255, 255, 0.06);
-  font: 500 0.7rem/1.3 "Tajawal", sans-serif;
+  font: 500 0.7rem/1.3 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   letter-spacing: 0.03em;
 }
 
@@ -943,7 +943,7 @@
   border-radius: 999px;
   color: var(--tmd-text);
   background: rgba(255, 255, 255, 0.06);
-  font: 600 0.67rem/1 "Tajawal", sans-serif;
+  font: 600 0.67rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
 }
 
@@ -1040,7 +1040,7 @@
   background: var(--tmd-glass-soft);
   backdrop-filter: blur(18px) saturate(175%);
   -webkit-backdrop-filter: blur(18px) saturate(175%);
-  font: 600 0.63rem/1 "Tajawal", sans-serif;
+  font: 600 0.63rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
   transition: color var(--tmd-fast), background var(--tmd-fast), border-color var(--tmd-fast), transform var(--tmd-fast);
 }
@@ -1153,7 +1153,7 @@
   outline: 0;
   color: var(--tmd-text);
   background: transparent;
-  font: 500 0.8rem/1.55 "Tajawal", sans-serif;
+  font: 500 0.8rem/1.55 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
 }
 
 .tmd-mini .tmd-mini__input:focus-visible {
@@ -1182,7 +1182,7 @@
   border-radius: 999px;
   color: var(--tmd-muted);
   background: rgba(255, 255, 255, 0.06);
-  font: 600 0.65rem/1 "Tajawal", sans-serif;
+  font: 600 0.65rem/1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   cursor: pointer;
   transition: color var(--tmd-fast), background var(--tmd-fast), border-color var(--tmd-fast), transform var(--tmd-fast), box-shadow var(--tmd-fast);
 }
@@ -1264,12 +1264,12 @@
 
 .tmd-talk-btn__copy b {
   color: currentColor;
-  font: 700 0.72rem/1.1 "Tajawal", sans-serif;
+  font: 700 0.72rem/1.1 "IBM Plex Sans Arabic", "Tajawal", sans-serif;
 }
 
 .tmd-talk-btn__copy i {
   color: rgba(243, 224, 166, 0.62);
-  font: 600 0.5rem/1.1 "Inter", "Tajawal", sans-serif;
+  font: 600 0.5rem/1.1 "Inter", "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   font-style: normal;
   letter-spacing: 0.09em;
   text-transform: uppercase;

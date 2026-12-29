@@ -57,7 +57,7 @@
   display: inline-flex; align-items: center; gap: 8px;
   padding: 9px 13px; border-radius: 999px; border: 1px solid rgba(25,240,195,0.4);
   background: rgba(6,16,24,0.82); color: #EAFBF7;
-  font: 600 13px/1 Tajawal, system-ui, sans-serif;
+  font: 600 13px/1 "IBM Plex Sans Arabic", Tajawal, system-ui, sans-serif;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 8px 24px rgba(0,0,0,0.45), var(--legendary-glow, 0 0 22px rgba(25,240,195,0.25));
   cursor: pointer; user-select: none;

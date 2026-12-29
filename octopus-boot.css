@@ -13,7 +13,7 @@
   overflow: hidden;
   opacity: 0; visibility: hidden;
   transition: opacity 0.5s ease, visibility 0.5s ease;
-  font-family: Tajawal, "Space Grotesk", system-ui, sans-serif;
+  font-family: "IBM Plex Sans Arabic", Tajawal, "Space Grotesk", system-ui, sans-serif;
 }
 .octo-boot.is-active { opacity: 1; visibility: visible; }
 .octo-boot.is-leaving { opacity: 0; }
