@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asu the Octopus Arms — adaptive icon foreground.
+     Dome head, four curling arms (teal→green glow) and the golden Aso star. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- head dome -->
+    <path
+        android:fillColor="@color/abyss_panel"
+        android:pathData="M54,18 c-15,0 -26,11 -26,27 l0,6 l52,0 l0,-6 c0,-16 -11,-27 -26,-27 z" />
+
+    <!-- rim light on the dome -->
+    <path
+        android:strokeColor="@color/abyss_teal"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M34,34 c4,-8 11,-12 20,-12" />
+
+    <!-- eyes -->
+    <path
+        android:fillColor="@color/abyss_teal"
+        android:pathData="M43,38 m-2.6,0 a2.6,2.6 0 1,1 5.2,0 a2.6,2.6 0 1,1 -5.2,0" />
+    <path
+        android:fillColor="@color/abyss_teal"
+        android:pathData="M65,38 m-2.6,0 a2.6,2.6 0 1,1 5.2,0 a2.6,2.6 0 1,1 -5.2,0" />
+
+    <!-- four arms curling outward (left → right) -->
+    <path
+        android:strokeColor="@color/abyss_teal"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M36,52 c-6,10 -12,14 -18,12 c-4,-1 -4,-7 0,-8" />
+    <path
+        android:strokeColor="#2ED9A7"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M47,55 c-2,11 -6,17 -13,19 c-4,1 -6,-4 -3,-7" />
+    <path
+        android:strokeColor="#4FE39B"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M61,55 c2,11 6,17 13,19 c4,1 6,-4 3,-7" />
+    <path
+        android:strokeColor="@color/abyss_green"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M72,52 c6,10 12,14 18,12 c4,-1 4,-7 0,-8" />
+
+    <!-- golden Aso star on the head -->
+    <path
+        android:fillColor="@color/abyss_gold"
+        android:pathData="M54,24 l2.2,5.4 l5.8,0.7 l-4.3,4 l1.2,5.7 l-4.9,-2.8 l-4.9,2.8 l1.2,-5.7 l-4.3,-4 l5.8,-0.7 z" />
+</vector>

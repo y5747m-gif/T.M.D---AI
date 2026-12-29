@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aso - Aso the Octopus Arms</string>
+    <string name="accessibility_service_description">آسو الأخطبوط بيقرا الشاشة وبيتحكم في التطبيقات بالصوت. كل حاجة بتتحسب على الموبايل نفسه ومفيش حاجة بتتبعت برّه.</string>
+    <string name="notification_channel_session">جلسة آسو</string>
+    <string name="notification_session_title">آسو شغال…</string>
+    <string name="notification_session_text">آسو بيسمع وبيقرا الشاشة. دوس البابل الأخطبوطي للإيقاف.</string>
+    <string name="notification_channel_bubble">بابل آسو</string>
+</resources>

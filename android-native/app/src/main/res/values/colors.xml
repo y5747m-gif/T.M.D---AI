@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="abyss_bg">#02050A</color>
+    <color name="abyss_panel">#0A2230</color>
+    <color name="abyss_teal">#19F0C3</color>
+    <color name="abyss_green">#7CFFB2</color>
+    <color name="abyss_gold">#FFC857</color>
+    <color name="launcher_background">#02050A</color>
+</resources>
